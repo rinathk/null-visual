@@ -1565,30 +1565,33 @@ local function makeSelectorCard(parent, order, titleKey, opts, cols, onSelect)
 end
 
 -- === КОЛОНКА 1: ПОГОДА И КОСМОС ===
+local uiRefs = {}
+local macroRunning, macroTimer, bindingTarget = false, 0, nil
+do
 makeColHeader(colWeather, "colWeather", "4 MODES", 1)
 
 local weatherCard = makeCard(colWeather, 74, 2)
 local wcTitle = Instance.new("TextLabel"); wcTitle.Size = UDim2.new(1, -24, 0, 16); wcTitle.Position = UDim2.fromOffset(12, 8); wcTitle.BackgroundTransparency = 1; wcTitle.TextXAlignment = Enum.TextXAlignment.Left; wcTitle.TextColor3 = UI.Text; regFont(wcTitle, 11, true); regLoc(wcTitle, "weatherMode"); wcTitle.Parent = weatherCard
 local wGridHolder = Instance.new("Frame"); wGridHolder.Size = UDim2.new(1, -24, 0, 36); wGridHolder.Position = UDim2.fromOffset(12, 28); wGridHolder.BackgroundTransparency = 1; wGridHolder.Parent = weatherCard
 local wGrid = Instance.new("UIGridLayout"); wGrid.CellSize = UDim2.new(0.25, -5, 1, 0); wGrid.CellPadding = UDim2.fromOffset(6, 6); wGrid.Parent = wGridHolder
-local weatherButtons = {}
+uiRefs.weatherButtons = {}
 for _, key in ipairs({ "Clear", "Snow", "Leaves", "Fog" }) do
 	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; regFont(b, 10, true); regLoc(b, WEATHER_META[key].Key); b.Parent = wGridHolder
 	addCorner(b, 10); local st = addStroke(b, 0.88); addBounce(b)
 	b.MouseButton1Click:Connect(function() state.weather = key; applyAllVisuals(); refreshUI() end)
-	weatherButtons[key] = { Btn = b, Stroke = st }
+	uiRefs.weatherButtons[key] = { Btn = b, Stroke = st }
 end
 
 local skyCard = makeCard(colWeather, 68, 3)
 local skTitle = Instance.new("TextLabel"); skTitle.Size = UDim2.new(1, -24, 0, 16); skTitle.Position = UDim2.fromOffset(12, 8); skTitle.BackgroundTransparency = 1; skTitle.TextXAlignment = Enum.TextXAlignment.Left; skTitle.TextColor3 = UI.Text; regFont(skTitle, 11, true); regLoc(skTitle, "skyMode"); skTitle.Parent = skyCard
 local skHolder = Instance.new("Frame"); skHolder.Size = UDim2.new(1, -24, 0, 30); skHolder.Position = UDim2.fromOffset(12, 28); skHolder.BackgroundTransparency = 1; skHolder.Parent = skyCard
 local skGrid = Instance.new("UIGridLayout"); skGrid.CellSize = UDim2.new(0.25, -5, 1, 0); skGrid.CellPadding = UDim2.fromOffset(6, 6); skGrid.Parent = skHolder
-local skyButtons = {}
+uiRefs.skyButtons = {}
 for _, key in ipairs({ "clear", "clouds", "overcast", "storm" }) do
 	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; regFont(b, 10, true); regLoc(b, SKY_PRESETS[key].Key); b.Parent = skHolder
 	addCorner(b, 10); local st = addStroke(b, 0.88); addBounce(b)
 	b.MouseButton1Click:Connect(function() state.skyMode = key; applyAllVisuals(); refreshUI() end)
-	skyButtons[key] = { Btn = b, Stroke = st }
+	uiRefs.skyButtons[key] = { Btn = b, Stroke = st }
 end
 
 local densCard = makeCard(colWeather, 62, 4)
@@ -1599,6 +1602,7 @@ attachSlider(densCard, 40, 0.2, 2.5, function() return state.density end, functi
 local windCard = makeCard(colWeather, 62, 5)
 local wTitle = Instance.new("TextLabel"); wTitle.Size = UDim2.fromOffset(88, 18); wTitle.Position = UDim2.fromOffset(12, 10); wTitle.BackgroundTransparency = 1; wTitle.TextXAlignment = Enum.TextXAlignment.Left; wTitle.TextColor3 = UI.Text; regFont(wTitle, 12, true); regLoc(wTitle, "wind"); wTitle.Parent = windCard
 local gustPill = Instance.new("TextButton"); gustPill.Size = UDim2.fromOffset(96, 18); gustPill.Position = UDim2.fromOffset(102, 10); gustPill.BackgroundColor3 = Color3.fromRGB(16, 54, 44); gustPill.TextColor3 = Color3.fromRGB(110, 231, 183); gustPill.AutoButtonColor = false; gustPill.BorderSizePixel = 0; regFont(gustPill, 9, false); regLoc(gustPill, "gusts"); gustPill.Parent = windCard; addCorner(gustPill, 99); addBounce(gustPill)
+uiRefs.gustPill = gustPill
 gustPill.MouseButton1Click:Connect(function() state.liveGusts = not state.liveGusts; refreshUI() end)
 local wVal = Instance.new("TextLabel"); wVal.Size = UDim2.fromOffset(52, 20); wVal.Position = UDim2.new(1, -64, 0, 9); wVal.BackgroundColor3 = UI.SubCardBg; wVal.TextColor3 = WEATHER_META[state.weather].Accent; wVal.Font = Enum.Font.Code; wVal.TextSize = 11; wVal.BorderSizePixel = 0; wVal.Parent = windCard; addCorner(wVal, 8); table.insert(accentElements, { Obj = wVal, Prop = "TextColor3" })
 attachSlider(windCard, 40, 0.0, 3.0, function() return state.wind end, function(v) return string.format("%.1fx", v) end, function(v) state.wind = v end, wVal)
@@ -1606,20 +1610,22 @@ attachSlider(windCard, 40, 0.0, 3.0, function() return state.wind end, function(
 makeToggleRowCard(colWeather, 6, "auroraTitle", "auroraSub", function() return state.aurora end, function(v) state.aurora = v; applyAllVisuals() end)
 makeToggleRowCard(colWeather, 7, "bhTitle", "bhSub", function() return state.blackHole end, function(v) state.blackHole = v; applyAllVisuals() end)
 makeToggleRowCard(colWeather, 8, "starsTitle", "starsSub", function() return state.starrySky end, function(v) state.starrySky = v; applyAllVisuals() end)
+end
 
 -- === КОЛОНКА 2: ВИЗУАЛ, АУРА И ПОСТ-ОБРАБОТКА ===
+do
 makeColHeader(colVisual, "colVisual", "POST-FX", 1)
 
 local timeCard = makeCard(colVisual, 68, 2)
 local tTitle = Instance.new("TextLabel"); tTitle.Size = UDim2.new(1, -24, 0, 16); tTitle.Position = UDim2.fromOffset(12, 8); tTitle.BackgroundTransparency = 1; tTitle.TextXAlignment = Enum.TextXAlignment.Left; tTitle.TextColor3 = UI.Text; regFont(tTitle, 11, true); regLoc(tTitle, "timeTitle"); tTitle.Parent = timeCard
 local tHolder = Instance.new("Frame"); tHolder.Size = UDim2.new(1, -24, 0, 30); tHolder.Position = UDim2.fromOffset(12, 28); tHolder.BackgroundTransparency = 1; tHolder.Parent = timeCard
 local tGrid = Instance.new("UIGridLayout"); tGrid.CellSize = UDim2.new(0.25, -5, 1, 0); tGrid.CellPadding = UDim2.fromOffset(6, 6); tGrid.Parent = tHolder
-local timeButtons = {}
+uiRefs.timeButtons = {}
 for _, key in ipairs({ "keep", "day", "sunset", "night" }) do
 	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; regFont(b, 10, true); regLoc(b, TIME_PRESETS[key].Key); b.Parent = tHolder
 	addCorner(b, 10); local st = addStroke(b, 0.88); addBounce(b)
 	b.MouseButton1Click:Connect(function() state.timeMode = key; applyAllVisuals(); refreshUI() end)
-	timeButtons[key] = { Btn = b, Stroke = st }
+	uiRefs.timeButtons[key] = { Btn = b, Stroke = st }
 end
 
 makeToggleRowCard(colVisual, 3, "glowTitle", "glowSub", function() return state.playerGlow end, function(v) state.playerGlow = v; applyAllVisuals() end)
@@ -1647,11 +1653,12 @@ attachSlider(gammaCard, 38, -0.25, 0.35, function() return state.gamma end, func
 
 local pHdr = Instance.new("TextLabel"); pHdr.Size = UDim2.fromOffset(130, 16); pHdr.Position = UDim2.fromOffset(12, 58); pHdr.BackgroundTransparency = 1; pHdr.TextXAlignment = Enum.TextXAlignment.Left; pHdr.TextColor3 = UI.Muted; regFont(pHdr, 9, true); regLoc(pHdr, "palTitle"); pHdr.Parent = gammaCard
 local bloomPill = Instance.new("TextButton"); bloomPill.Size = UDim2.fromOffset(92, 18); bloomPill.Position = UDim2.new(1, -104, 0, 56); bloomPill.BackgroundColor3 = Color3.fromRGB(58, 44, 18); bloomPill.TextColor3 = Color3.fromRGB(253, 230, 138); bloomPill.AutoButtonColor = false; bloomPill.BorderSizePixel = 0; regFont(bloomPill, 9, true); regLoc(bloomPill, "bloom"); bloomPill.Parent = gammaCard; addCorner(bloomPill, 99); addBounce(bloomPill)
+uiRefs.bloomPill = bloomPill
 bloomPill.MouseButton1Click:Connect(function() state.softBloom = not state.softBloom; applyAllVisuals(); refreshUI() end)
 
 local palHolder = Instance.new("Frame"); palHolder.Size = UDim2.new(1, -24, 0, 44); palHolder.Position = UDim2.fromOffset(12, 80); palHolder.BackgroundTransparency = 1; palHolder.Parent = gammaCard
 local pGrid = Instance.new("UIGridLayout"); pGrid.CellSize = UDim2.new(0.2, -5, 1, 0); pGrid.CellPadding = UDim2.fromOffset(5, 5); pGrid.Parent = palHolder
-local palButtons = {}
+uiRefs.palButtons = {}
 for _, key in ipairs({ "auto", "warm", "cold", "cinema", "vibrant" }) do
 	local pr = PALETTE_PRESETS[key]
 	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = ""; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = palHolder; addCorner(b, 10)
@@ -1659,10 +1666,12 @@ for _, key in ipairs({ "auto", "warm", "cold", "cinema", "vibrant" }) do
 	local cDot = Instance.new("Frame"); cDot.Size = UDim2.fromOffset(12, 12); cDot.AnchorPoint = Vector2.new(0.5, 0); cDot.Position = UDim2.new(0.5, 0, 0, 7); cDot.BackgroundColor3 = pr.Dot; cDot.BorderSizePixel = 0; cDot.Parent = b; addCorner(cDot, 99)
 	local pt = Instance.new("TextLabel"); pt.Size = UDim2.new(1, 0, 0, 14); pt.Position = UDim2.new(0, 0, 1, -18); pt.BackgroundTransparency = 1; pt.TextColor3 = UI.Muted; regFont(pt, 9, true); regLoc(pt, pr.Key); pt.Parent = b
 	b.MouseButton1Click:Connect(function() state.palette = key; applyAllVisuals(); refreshUI() end)
-	palButtons[key] = { Btn = b, Stroke = st, Label = pt }
+	uiRefs.palButtons[key] = { Btn = b, Stroke = st, Label = pt }
+end
 end
 
 -- === КОЛОНКА 3: ESP ===
+do
 makeColHeader(colEsp, "colEsp", "ESP", 1)
 
 makeToggleRowCard(colEsp, 2, "espMasterTitle", "espMasterSub", function() return state.espEnabled end, function(v) state.espEnabled = v; applyAllVisuals() end)
@@ -1677,7 +1686,7 @@ local ecHdr = Instance.new("TextLabel"); ecHdr.Size = UDim2.new(1, -24, 0, 16); 
 
 local ecHolder = Instance.new("Frame"); ecHolder.Size = UDim2.new(1, -24, 0, 44); ecHolder.Position = UDim2.fromOffset(12, 28); ecHolder.BackgroundTransparency = 1; ecHolder.Parent = espStyleCard
 local ecGrid = Instance.new("UIGridLayout"); ecGrid.CellSize = UDim2.new(1 / 7, -5, 1, 0); ecGrid.CellPadding = UDim2.fromOffset(5, 5); ecGrid.Parent = ecHolder
-local espColorButtons = {}
+uiRefs.espColorButtons = {}
 for _, key in ipairs({ "purple", "cyan", "rose", "emerald", "gold", "rainbow", "team" }) do
 	local pr = ESP_COLOR_PRESETS[key]
 	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = ""; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = ecHolder; addCorner(b, 10)
@@ -1685,7 +1694,7 @@ for _, key in ipairs({ "purple", "cyan", "rose", "emerald", "gold", "rainbow", "
 	local cDot = Instance.new("Frame"); cDot.Size = UDim2.fromOffset(12, 12); cDot.AnchorPoint = Vector2.new(0.5, 0); cDot.Position = UDim2.new(0.5, 0, 0, 7); cDot.BackgroundColor3 = pr.Dot; cDot.BorderSizePixel = 0; cDot.Parent = b; addCorner(cDot, 99)
 	local pt = Instance.new("TextLabel"); pt.Size = UDim2.new(1, 0, 0, 14); pt.Position = UDim2.new(0, 0, 1, -18); pt.BackgroundTransparency = 1; pt.TextColor3 = UI.Muted; regFont(pt, 9, true); regLoc(pt, pr.Key); pt.Parent = b
 	b.MouseButton1Click:Connect(function() state.espColorPreset = key; refreshUI() end)
-	espColorButtons[key] = { Btn = b, Stroke = st, Label = pt }
+	uiRefs.espColorButtons[key] = { Btn = b, Stroke = st, Label = pt }
 end
 
 local efTitle = Instance.new("TextLabel"); efTitle.Size = UDim2.new(0.65, 0, 0, 18); efTitle.Position = UDim2.fromOffset(12, 82); efTitle.BackgroundTransparency = 1; efTitle.TextXAlignment = Enum.TextXAlignment.Left; efTitle.TextColor3 = UI.Text; regFont(efTitle, 11, true); regLoc(efTitle, "espFillTitle"); efTitle.Parent = espStyleCard
@@ -1699,8 +1708,10 @@ attachSlider(espStyleCard, 152, 50, 2000, function() return state.espMaxDist end
 makeToggleRowCard(colEsp, 9, "espSparkTitle", "espSparkSub", function() return state.espSparkles end, function(v) state.espSparkles = v end)
 makeToggleRowCard(colEsp, 10, "espLightTitle", "espLightSub", function() return state.espGlowLight end, function(v) state.espGlowLight = v end)
 makeToggleRowCard(colEsp, 11, "espOrbitTitle", "espOrbitSub", function() return state.espOrbitTrails end, function(v) state.espOrbitTrails = v end)
+end
 
 -- === КОЛОНКА 4: КОСМЕТИКА + ЭМОЦИИ ===
+do
 makeColHeader(colCosm, "colCosm", "3D FX", 1)
 
 local function makeCosmSelectorCard(order, titleKey, opts, cols, setKey)
@@ -1711,14 +1722,14 @@ local function makeCosmSelectorCard(order, titleKey, opts, cols, setKey)
 	end)
 end
 
-local cosmWingButtons = makeCosmSelectorCard(2, "cWingsTitle", {
+uiRefs.cosmWingButtons = makeCosmSelectorCard(2, "cWingsTitle", {
 	{ Key = "none", Loc = "cNone" },
 	{ Key = "angel", Loc = "cAngel" },
 	{ Key = "demon", Loc = "cDemon" },
 	{ Key = "cyber", Loc = "cCyber" },
 }, 4, function(v) state.cosmWings = v end)
 
-local cosmHatButtons = makeCosmSelectorCard(3, "cHatTitle", {
+uiRefs.cosmHatButtons = makeCosmSelectorCard(3, "cHatTitle", {
 	{ Key = "none", Loc = "cNone" },
 	{ Key = "halo", Loc = "cHalo" },
 	{ Key = "crown", Loc = "cCrown" },
@@ -1726,7 +1737,7 @@ local cosmHatButtons = makeCosmSelectorCard(3, "cHatTitle", {
 	{ Key = "tophat", Loc = "cTophat" },
 }, 5, function(v) state.cosmHat = v end)
 
-local cosmBackButtons = makeCosmSelectorCard(4, "cBackTitle", {
+uiRefs.cosmBackButtons = makeCosmSelectorCard(4, "cBackTitle", {
 	{ Key = "none", Loc = "cNone" },
 	{ Key = "scythe", Loc = "cScythe" },
 	{ Key = "katana", Loc = "cKatana" },
@@ -1734,7 +1745,7 @@ local cosmBackButtons = makeCosmSelectorCard(4, "cBackTitle", {
 	{ Key = "rifle", Loc = "cRifle" },
 }, 5, function(v) state.cosmBack = v end)
 
-local cosmHandButtons = makeCosmSelectorCard(5, "cHandTitle", {
+uiRefs.cosmHandButtons = makeCosmSelectorCard(5, "cHandTitle", {
 	{ Key = "none", Loc = "cNone" },
 	{ Key = "karambit", Loc = "cKarambit" },
 	{ Key = "butterfly", Loc = "cButterfly" },
@@ -1767,7 +1778,7 @@ local ccHdr = Instance.new("TextLabel"); ccHdr.Size = UDim2.new(1, -24, 0, 16); 
 
 local ccHolder = Instance.new("Frame"); ccHolder.Size = UDim2.new(1, -24, 0, 44); ccHolder.Position = UDim2.fromOffset(12, 28); ccHolder.BackgroundTransparency = 1; ccHolder.Parent = cosmStyleCard
 local ccGrid = Instance.new("UIGridLayout"); ccGrid.CellSize = UDim2.new(1 / 7, -5, 1, 0); ccGrid.CellPadding = UDim2.fromOffset(5, 5); ccGrid.Parent = ccHolder
-local cosmColorButtons = {}
+uiRefs.cosmColorButtons = {}
 for _, key in ipairs({ "purple", "cyan", "rose", "gold", "emerald", "white", "rainbow" }) do
 	local pr = COSM_COLOR_PRESETS[key]
 	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = ""; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = ccHolder; addCorner(b, 10)
@@ -1775,7 +1786,7 @@ for _, key in ipairs({ "purple", "cyan", "rose", "gold", "emerald", "white", "ra
 	local cDot = Instance.new("Frame"); cDot.Size = UDim2.fromOffset(12, 12); cDot.AnchorPoint = Vector2.new(0.5, 0); cDot.Position = UDim2.new(0.5, 0, 0, 7); cDot.BackgroundColor3 = pr.Dot; cDot.BorderSizePixel = 0; cDot.Parent = b; addCorner(cDot, 99)
 	local pt = Instance.new("TextLabel"); pt.Size = UDim2.new(1, 0, 0, 14); pt.Position = UDim2.new(0, 0, 1, -18); pt.BackgroundTransparency = 1; pt.TextColor3 = UI.Muted; regFont(pt, 9, true); regLoc(pt, pr.Key); pt.Parent = b
 	b.MouseButton1Click:Connect(function() state.cosmColor = key; cosmLastAccent = nil; refreshUI() end)
-	cosmColorButtons[key] = { Btn = b, Stroke = st, Label = pt }
+	uiRefs.cosmColorButtons[key] = { Btn = b, Stroke = st, Label = pt }
 end
 
 local csTitle = Instance.new("TextLabel"); csTitle.Size = UDim2.new(0.65, 0, 0, 18); csTitle.Position = UDim2.fromOffset(12, 82); csTitle.BackgroundTransparency = 1; csTitle.TextXAlignment = Enum.TextXAlignment.Left; csTitle.TextColor3 = UI.Text; regFont(csTitle, 11, true); regLoc(csTitle, "cScaleTitle"); csTitle.Parent = cosmStyleCard
@@ -1785,17 +1796,19 @@ attachSlider(cosmStyleCard, 108, 0.6, 1.6, function() return state.cosmScale end
 local cspTitle = Instance.new("TextLabel"); cspTitle.Size = UDim2.new(0.65, 0, 0, 18); cspTitle.Position = UDim2.fromOffset(12, 126); cspTitle.BackgroundTransparency = 1; cspTitle.TextXAlignment = Enum.TextXAlignment.Left; cspTitle.TextColor3 = UI.Text; regFont(cspTitle, 11, true); regLoc(cspTitle, "cSpinSpeedTitle"); cspTitle.Parent = cosmStyleCard
 local cspVal = Instance.new("TextLabel"); cspVal.Size = UDim2.fromOffset(52, 18); cspVal.Position = UDim2.new(1, -64, 0, 126); cspVal.BackgroundColor3 = UI.SubCardBg; cspVal.TextColor3 = WEATHER_META[state.weather].Accent; cspVal.Font = Enum.Font.Code; cspVal.TextSize = 10; cspVal.BorderSizePixel = 0; cspVal.Parent = cosmStyleCard; addCorner(cspVal, 8); table.insert(accentElements, { Obj = cspVal, Prop = "TextColor3" })
 attachSlider(cosmStyleCard, 152, 0.4, 3.0, function() return state.cosmSpinSpeed end, function(v) return string.format("%.1fx", v) end, function(v) state.cosmSpinSpeed = v end, cspVal)
+end
 
 -- === КОЛОНКА 5: COMBAT (AIMBOT + SILENT AIM) ===
+do
 makeColHeader(colCombat, "colCombat", "AIM", 1)
 
 makeToggleRowCard(colCombat, 2, "aimMasterTitle", "aimMasterSub", function() return state.aimEnabled end, function(v) state.aimEnabled = v end)
-local aimModeButtons = makeSelectorCard(colCombat, 3, "aimModeTitle", {
+uiRefs.aimModeButtons = makeSelectorCard(colCombat, 3, "aimModeTitle", {
 	{ Key = "rmb", Loc = "aimRmb" },
 	{ Key = "always", Loc = "aimAlways" },
 }, 2, function(k) state.aimMode = k end)
 
-local aimPartButtons = makeSelectorCard(colCombat, 4, "aimPartTitle", {
+uiRefs.aimPartButtons = makeSelectorCard(colCombat, 4, "aimPartTitle", {
 	{ Key = "Head", Loc = "pHead" },
 	{ Key = "UpperTorso", Loc = "pTorso" },
 	{ Key = "HumanoidRootPart", Loc = "pRoot" },
@@ -1813,19 +1826,22 @@ local silentCard = makeCard(colCombat, 58, 11)
 local saTitle = Instance.new("TextLabel"); saTitle.Size = UDim2.new(1, -74, 0, 18); saTitle.Position = UDim2.fromOffset(12, 7); saTitle.BackgroundTransparency = 1; saTitle.TextXAlignment = Enum.TextXAlignment.Left; saTitle.TextColor3 = UI.Text; regFont(saTitle, 12, true); regLoc(saTitle, "silentMasterTitle"); saTitle.Parent = silentCard
 local saSub = Instance.new("TextLabel"); saSub.Size = UDim2.new(1, -74, 0, 14); saSub.Position = UDim2.fromOffset(12, 25); saSub.BackgroundTransparency = 1; saSub.TextXAlignment = Enum.TextXAlignment.Left; saSub.TextColor3 = UI.Muted; regFont(saSub, 9, false); regLoc(saSub, "silentMasterSub"); saSub.Parent = silentCard
 local saStatus = Instance.new("TextLabel"); saStatus.Size = UDim2.new(1, -74, 0, 12); saStatus.Position = UDim2.fromOffset(12, 41); saStatus.BackgroundTransparency = 1; saStatus.TextXAlignment = Enum.TextXAlignment.Left; saStatus.Font = Enum.Font.Code; saStatus.TextSize = 9; saStatus.Parent = silentCard
+uiRefs.saStatus = saStatus
 saStatus.Text = silentHookSupported and L("silentHookOk") or L("silentHookNo")
 saStatus.TextColor3 = silentHookSupported and Color3.fromRGB(110, 231, 183) or Color3.fromRGB(251, 146, 60)
 makeSwitch(silentCard, UDim2.new(1, -54, 0.5, -11), function() return state.silentEnabled end, function(v) state.silentEnabled = v end)
 
-local silentPartButtons = makeSelectorCard(colCombat, 12, "silentPartTitle", {
+uiRefs.silentPartButtons = makeSelectorCard(colCombat, 12, "silentPartTitle", {
 	{ Key = "Head", Loc = "pHead" },
 	{ Key = "UpperTorso", Loc = "pTorso" },
 	{ Key = "HumanoidRootPart", Loc = "pRoot" },
 }, 3, function(k) state.silentPart = k end)
 
 makeSliderCard(colCombat, 13, "silentChanceTitle", 10, 100, function() return state.silentHitChance end, function(v) return string.format("%d%%", math.floor(v + 0.5)) end, function(v) state.silentHitChance = math.floor(v + 0.5) end)
+end
 
 -- === КОЛОНКА 6: MOVEMENT (+ ОБХОД СКОРОСТИ) ===
+do
 makeColHeader(colMove, "colMove", "MOVE", 1)
 
 makeToggleRowCard(colMove, 2, "mvSpeedTitle", "mvSpeedSub", function() return state.moveSpeedEnabled end, function(v)
@@ -1834,7 +1850,7 @@ makeToggleRowCard(colMove, 2, "mvSpeedTitle", "mvSpeedSub", function() return st
 	if hum and not v and state.moveSpeedMode == "classic" then hum.WalkSpeed = 16 end
 end)
 
-local moveModeButtons = makeSelectorCard(colMove, 3, "mvModeTitle", {
+uiRefs.moveModeButtons = makeSelectorCard(colMove, 3, "mvModeTitle", {
 	{ Key = "cframe", Loc = "mvModeCframe" },
 	{ Key = "velocity", Loc = "mvModeVel" },
 	{ Key = "classic", Loc = "mvModeClassic" },
@@ -1890,13 +1906,16 @@ end)
 
 makeToggleRowCard(colMove, 15, "mvSpinTitle", "mvSpinSub", function() return state.moveSpin end, function(v) state.moveSpin = v end)
 makeSliderCard(colMove, 16, "mvSpinVal", 5, 60, function() return state.moveSpinSpeed end, function(v) return string.format("%dx", math.floor(v + 0.5)) end, function(v) state.moveSpinSpeed = v end)
+end
 
 -- === КОЛОНКА 7: FPS, ОПТИМИЗАЦИЯ И FASTFLAGS ===
+do
 makeColHeader(colFps, "colFps", "FPS", 1)
 
 local fpsTopCard = makeCard(colFps, 94, 2)
 local fpsStatTitle = Instance.new("TextLabel"); fpsStatTitle.Size = UDim2.new(0.55, 0, 0, 16); fpsStatTitle.Position = UDim2.fromOffset(12, 8); fpsStatTitle.BackgroundTransparency = 1; fpsStatTitle.TextXAlignment = Enum.TextXAlignment.Left; fpsStatTitle.TextColor3 = UI.Muted; regFont(fpsStatTitle, 10, true); regLoc(fpsStatTitle, "fpsStatTitle"); fpsStatTitle.Parent = fpsTopCard
 local fpsStatVal = Instance.new("TextLabel"); fpsStatVal.Size = UDim2.new(1, -24, 0, 22); fpsStatVal.Position = UDim2.fromOffset(12, 26); fpsStatVal.BackgroundTransparency = 1; fpsStatVal.TextXAlignment = Enum.TextXAlignment.Left; fpsStatVal.TextColor3 = UI.Text; fpsStatVal.Font = Enum.Font.Code; fpsStatVal.TextSize = 12; fpsStatVal.Text = "FPS: --  •  Ping: -- ms  •  RAM: -- MB"; fpsStatVal.Parent = fpsTopCard
+uiRefs.fpsStatVal = fpsStatVal
 
 local fpsActHolder = Instance.new("Frame"); fpsActHolder.Size = UDim2.new(1, -24, 0, 30); fpsActHolder.Position = UDim2.fromOffset(12, 54); fpsActHolder.BackgroundTransparency = 1; fpsActHolder.Parent = fpsTopCard
 local fpsActGrid = Instance.new("UIGridLayout"); fpsActGrid.CellSize = UDim2.new(0.5, -4, 1, 0); fpsActGrid.CellPadding = UDim2.fromOffset(8, 0); fpsActGrid.Parent = fpsActHolder
@@ -1908,12 +1927,12 @@ local fpsCapCard = makeCard(colFps, 68, 3)
 local fcTitle = Instance.new("TextLabel"); fcTitle.Size = UDim2.new(1, -24, 0, 16); fcTitle.Position = UDim2.fromOffset(12, 8); fcTitle.BackgroundTransparency = 1; fcTitle.TextXAlignment = Enum.TextXAlignment.Left; fcTitle.TextColor3 = UI.Text; regFont(fcTitle, 11, true); regLoc(fcTitle, "fpsCapTitle"); fcTitle.Parent = fpsCapCard
 local fcHolder = Instance.new("Frame"); fcHolder.Size = UDim2.new(1, -24, 0, 30); fcHolder.Position = UDim2.fromOffset(12, 28); fcHolder.BackgroundTransparency = 1; fcHolder.Parent = fpsCapCard
 local fcGrid = Instance.new("UIGridLayout"); fcGrid.CellSize = UDim2.new(0.2, -5, 1, 0); fcGrid.CellPadding = UDim2.fromOffset(6, 0); fcGrid.Parent = fcHolder
-local fpsCapButtons = {}
+uiRefs.fpsCapButtons = {}
 for _, opt in ipairs({ { Val = 60, Txt = "60" }, { Val = 120, Txt = "120" }, { Val = 144, Txt = "144" }, { Val = 240, Txt = "240" }, { Val = 999, Txt = "Unlim" } }) do
 	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = opt.Txt; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; regFont(b, 10, true); b.Parent = fcHolder
 	addCorner(b, 9); local st = addStroke(b, 0.88); addBounce(b)
 	b.MouseButton1Click:Connect(function() state.fpsCap = opt.Val; applyFpsCap(opt.Val); refreshUI() end)
-	fpsCapButtons[opt.Val] = { Btn = b, Stroke = st }
+	uiRefs.fpsCapButtons[opt.Val] = { Btn = b, Stroke = st }
 end
 
 makeToggleRowCard(colFps, 4, "fpsShadowTitle", "fpsShadowSub", function() return state.fpsNoShadows end, function(v) state.fpsNoShadows = v; applyFpsOptimizations() end)
@@ -1934,6 +1953,7 @@ local function updateFFStatus()
 		ffStatusLbl.TextColor3 = UI.Muted
 	end
 end
+uiRefs.updateFFStatus = updateFFStatus
 
 makeToggleRowCard(colFps, 10, "fpsFlagsTitle", "fpsFlagsSub", function() return state.fpsFastFlags end, function(v)
 	state.fpsFastFlags = v
@@ -2004,20 +2024,22 @@ fpsRestoreBtn.MouseButton1Click:Connect(function()
 	applyFpsOptimizations()
 	refreshUI()
 end)
+end
 
 -- === КОЛОНКА 8: MISC (+ МАКРОСЫ И ANTI-AFK) ===
+do
 makeColHeader(colMisc, "colMisc", "MISC", 1)
 
 local langCard = makeCard(colMisc, 68, 2)
 local lTitle = Instance.new("TextLabel"); lTitle.Size = UDim2.new(1, -24, 0, 18); lTitle.Position = UDim2.fromOffset(12, 8); lTitle.BackgroundTransparency = 1; lTitle.TextXAlignment = Enum.TextXAlignment.Left; lTitle.TextColor3 = UI.Text; regFont(lTitle, 12, true); regLoc(lTitle, "langTitle"); lTitle.Parent = langCard
 local lHolder = Instance.new("Frame"); lHolder.Size = UDim2.new(1, -24, 0, 30); lHolder.Position = UDim2.fromOffset(12, 30); lHolder.BackgroundTransparency = 1; lHolder.Parent = langCard
 local lGrid = Instance.new("UIGridLayout"); lGrid.CellSize = UDim2.new(0.5, -5, 1, 0); lGrid.CellPadding = UDim2.fromOffset(8, 8); lGrid.Parent = lHolder
-local langButtons = {}
+uiRefs.langButtons = {}
 for _, code in ipairs({ "RU", "EN" }) do
 	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = (code == "RU") and "Русский" or "English"; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; regFont(b, 11, true); b.Parent = lHolder
 	addCorner(b, 10); local st = addStroke(b, 0.88); addBounce(b)
 	b.MouseButton1Click:Connect(function() state.lang = code; refreshUI() end)
-	langButtons[code] = { Btn = b, Stroke = st }
+	uiRefs.langButtons[code] = { Btn = b, Stroke = st }
 end
 
 local scaleCard = makeCard(colMisc, 66, 3)
@@ -2029,31 +2051,28 @@ local fontCard = makeCard(colMisc, 68, 4)
 local fTitle = Instance.new("TextLabel"); fTitle.Size = UDim2.new(1, -24, 0, 18); fTitle.Position = UDim2.fromOffset(12, 8); fTitle.BackgroundTransparency = 1; fTitle.TextXAlignment = Enum.TextXAlignment.Left; fTitle.TextColor3 = UI.Text; regFont(fTitle, 12, true); regLoc(fTitle, "fontTitle"); fTitle.Parent = fontCard
 local fHolder = Instance.new("Frame"); fHolder.Size = UDim2.new(1, -24, 0, 30); fHolder.Position = UDim2.fromOffset(12, 30); fHolder.BackgroundTransparency = 1; fHolder.Parent = fontCard
 local fGrid = Instance.new("UIGridLayout"); fGrid.CellSize = UDim2.new(0.333, -6, 1, 0); fGrid.CellPadding = UDim2.fromOffset(8, 8); fGrid.Parent = fHolder
-local fontButtons = {}
+uiRefs.fontButtons = {}
 for _, opt in ipairs({ { Val = -1, Key = "fSmall" }, { Val = 0, Key = "fMed" }, { Val = 2, Key = "fLarge" } }) do
 	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; regFont(b, 11, true); regLoc(b, opt.Key); b.Parent = fHolder
 	addCorner(b, 10); local st = addStroke(b, 0.88); addBounce(b)
 	b.MouseButton1Click:Connect(function() state.fontSize = opt.Val; refreshUI() end)
-	fontButtons[opt.Val] = { Btn = b, Stroke = st }
+	uiRefs.fontButtons[opt.Val] = { Btn = b, Stroke = st }
 end
 
 local styleFontCard = makeCard(colMisc, 72, 5)
 local sfTitle = Instance.new("TextLabel"); sfTitle.Size = UDim2.new(1, -24, 0, 18); sfTitle.Position = UDim2.fromOffset(12, 8); sfTitle.BackgroundTransparency = 1; sfTitle.TextXAlignment = Enum.TextXAlignment.Left; sfTitle.TextColor3 = UI.Text; regFont(sfTitle, 12, true); regLoc(sfTitle, "fontStyleTitle"); sfTitle.Parent = styleFontCard
 local sfHolder = Instance.new("Frame"); sfHolder.Size = UDim2.new(1, -24, 0, 32); sfHolder.Position = UDim2.fromOffset(12, 30); sfHolder.BackgroundTransparency = 1; sfHolder.Parent = styleFontCard
 local sfGrid = Instance.new("UIGridLayout"); sfGrid.CellSize = UDim2.new(0.2, -5, 1, 0); sfGrid.CellPadding = UDim2.fromOffset(6, 6); sfGrid.Parent = sfHolder
-local fontStyleButtons = {}
+uiRefs.fontStyleButtons = {}
 for _, key in ipairs({ "modern", "cosmic", "cyber", "mono", "soft" }) do
 	local fs = FONT_STYLES[key]
 	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = fs.Name; b.TextColor3 = UI.Text; b.Font = fs.Bold; b.TextSize = 11; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = sfHolder
 	addCorner(b, 10); local st = addStroke(b, 0.88); addBounce(b)
 	b.MouseButton1Click:Connect(function() state.fontStyle = key; refreshUI() end)
-	fontStyleButtons[key] = { Btn = b, Stroke = st }
+	uiRefs.fontStyleButtons[key] = { Btn = b, Stroke = st }
 end
 
 local afkCount = 0
-local macroRunning = false
-local macroTimer = 0
-local bindingTarget = nil
 
 local afkCard = makeCard(colMisc, 54, 6)
 local afkTitle = Instance.new("TextLabel")
@@ -2069,6 +2088,7 @@ regFont(afkSub, 10, false); afkSub.Parent = afkCard
 local function updateAfkLabel()
 	afkSub.Text = string.format(L("afkSub"), afkCount)
 end
+uiRefs.updateAfkLabel = updateAfkLabel
 
 makeSwitch(afkCard, UDim2.new(1, -54, 0.5, -11), function() return state.antiAfk end, function(v)
 	state.antiAfk = v
@@ -2107,6 +2127,7 @@ local function updateMacroStatus()
 	mStatus.Text = active and L("macroOn") or L("macroOff")
 	mStatus.TextColor3 = active and Color3.fromRGB(110, 231, 183) or UI.Muted
 end
+uiRefs.updateMacroStatus = updateMacroStatus
 
 makeSwitch(macroCard, UDim2.new(1, -54, 0, 9), function() return state.macroEnabled end, function(v)
 	state.macroEnabled = v
@@ -2119,7 +2140,7 @@ mModeHolder.Size = UDim2.new(1, -24, 0, 28); mModeHolder.Position = UDim2.fromOf
 mModeHolder.BackgroundTransparency = 1; mModeHolder.Parent = macroCard
 local mModeGrid = Instance.new("UIGridLayout")
 mModeGrid.CellSize = UDim2.new(0.5, -4, 1, 0); mModeGrid.CellPadding = UDim2.fromOffset(8, 0); mModeGrid.Parent = mModeHolder
-local macroModeButtons = {}
+uiRefs.macroModeButtons = {}
 for _, opt in ipairs({ { Key = "toggle", Loc = "macroToggle" }, { Key = "hold", Loc = "macroHold" } }) do
 	local b = Instance.new("TextButton")
 	b.BackgroundColor3 = UI.SubCardBg; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0
@@ -2130,7 +2151,7 @@ for _, opt in ipairs({ { Key = "toggle", Loc = "macroToggle" }, { Key = "hold", 
 		macroRunning = false
 		refreshUI()
 	end)
-	macroModeButtons[opt.Key] = { Btn = b, Stroke = st }
+	uiRefs.macroModeButtons[opt.Key] = { Btn = b, Stroke = st }
 end
 
 local mActHolder = Instance.new("Frame")
@@ -2138,7 +2159,7 @@ mActHolder.Size = UDim2.new(1, -24, 0, 28); mActHolder.Position = UDim2.fromOffs
 mActHolder.BackgroundTransparency = 1; mActHolder.Parent = macroCard
 local mActGrid = Instance.new("UIGridLayout")
 mActGrid.CellSize = UDim2.new(0.333, -5, 1, 0); mActGrid.CellPadding = UDim2.fromOffset(7, 0); mActGrid.Parent = mActHolder
-local macroActionButtons = {}
+uiRefs.macroActionButtons = {}
 for _, opt in ipairs({
 	{ Key = "jump", Loc = "macroJump" },
 	{ Key = "click", Loc = "macroClick" },
@@ -2152,7 +2173,7 @@ for _, opt in ipairs({
 		state.macroAction = opt.Key
 		refreshUI()
 	end)
-	macroActionButtons[opt.Key] = { Btn = b, Stroke = st }
+	uiRefs.macroActionButtons[opt.Key] = { Btn = b, Stroke = st }
 end
 
 local mBindHolder = Instance.new("Frame")
@@ -2162,11 +2183,13 @@ local mBindGrid = Instance.new("UIGridLayout")
 mBindGrid.CellSize = UDim2.new(0.5, -4, 1, 0); mBindGrid.CellPadding = UDim2.fromOffset(8, 0); mBindGrid.Parent = mBindHolder
 
 local trigBindBtn = Instance.new("TextButton")
+uiRefs.trigBindBtn = trigBindBtn
 trigBindBtn.BackgroundColor3 = UI.SubCardBg; trigBindBtn.TextColor3 = UI.Text; trigBindBtn.AutoButtonColor = false; trigBindBtn.BorderSizePixel = 0
 regFont(trigBindBtn, 10, true); trigBindBtn.Parent = mBindHolder; addCorner(trigBindBtn, 9); addStroke(trigBindBtn, 0.88); addBounce(trigBindBtn)
 trigBindBtn.MouseButton1Click:Connect(function() bindingTarget = "trigger"; refreshUI() end)
 
 local keyBindBtn = Instance.new("TextButton")
+uiRefs.keyBindBtn = keyBindBtn
 keyBindBtn.BackgroundColor3 = UI.SubCardBg; keyBindBtn.TextColor3 = UI.Text; keyBindBtn.AutoButtonColor = false; keyBindBtn.BorderSizePixel = 0
 regFont(keyBindBtn, 10, true); keyBindBtn.Parent = mBindHolder; addCorner(keyBindBtn, 9); addStroke(keyBindBtn, 0.88); addBounce(keyBindBtn)
 keyBindBtn.MouseButton1Click:Connect(function() bindingTarget = "target"; refreshUI() end)
@@ -2188,6 +2211,8 @@ attachSlider(macroCard, 182, 0.05, 2.0,
 	function(v) state.macroInterval = v end,
 	mIntVal
 )
+
+end
 
 local function runMacroAction()
 	if state.macroAction == "jump" then
@@ -2243,39 +2268,39 @@ refreshUI = function()
 			info.Stroke.Transparency = act and 0.15 or 0.88
 		end
 	end
-	styleGroup(weatherButtons, state.weather)
-	styleGroup(skyButtons, state.skyMode)
-	styleGroup(timeButtons, state.timeMode)
-	styleGroup(palButtons, state.palette)
-	styleGroup(espColorButtons, state.espColorPreset)
-	styleGroup(cosmWingButtons, state.cosmWings)
-	styleGroup(cosmHatButtons, state.cosmHat)
-	styleGroup(cosmBackButtons, state.cosmBack)
-	styleGroup(cosmHandButtons, state.cosmHand)
-	styleGroup(cosmColorButtons, state.cosmColor)
-	styleGroup(aimModeButtons, state.aimMode)
-	styleGroup(aimPartButtons, state.aimPart)
-	styleGroup(silentPartButtons, state.silentPart)
-	styleGroup(moveModeButtons, state.moveSpeedMode)
-	styleGroup(fpsCapButtons, state.fpsCap)
-	styleGroup(langButtons, state.lang)
-	styleGroup(fontButtons, state.fontSize)
-	styleGroup(fontStyleButtons, state.fontStyle)
-	styleGroup(macroModeButtons, state.macroMode)
-	styleGroup(macroActionButtons, state.macroAction)
+	styleGroup(uiRefs.weatherButtons, state.weather)
+	styleGroup(uiRefs.skyButtons, state.skyMode)
+	styleGroup(uiRefs.timeButtons, state.timeMode)
+	styleGroup(uiRefs.palButtons, state.palette)
+	styleGroup(uiRefs.espColorButtons, state.espColorPreset)
+	styleGroup(uiRefs.cosmWingButtons, state.cosmWings)
+	styleGroup(uiRefs.cosmHatButtons, state.cosmHat)
+	styleGroup(uiRefs.cosmBackButtons, state.cosmBack)
+	styleGroup(uiRefs.cosmHandButtons, state.cosmHand)
+	styleGroup(uiRefs.cosmColorButtons, state.cosmColor)
+	styleGroup(uiRefs.aimModeButtons, state.aimMode)
+	styleGroup(uiRefs.aimPartButtons, state.aimPart)
+	styleGroup(uiRefs.silentPartButtons, state.silentPart)
+	styleGroup(uiRefs.moveModeButtons, state.moveSpeedMode)
+	styleGroup(uiRefs.fpsCapButtons, state.fpsCap)
+	styleGroup(uiRefs.langButtons, state.lang)
+	styleGroup(uiRefs.fontButtons, state.fontSize)
+	styleGroup(uiRefs.fontStyleButtons, state.fontStyle)
+	styleGroup(uiRefs.macroModeButtons, state.macroMode)
+	styleGroup(uiRefs.macroActionButtons, state.macroAction)
 
-	trigBindBtn.Text = (bindingTarget == "trigger") and L("macroPressKey") or string.format(L("macroBindTrig"), state.macroTriggerKey.Name)
-	keyBindBtn.Text = (bindingTarget == "target") and L("macroPressKey") or string.format(L("macroBindKey"), state.macroTargetKey.Name)
-	keyBindBtn.TextTransparency = (state.macroAction == "key") and 0 or 0.5
-	saStatus.Text = silentHookSupported and L("silentHookOk") or L("silentHookNo")
-	updateAfkLabel()
-	updateMacroStatus()
-	updateFFStatus()
+	uiRefs.trigBindBtn.Text = (bindingTarget == "trigger") and L("macroPressKey") or string.format(L("macroBindTrig"), state.macroTriggerKey.Name)
+	uiRefs.keyBindBtn.Text = (bindingTarget == "target") and L("macroPressKey") or string.format(L("macroBindKey"), state.macroTargetKey.Name)
+	uiRefs.keyBindBtn.TextTransparency = (state.macroAction == "key") and 0 or 0.5
+	uiRefs.saStatus.Text = silentHookSupported and L("silentHookOk") or L("silentHookNo")
+	uiRefs.updateAfkLabel()
+	uiRefs.updateMacroStatus()
+	uiRefs.updateFFStatus()
 
-	gustPill.BackgroundTransparency = state.liveGusts and 0.1 or 0.65
-	gustPill.TextTransparency = state.liveGusts and 0 or 0.5
-	bloomPill.BackgroundTransparency = state.softBloom and 0.1 or 0.65
-	bloomPill.TextTransparency = state.softBloom and 0 or 0.5
+	uiRefs.gustPill.BackgroundTransparency = state.liveGusts and 0.1 or 0.65
+	uiRefs.gustPill.TextTransparency = state.liveGusts and 0 or 0.5
+	uiRefs.bloomPill.BackgroundTransparency = state.softBloom and 0.1 or 0.65
+	uiRefs.bloomPill.TextTransparency = state.softBloom and 0 or 0.5
 
 	if state.ultraMode then
 		ultraStroke.Color = Color3.fromRGB(251, 191, 36); ultraStroke.Transparency = 0.1
@@ -2415,14 +2440,14 @@ UserInputService.InputBegan:Connect(function(input, gp)
 			macroRunning = true
 		end
 		macroTimer = state.macroInterval
-		updateMacroStatus()
+		uiRefs.updateMacroStatus()
 	end
 end)
 
 UserInputService.InputEnded:Connect(function(input)
 	if state.macroMode == "hold" and input.KeyCode == state.macroTriggerKey and macroRunning then
 		macroRunning = false
-		updateMacroStatus()
+		uiRefs.updateMacroStatus()
 	end
 end)
 
@@ -2507,7 +2532,7 @@ RunService.RenderStepped:Connect(function(dt)
 				player.Name, fps, ping, os.date("%H:%M")
 			)
 		elseif colFps.Visible then
-			fpsStatVal.Text = string.format("FPS: %d  •  Ping: %d ms  •  RAM: %d MB", fps, ping, getMemMb())
+			uiRefs.fpsStatVal.Text = string.format("FPS: %d  •  Ping: %d ms  •  RAM: %d MB", fps, ping, getMemMb())
 		end
 	end
 
