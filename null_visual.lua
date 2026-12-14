@@ -1434,7 +1434,7 @@ contentScroll.BackgroundTransparency = 1; contentScroll.BorderSizePixel = 0; con
 contentScroll.CanvasSize = UDim2.new(0, 0, 0, 0); contentScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y; contentScroll.Parent = mainWin
 
 local colsHolder = Instance.new("Frame"); colsHolder.Size = UDim2.new(1, -10, 0, 0); colsHolder.AutomaticSize = Enum.AutomaticSize.Y; colsHolder.BackgroundTransparency = 1; colsHolder.Parent = contentScroll
-local padBot = Instance.new("UIPadding"); padBot.PaddingBottom = UDim2.new(0, 18); padBot.Parent = colsHolder
+local padBot = Instance.new("UIPadding"); padBot.PaddingBottom = UDim.new(0, 18); padBot.Parent = colsHolder
 
 local colWeather = Instance.new("Frame"); colWeather.Size = UDim2.new(0.5, -6, 0, 0); colWeather.AutomaticSize = Enum.AutomaticSize.Y; colWeather.BackgroundTransparency = 1; colWeather.Parent = colsHolder
 local cwLayout = Instance.new("UIListLayout"); cwLayout.Padding = UDim.new(0, 10); cwLayout.SortOrder = Enum.SortOrder.LayoutOrder; cwLayout.Parent = colWeather
