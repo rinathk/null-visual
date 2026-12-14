@@ -222,9 +222,9 @@ local CosmeticAssets = {
 		rifle       = { Id = 127237945887338, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.06, 0.20, 0.90) * CFrame.Angles(0, 0, math.rad(-38)), R6Offset = CFrame.new(0.06, 0.28, 0.92) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
 	},
 	Hand = {
-		karambit    = { Id = 113965694376526, Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.02, -0.16, -0.24) * CFrame.Angles(math.rad(105), math.rad(180), math.rad(10)), R6Offset = CFrame.new(0.02, -0.98, -0.26) * CFrame.Angles(math.rad(105), math.rad(180), math.rad(10)), Scale = 1.0, IsCSKnife = true, KnifeStyle = "karambit" },
-		butterfly   = { Id = 74868690845752,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.18, -0.32) * CFrame.Angles(math.rad(-76), 0, math.rad(-8)), R6Offset = CFrame.new(0, -1.0, -0.34) * CFrame.Angles(math.rad(-76), 0, math.rad(-8)), Scale = 1.0, Balisong = true, IsCSKnife = true, KnifeStyle = "butterfly" },
-		m9          = { Id = 13937231284,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.18, -0.36) * CFrame.Angles(math.rad(-74), 0, math.rad(-6)), R6Offset = CFrame.new(0, -1.0, -0.38) * CFrame.Angles(math.rad(-74), 0, math.rad(-6)), Scale = 1.0, IsCSKnife = true, KnifeStyle = "m9" },
+		karambit    = { Id = 113965694376526, Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.14, -0.30) * CFrame.Angles(math.rad(-90), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.30) * CFrame.Angles(math.rad(-90), 0, 0), Scale = 1.0, IsCSKnife = true, KnifeStyle = "karambit" },
+		butterfly   = { Id = 74868690845752,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.34) * CFrame.Angles(math.rad(-90), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.34) * CFrame.Angles(math.rad(-90), 0, 0), Scale = 1.0, Balisong = true, IsCSKnife = true, KnifeStyle = "butterfly" },
+		m9          = { Id = 13937231284,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.38) * CFrame.Angles(math.rad(-90), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.38) * CFrame.Angles(math.rad(-90), 0, 0), Scale = 1.0, IsCSKnife = true, KnifeStyle = "m9" },
 		scythe      = { Id = 15589171958,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), Scale = 1.0 },
 		angelscythe = { Id = 73313313433295,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), Scale = 1.0 },
 		katana      = { Id = 16524907739,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.45) * CFrame.Angles(math.rad(-80), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.45) * CFrame.Angles(math.rad(-80), 0, 0), Scale = 1.0 },
@@ -1025,7 +1025,7 @@ do
 				if slot then
 					slot.Config = cfg
 					Cosm.Slots[slotKey] = slot
-					if cfg.IsCSKnife or cfg.Balisong then Cosm.DrawTimer = 0.65 end
+					if cfg.IsCSKnife or cfg.Balisong then Cosm.DrawTimer = 0.55 end
 					if isBlackHole and model.PrimaryPart then
 						local pe = Instance.new("ParticleEmitter")
 						pe.Rate = 16; pe.Lifetime = NumberRange.new(0.8, 1.5); pe.Speed = NumberRange.new(0.3, 1.0)
@@ -1239,37 +1239,76 @@ do
 	Players.PlayerRemoving:Connect(ESP.destroyEntry)
 
 	FX.auroraBands = {}
-	FX.bhCore = Instance.new("Part"); FX.bhHalo = Instance.new("Part"); FX.bhDisk1 = Instance.new("Part"); FX.bhDisk2 = Instance.new("Part")
+	FX.bhCore = Instance.new("Part")
 	FX.bhSparks = Instance.new("ParticleEmitter")
+	FX.bhDiskBeams = {}
 
 	local auroraFolder = Instance.new("Folder"); auroraFolder.Name = "AuroraBorealis"; auroraFolder.Parent = FX.visualFolder
 	local AURORA_DEFS = {
-		{ Offset = Vector3.new(-90, 125, -160), Span = 260, Width = 46, Phase = 0.0, C1 = Color3.fromRGB(45, 255, 175), C2 = Color3.fromRGB(130, 85, 255) },
-		{ Offset = Vector3.new(40, 145, -210), Span = 300, Width = 55, Phase = 2.1, C1 = Color3.fromRGB(56, 220, 255), C2 = Color3.fromRGB(190, 75, 255) },
-		{ Offset = Vector3.new(-30, 135, 175), Span = 250, Width = 44, Phase = 4.2, C1 = Color3.fromRGB(80, 255, 160), C2 = Color3.fromRGB(99, 102, 241) },
+		{ Offset = Vector3.new(-110, 130, -170), Span = 280, Width = 62, Phase = 0.0, C1 = Color3.fromRGB(45, 255, 175), C2 = Color3.fromRGB(130, 85, 255) },
+		{ Offset = Vector3.new(50, 150, -220),   Span = 320, Width = 82, Phase = 1.6, C1 = Color3.fromRGB(56, 220, 255), C2 = Color3.fromRGB(190, 75, 255) },
+		{ Offset = Vector3.new(-40, 140, 185),   Span = 270, Width = 58, Phase = 3.2, C1 = Color3.fromRGB(80, 255, 160), C2 = Color3.fromRGB(99, 102, 241) },
+		{ Offset = Vector3.new(130, 138, 120),   Span = 290, Width = 74, Phase = 4.7, C1 = Color3.fromRGB(72, 240, 210), C2 = Color3.fromRGB(168, 85, 247) },
 	}
 	for i, def in ipairs(AURORA_DEFS) do
 		local p0 = FX.makeVolumePart("AuroraA_" .. i, Vector3.new(1, 1, 1), auroraFolder)
 		local p1 = FX.makeVolumePart("AuroraB_" .. i, Vector3.new(1, 1, 1), auroraFolder)
-		local a0 = Instance.new("Attachment"); a0.Orientation = Vector3.new(0, 0, 90); a0.Parent = p0
-		local a1 = Instance.new("Attachment"); a1.Orientation = Vector3.new(0, 0, 90); a1.Parent = p1
+		local a0 = Instance.new("Attachment"); a0.Orientation = Vector3.new(0, 0, 0); a0.Parent = p0
+		local a1 = Instance.new("Attachment"); a1.Orientation = Vector3.new(0, 0, 0); a1.Parent = p1
 		local beam = Instance.new("Beam")
-		beam.Attachment0 = a0; beam.Attachment1 = a1; beam.Width0 = def.Width; beam.Width1 = def.Width * 1.15
-		beam.LightEmission = 1; beam.Segments = 28; beam.FaceCamera = false
+		beam.Attachment0 = a0; beam.Attachment1 = a1; beam.Width0 = def.Width; beam.Width1 = def.Width * 1.1
+		beam.LightEmission = 0.9; beam.LightInfluence = 0; beam.Segments = 36; beam.FaceCamera = false
 		beam.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, def.C1), ColorSequenceKeypoint.new(0.5, def.C2), ColorSequenceKeypoint.new(1, def.C1) })
-		beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.45), NumberSequenceKeypoint.new(0.5, 0.3), NumberSequenceKeypoint.new(0.75, 0.45), NumberSequenceKeypoint.new(1, 1) })
+		beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.0), NumberSequenceKeypoint.new(0.25, 0.72), NumberSequenceKeypoint.new(0.5, 0.56), NumberSequenceKeypoint.new(0.75, 0.72), NumberSequenceKeypoint.new(1, 1.0) })
 		beam.Enabled = state.aurora; beam.Parent = p0
 		table.insert(FX.auroraBands, { P0 = p0, P1 = p1, Beam = beam, Def = def })
 	end
 
 	local bhModel = Instance.new("Model"); bhModel.Name = "SkyBlackHole"; bhModel.Parent = FX.visualFolder
-	FX.bhCore.Shape = Enum.PartType.Ball; FX.bhCore.Size = Vector3.new(26, 26, 26); FX.bhCore.Anchored = true; FX.bhCore.CanCollide = false; FX.bhCore.CanQuery = false; FX.bhCore.CanTouch = false; FX.bhCore.CastShadow = false; FX.bhCore.Material = Enum.Material.SmoothPlastic; FX.bhCore.Color = Color3.new(0, 0, 0); FX.bhCore.Transparency = 1; FX.bhCore.Parent = bhModel
-	FX.bhHalo.Shape = Enum.PartType.Ball; FX.bhHalo.Size = Vector3.new(28.2, 28.2, 28.2); FX.bhHalo.Anchored = true; FX.bhHalo.CanCollide = false; FX.bhHalo.CanQuery = false; FX.bhHalo.CanTouch = false; FX.bhHalo.CastShadow = false; FX.bhHalo.Material = Enum.Material.Neon; FX.bhHalo.Color = BRAND_PURPLE; FX.bhHalo.Transparency = 1; FX.bhHalo.Parent = bhModel
-	FX.bhDisk1.Size = Vector3.new(1, 1, 1); FX.bhDisk1.Anchored = true; FX.bhDisk1.CanCollide = false; FX.bhDisk1.CanQuery = false; FX.bhDisk1.CanTouch = false; FX.bhDisk1.CastShadow = false; FX.bhDisk1.Material = Enum.Material.Neon; FX.bhDisk1.Color = Color3.fromRGB(195, 130, 255); FX.bhDisk1.Transparency = 1
-	local dMesh1 = Instance.new("SpecialMesh"); dMesh1.MeshType = Enum.MeshType.Sphere; dMesh1.Scale = Vector3.new(64, 0.8, 64); dMesh1.Parent = FX.bhDisk1; FX.bhDisk1.Parent = bhModel
-	FX.bhDisk2.Size = Vector3.new(1, 1, 1); FX.bhDisk2.Anchored = true; FX.bhDisk2.CanCollide = false; FX.bhDisk2.CanQuery = false; FX.bhDisk2.CanTouch = false; FX.bhDisk2.CastShadow = false; FX.bhDisk2.Material = Enum.Material.Neon; FX.bhDisk2.Color = Color3.fromRGB(95, 195, 255); FX.bhDisk2.Transparency = 1
-	local dMesh2 = Instance.new("SpecialMesh"); dMesh2.MeshType = Enum.MeshType.Sphere; dMesh2.Scale = Vector3.new(84, 0.35, 84); dMesh2.Parent = FX.bhDisk2; FX.bhDisk2.Parent = bhModel
-	FX.bhSparks.Enabled = false; FX.bhSparks.Rate = 45; FX.bhSparks.Lifetime = NumberRange.new(1.5, 3.0); FX.bhSparks.Speed = NumberRange.new(8, 18); FX.bhSparks.SpreadAngle = Vector2.new(180, 25); FX.bhSparks.LightEmission = 1; FX.bhSparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4), NumberSequenceKeypoint.new(1, 0) }); FX.bhSparks.Color = ColorSequence.new(Color3.fromRGB(230, 180, 255), Color3.fromRGB(90, 170, 255)); FX.bhSparks.Parent = FX.bhDisk1
+	FX.bhCore.Shape = Enum.PartType.Ball; FX.bhCore.Size = Vector3.new(26, 26, 26)
+	FX.bhCore.Anchored = true; FX.bhCore.CanCollide = false; FX.bhCore.CanQuery = false; FX.bhCore.CanTouch = false; FX.bhCore.CastShadow = false
+	FX.bhCore.Material = Enum.Material.SmoothPlastic; FX.bhCore.Color = Color3.new(0, 0, 0); FX.bhCore.Reflectance = 0; FX.bhCore.Transparency = 1; FX.bhCore.Parent = bhModel
+
+	local bhPhotonGui = Instance.new("BillboardGui")
+	bhPhotonGui.Name = "PhotonRing"; bhPhotonGui.Size = UDim2.fromScale(29.5, 29.5); bhPhotonGui.AlwaysOnTop = false; bhPhotonGui.LightInfluence = 0; bhPhotonGui.Enabled = state.blackHole; bhPhotonGui.Parent = FX.bhCore
+	local bhPhotonFrame = Instance.new("Frame"); bhPhotonFrame.Size = UDim2.fromScale(1, 1); bhPhotonFrame.BackgroundTransparency = 1; bhPhotonFrame.Parent = bhPhotonGui
+	local bhPhotonCorner = Instance.new("UICorner"); bhPhotonCorner.CornerRadius = UDim.new(1, 0); bhPhotonCorner.Parent = bhPhotonFrame
+	local bhPhotonStroke = Instance.new("UIStroke"); bhPhotonStroke.Thickness = 2.5; bhPhotonStroke.Color = Color3.fromRGB(216, 180, 254); bhPhotonStroke.Transparency = 0.25; bhPhotonStroke.Parent = bhPhotonFrame
+	FX.bhPhotonGui = bhPhotonGui
+
+	FX.bhDiskPivot = FX.makeVolumePart("BlackHoleDiskPivot", Vector3.new(1, 1, 1), bhModel)
+	local BH_RING_DEFS = {
+		{ Radius = 24, Width = 9,  Tr = 0.30, C1 = Color3.fromRGB(216, 180, 254), C2 = Color3.fromRGB(168, 85, 247) },
+		{ Radius = 35, Width = 14, Tr = 0.52, C1 = Color3.fromRGB(168, 85, 247),  C2 = Color3.fromRGB(129, 140, 248) },
+		{ Radius = 48, Width = 10, Tr = 0.72, C1 = Color3.fromRGB(99, 102, 241),  C2 = Color3.fromRGB(56, 189, 248) },
+	}
+	for rIdx, rd in ipairs(BH_RING_DEFS) do
+		local atts = {}
+		for q = 0, 3 do
+			local ang = q * (math.pi * 0.5)
+			local c, s = math.cos(ang), math.sin(ang)
+			local att = Instance.new("Attachment")
+			att.Name = "BhRing_" .. rIdx .. "_" .. q
+			att.CFrame = CFrame.fromMatrix(Vector3.new(rd.Radius * c, 0, rd.Radius * s), Vector3.new(-s, 0, c), Vector3.new(c, 0, s))
+			att.Parent = FX.bhDiskPivot
+			table.insert(atts, att)
+		end
+		local curve = rd.Radius * 0.5523
+		local rCol = ColorSequence.new(rd.C1, rd.C2)
+		local rTr = NumberSequence.new(rd.Tr)
+		for q = 1, 4 do
+			local nq = (q % 4) + 1
+			local bm = Instance.new("Beam")
+			bm.Attachment0 = atts[q]; bm.Attachment1 = atts[nq]
+			bm.CurveSize0 = curve; bm.CurveSize1 = curve
+			bm.Width0 = rd.Width; bm.Width1 = rd.Width
+			bm.Segments = 16; bm.FaceCamera = false; bm.LightEmission = 0.85; bm.LightInfluence = 0
+			bm.Color = rCol; bm.Transparency = rTr; bm.Enabled = state.blackHole; bm.Parent = FX.bhDiskPivot
+			table.insert(FX.bhDiskBeams, bm)
+		end
+	end
+
+	FX.bhSparks.Enabled = false; FX.bhSparks.Rate = 45; FX.bhSparks.Lifetime = NumberRange.new(1.5, 3.0); FX.bhSparks.Speed = NumberRange.new(8, 18); FX.bhSparks.SpreadAngle = Vector2.new(180, 25); FX.bhSparks.LightEmission = 1; FX.bhSparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4), NumberSequenceKeypoint.new(1, 0) }); FX.bhSparks.Color = ColorSequence.new(Color3.fromRGB(230, 180, 255), Color3.fromRGB(90, 170, 255)); FX.bhSparks.Parent = FX.bhDiskPivot
 
 	function FX.applyAllVisuals()
 		local ol = NV.Orig.Lighting
@@ -1325,9 +1364,8 @@ do
 		for _, b in ipairs(FX.auroraBands) do b.Beam.Enabled = state.aurora end
 
 		FX.bhCore.Transparency = state.blackHole and 0 or 1
-		FX.bhHalo.Transparency = state.blackHole and 0.35 or 1
-		FX.bhDisk1.Transparency = state.blackHole and 0.22 or 1
-		FX.bhDisk2.Transparency = state.blackHole and 0.55 or 1
+		FX.bhPhotonGui.Enabled = state.blackHole
+		for _, bm in ipairs(FX.bhDiskBeams) do bm.Enabled = state.blackHole end
 		FX.bhSparks.Enabled = state.blackHole
 
 		NV.FPS.applyOptimizations()
@@ -1990,7 +2028,7 @@ local caGrid = Instance.new("UIGridLayout"); caGrid.CellSize = UDim2.new(0.5, -4
 local cInspectBtn = Instance.new("TextButton"); cInspectBtn.BackgroundColor3 = BRAND_PURPLE_DARK; cInspectBtn.TextColor3 = BRAND_PURPLE; cInspectBtn.AutoButtonColor = false; cInspectBtn.BorderSizePixel = 0; regFont(cInspectBtn, 10, true); regLoc(cInspectBtn, "cInspectBtn"); cInspectBtn.Parent = caHolder; addCorner(cInspectBtn, 9); addStroke(cInspectBtn, 0.4, BRAND_PURPLE, 1); addBounce(cInspectBtn)
 cInspectBtn.MouseButton1Click:Connect(function()
 	if state.cosmHand ~= "none" then
-		NV.Cosm.InspectTimer = 1.60
+		NV.Cosm.InspectTimer = 1.40
 		NV.Cosm.SwingTimer = 0
 		NV.Cosm.HeavySwingTimer = 0
 	end
@@ -2576,14 +2614,14 @@ do
 		if gp then return end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 and state.cosmHand ~= "none" then
 			C.SwingSide = -(C.SwingSide or 1)
-			C.SwingTimer = 0.34
+			C.SwingTimer = 0.30
 			C.HeavySwingTimer = 0
 			C.InspectTimer = 0
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton2 and state.cosmHand ~= "none" then
 			local hCfg = CosmeticAssets.Hand[state.cosmHand]
 			if hCfg and hCfg.IsCSKnife then
-				C.HeavySwingTimer = 0.44
+				C.HeavySwingTimer = 0.38
 				C.SwingTimer = 0
 				C.InspectTimer = 0
 			end
@@ -2593,7 +2631,7 @@ do
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.F and state.cosmHand ~= "none" then
-			C.InspectTimer = 1.60
+			C.InspectTimer = 1.40
 			C.SwingTimer = 0
 			C.HeavySwingTimer = 0
 		end
@@ -2806,113 +2844,91 @@ do
 				local cfg = handSlot.Config
 				local isCS = cfg and cfg.IsCSKnife
 				local kStyle = cfg and cfg.KnifeStyle
-				local breath = math.sin(elapsed * 2.2)
-				local walkBob = (hum and hum.MoveDirection.Magnitude > 0.1) and math.sin(elapsed * 9.5) or 0
-
-				local goalRS = CFrame.new()
-				local goalRE = CFrame.new()
-				local goalRW = CFrame.new()
-				if isCS then
-					if kStyle == "karambit" then
-						goalRS = CFrame.Angles(math.rad(44 + breath * 2 + walkBob * 4), math.rad(-14), math.rad(10))
-						goalRE = CFrame.Angles(math.rad(48 + breath * 1.5), 0, 0)
-						goalRW = CFrame.Angles(math.rad(-8), math.rad(14), math.rad(-12))
-					else
-						goalRS = CFrame.Angles(math.rad(40 + breath * 2 + walkBob * 4), math.rad(-12), math.rad(8))
-						goalRE = CFrame.Angles(math.rad(44 + breath * 1.5), 0, 0)
-						goalRW = CFrame.Angles(math.rad(-6), math.rad(8), math.rad(-6))
-					end
-				end
-
+				local armPose = nil
 				local animCF = CFrame.new()
+
 				if C.InspectTimer > 0 then
-					local t = 1.60 - C.InspectTimer
-					local p = math.clamp(t / 1.60, 0, 1)
-					local env = (p < 0.15) and (1 - (1 - p / 0.15) ^ 2)
-						or ((p > 0.82) and (1 - ((p - 0.82) / 0.18) ^ 2) or 1)
+					local t = 1.40 - C.InspectTimer
+					local p = math.clamp(t / 1.40, 0, 1)
+					local env = (p < 0.16) and (1 - (1 - p / 0.16) ^ 2)
+						or ((p > 0.80) and (1 - ((p - 0.80) / 0.20) ^ 2) or 1)
 
 					if kStyle == "karambit" then
-						local ringTurns = p * math.pi * 4 * math.max(1, math.floor(state.cosmSpinSpeed + 0.5))
-						animCF = CFrame.new(0, 0.12 * env, -0.14 * env) * CFrame.Angles(math.rad(-18 * env), math.rad(16 * env), ringTurns)
-						goalRS = goalRS * CFrame.Angles(math.rad(18 * env), math.rad(-12 * env), math.rad(8 * env))
-						goalRE = goalRE * CFrame.Angles(math.rad(24 * env), 0, 0)
-						goalRW = goalRW * CFrame.Angles(math.rad(-12 * env), math.rad(24 * env), math.rad(-18 * env))
+						local ringTurns = p * math.pi * 2 * math.max(1, math.floor(state.cosmSpinSpeed + 0.5))
+						animCF = CFrame.new(0, 0.10 * env, -0.10 * env) * CFrame.Angles(math.rad(-14 * env), math.rad(14 * env), ringTurns)
+						armPose = {
+							RS = CFrame.Angles(math.rad(16 * env), math.rad(-10 * env), math.rad(6 * env)),
+							RE = CFrame.Angles(math.rad(28 * env), 0, 0),
+							RW = CFrame.Angles(math.rad(-8 * env), math.rad(18 * env), math.rad(-12 * env)),
+						}
 					elseif kStyle == "butterfly" then
 						local tossArc = math.sin(math.clamp((p - 0.08) / 0.76, 0, 1) * math.pi)
 						local xSpin = p * math.pi * 3 * state.cosmSpinSpeed
 						local flipY = (p < 0.5) and (p * 2 * math.pi) or math.pi * (1 - (p - 0.5) * 2)
-						animCF = CFrame.new(0, tossArc * 0.34, -0.12 * env) * CFrame.Angles(xSpin, flipY, math.rad(26 * env))
-						goalRS = goalRS * CFrame.Angles(math.rad(14 * env), math.rad(-10 * env), 0)
-						goalRE = goalRE * CFrame.Angles(math.rad(20 * env + math.sin(p * math.pi * 3) * 14 * env), 0, 0)
+						animCF = CFrame.new(0, tossArc * 0.28, -0.08 * env) * CFrame.Angles(xSpin, flipY, math.rad(20 * env))
+						armPose = {
+							RS = CFrame.Angles(math.rad(12 * env), math.rad(-8 * env), 0),
+							RE = CFrame.Angles(math.rad(22 * env), 0, 0),
+						}
 					elseif kStyle == "m9" then
 						local wristRoll, flipLift, flipSpin = 0, 0, 0
 						if p < 0.45 then
-							wristRoll = (p / 0.45) * math.rad(135)
+							wristRoll = (p / 0.45) * math.rad(125)
 						elseif p < 0.72 then
 							local sp = (p - 0.45) / 0.27
-							wristRoll = math.rad(135) - sp * math.rad(250)
-							flipLift = math.sin(sp * math.pi) * 0.24
+							wristRoll = math.rad(125) - sp * math.rad(230)
+							flipLift = math.sin(sp * math.pi) * 0.22
 							flipSpin = sp * math.pi * 2
 						else
 							local sp = (p - 0.72) / 0.28
-							wristRoll = math.rad(-115) * (1 - sp)
+							wristRoll = math.rad(-105) * (1 - sp)
 						end
-						animCF = CFrame.new(0, flipLift, -0.10 * env) * CFrame.Angles(math.rad(-18 * env) + flipSpin, math.rad(22 * env), wristRoll)
-						goalRS = goalRS * CFrame.Angles(math.rad(16 * env), math.rad(-18 * env), math.rad(6 * env))
-						goalRE = goalRE * CFrame.Angles(math.rad(28 * env), 0, 0)
-						goalRW = goalRW * CFrame.Angles(math.rad(-10 * env), math.rad(20 * env), math.rad(-14 * env))
+						animCF = CFrame.new(0, flipLift, -0.08 * env) * CFrame.Angles(math.rad(-14 * env) + flipSpin, math.rad(18 * env), wristRoll)
+						armPose = {
+							RS = CFrame.Angles(math.rad(14 * env), math.rad(-12 * env), 0),
+							RE = CFrame.Angles(math.rad(24 * env), 0, 0),
+							RW = CFrame.Angles(math.rad(-8 * env), math.rad(16 * env), math.rad(-10 * env)),
+						}
 					else
 						local tossArc = math.sin(p * math.pi)
 						local rollZ = p * math.pi * 2 * state.cosmSpinSpeed
-						animCF = CFrame.new(0, tossArc * 0.30, -0.12 * env) * CFrame.Angles(math.rad(-24 * tossArc), math.rad(42 * math.sin(p * math.pi * 2)), rollZ)
+						animCF = CFrame.new(0, tossArc * 0.28, -0.10 * env) * CFrame.Angles(math.rad(-22 * tossArc), math.rad(38 * math.sin(p * math.pi * 2)), rollZ)
 					end
 				elseif C.DrawTimer > 0 then
-					local p = 1 - (C.DrawTimer / 0.65)
+					local p = 1 - (C.DrawTimer / 0.55)
 					local e = 1 - (1 - p) ^ 3
 					if kStyle == "karambit" then
-						goalRS = goalRS * CFrame.Angles(math.rad(-72 * (1 - e)), 0, 0)
 						animCF = CFrame.Angles(0, 0, (1 - e) * math.pi * 2)
 					elseif kStyle == "butterfly" then
-						goalRE = goalRE * CFrame.Angles(math.rad(math.sin(p * math.pi) * 24), 0, 0)
 						if p < 0.55 then
 							local fp = p / 0.55
-							animCF = CFrame.new(0, math.sin(fp * math.pi) * 0.14, 0) * CFrame.Angles(fp * math.pi * 2, math.sin(fp * math.pi) * 1.1, 0)
+							animCF = CFrame.new(0, math.sin(fp * math.pi) * 0.12, 0) * CFrame.Angles(fp * math.pi * 2, math.sin(fp * math.pi) * 0.9, 0)
 						else
 							local sp = (p - 0.55) / 0.45
 							local k = 1 - sp
-							animCF = CFrame.Angles(k * math.rad(32), k * math.pi, k * math.rad(-25))
+							animCF = CFrame.Angles(k * math.rad(28), k * math.pi, k * math.rad(-20))
 						end
 					elseif kStyle == "m9" then
-						goalRS = goalRS * CFrame.Angles(math.rad(-32 * (1 - e)), 0, 0)
-						animCF = CFrame.new(0, math.sin(p * math.pi) * 0.16, 0) * CFrame.Angles((1 - e) * math.pi * 2, 0, math.rad(18 * (1 - e)))
+						animCF = CFrame.new(0, math.sin(p * math.pi) * 0.14, 0) * CFrame.Angles((1 - e) * math.pi * 2, 0, math.rad(16 * (1 - e)))
 					else
 						local k = 1 - p
-						animCF = CFrame.Angles(math.sin(p * math.pi) * 0.9, k * math.pi * 2, k * 1.2)
+						animCF = CFrame.Angles(math.sin(p * math.pi) * 0.85, k * math.pi * 2, k * 1.1)
 					end
 				elseif C.HeavySwingTimer > 0 then
-					local p = 1 - (C.HeavySwingTimer / 0.44)
+					local p = 1 - (C.HeavySwingTimer / 0.38)
 					local wind = (p < 0.24) and (p / 0.24) or 0
 					local thrust = (p >= 0.24) and ((p < 0.56) and ((p - 0.24) / 0.32) or (1 - ((p - 0.56) / 0.44) ^ 3)) or 0
 					if kStyle == "karambit" then
-						goalRS = goalRS * CFrame.Angles(math.rad(-24 * wind + 46 * thrust), math.rad(-12 * thrust), 0)
-						goalRE = goalRE * CFrame.Angles(math.rad(22 * wind - 28 * thrust), 0, 0)
-						goalRW = goalRW * CFrame.Angles(math.rad(-42 * thrust), 0, math.rad(20 * wind))
-						animCF = CFrame.new(0, 0.06 * wind - 0.12 * thrust, -0.26 * thrust) * CFrame.Angles(math.rad(20 * wind - 48 * thrust), 0, 0)
+						animCF = CFrame.new(0, 0.05 * wind - 0.10 * thrust, -0.22 * thrust) * CFrame.Angles(math.rad(18 * wind - 44 * thrust), 0, 0)
 					else
-						goalRS = goalRS * CFrame.Angles(math.rad(-18 * wind + 44 * thrust), math.rad(-8 * thrust), 0)
-						goalRE = goalRE * CFrame.Angles(math.rad(18 * wind - 38 * thrust), 0, 0)
-						goalRW = goalRW * CFrame.Angles(math.rad(-22 * thrust), math.rad(12 * wind), 0)
-						animCF = CFrame.new(0, 0, -0.28 * thrust) * CFrame.Angles(math.rad(-22 * thrust), 0, math.rad(90 * thrust))
+						animCF = CFrame.new(0, 0, -0.22 * thrust) * CFrame.Angles(math.rad(-20 * thrust), 0, math.rad(82 * thrust))
 					end
 				elseif C.SwingTimer > 0 then
-					local p = 1 - (C.SwingTimer / 0.34)
+					local p = 1 - (C.SwingTimer / 0.30)
 					local arc = (p < 0.32) and (p / 0.32) or (1 - ((p - 0.32) / 0.68) ^ 3)
 					local side = C.SwingSide or 1
 					if isCS then
-						goalRS = goalRS * CFrame.Angles(math.rad(26 * arc), math.rad(side * 38 * arc), math.rad(side * 16 * arc))
-						goalRE = goalRE * CFrame.Angles(math.rad(-18 * arc), 0, 0)
-						goalRW = goalRW * CFrame.Angles(math.rad(-28 * arc), math.rad(side * 22 * arc), math.rad(side * 34 * arc))
-						animCF = CFrame.new(0, 0, -0.10 * arc) * CFrame.Angles(math.rad(-34 * arc), math.rad(side * 24 * arc), math.rad(side * 36 * arc))
+						animCF = CFrame.new(0, 0, -0.09 * arc) * CFrame.Angles(math.rad(-32 * arc), math.rad(side * 22 * arc), math.rad(side * 34 * arc))
 					else
 						animCF = CFrame.Angles(math.rad(-68 * arc), 0, math.rad(-28 * arc))
 					end
@@ -2926,17 +2942,10 @@ do
 					end
 				end
 
-				local armSmooth = 1 - math.exp(-16 * safeDt)
+				local armSmooth = 1 - math.exp(-18 * safeDt)
 				C.CurHandCF = (C.CurHandCF or CFrame.new()):Lerp(animCF, armSmooth)
 				handSlot.Motor.Transform = C.CurHandCF
-				if isCS then
-					C.CurArmRS = (C.CurArmRS or CFrame.new()):Lerp(goalRS, armSmooth)
-					C.CurArmRE = (C.CurArmRE or CFrame.new()):Lerp(goalRE, armSmooth)
-					C.CurArmRW = (C.CurArmRW or CFrame.new()):Lerp(goalRW, armSmooth)
-					nvExtra.KnifeArmPose = { RS = C.CurArmRS, RE = C.CurArmRE, RW = C.CurArmRW }
-				else
-					nvExtra.KnifeArmPose = nil
-				end
+				nvExtra.KnifeArmPose = armPose
 				if handSlot.Trail then
 					handSlot.Trail.Enabled = spinOn or (C.InspectTimer > 0) or (C.SwingTimer > 0) or (C.HeavySwingTimer > 0) or (C.DrawTimer > 0)
 				end
@@ -2962,9 +2971,7 @@ do
 		if state.blackHole then
 			local bhPos = anchorPos + Vector3.new(110, 135, -185)
 			FX.bhCore.CFrame = CFrame.new(bhPos)
-			FX.bhHalo.CFrame = CFrame.new(bhPos)
-			FX.bhDisk1.CFrame = CFrame.new(bhPos) * CFrame.Angles(math.rad(22), elapsed * 1.1, math.rad(-14))
-			FX.bhDisk2.CFrame = CFrame.new(bhPos) * CFrame.Angles(math.rad(22), -elapsed * 0.75, math.rad(-14))
+			FX.bhDiskPivot.CFrame = CFrame.new(bhPos) * CFrame.Angles(math.rad(22), elapsed * 0.85, math.rad(-14))
 		end
 
 		windTimer += safeDt
@@ -3109,7 +3116,7 @@ do
 end
 
 -- ==========================================
--- 5. ЭМОЦИИ FORTNITE (60 FPS Motor6D KEYFRAMES + OFFICIAL + CUSTOM ID)
+-- 5. ЭМОЦИИ ROBLOX (OFFICIAL R15 ANIMATION IDS + CUSTOM ID)
 -- ==========================================
 do
 	local U = NV.UI
@@ -3118,189 +3125,72 @@ do
 	local colCosm, regFont, addCorner, addStroke, addBounce, makeCard = U.ColCosm, U.regFont, U.addCorner, U.addStroke, U.addBounce, U.makeCard
 
 	local activeEmote = "none"
-	local emoteTime = 0
-	local emoteFade = 0
-	local emoteStopping = false
 	local customTrack = nil
-	local currentPose = {}
-	local targetTransform = {}
 
-	local function kfPose(rx, ry, rz, px, py, pz)
-		local cf = CFrame.Angles(math.rad(rx or 0), math.rad(ry or 0), math.rad(rz or 0))
-		if px or py or pz then
-			cf = CFrame.new(px or 0, py or 0, pz or 0) * cf
-		end
-		return cf
-	end
-
-	-- Ключевые кадры (R15 углы без захода рук в тело: +Z RShoulder наружу, -Z LShoulder наружу)
-	local FORTNITE_KEYFRAMES = {
-		griddy = {
-			Period = 0.96,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, -10, 0, 0, -0.18, 0), Waist = kfPose(16, 12, 0), Neck = kfPose(-10, -8, 0), RS = kfPose(42, 0, 26), LS = kfPose(-24, 0, -24), RE = kfPose(68, 0, 0), LE = kfPose(48, 0, 0), RH = kfPose(34, 0, 8), LH = kfPose(-22, 0, -8), RK = kfPose(-36, 0, 0), LK = kfPose(-14, 0, 0) } },
-				{ T = 0.24, J = { Root = kfPose(0, 0, 0, 0, 0.08, 0),   Waist = kfPose(12, 0, 4),  Neck = kfPose(-6, 0, 0),   RS = kfPose(88, 12, 32), LS = kfPose(88, -12, -32), RE = kfPose(85, 0, 0), LE = kfPose(85, 0, 0), RH = kfPose(8, 0, 10), LH = kfPose(8, 0, -10), RK = kfPose(-16, 0, 0), LK = kfPose(-16, 0, 0) } },
-				{ T = 0.48, J = { Root = kfPose(0, 10, 0, 0, -0.18, 0), Waist = kfPose(16, -12, 0), Neck = kfPose(-10, 8, 0), RS = kfPose(-24, 0, 24), LS = kfPose(42, 0, -26), RE = kfPose(48, 0, 0), LE = kfPose(68, 0, 0), RH = kfPose(-22, 0, 8), LH = kfPose(34, 0, -8), RK = kfPose(-14, 0, 0), LK = kfPose(-36, 0, 0) } },
-				{ T = 0.72, J = { Root = kfPose(0, 0, 0, 0, 0.1, 0),    Waist = kfPose(18, 0, -4), Neck = kfPose(-12, 0, 0), RS = kfPose(92, 16, 36), LS = kfPose(92, -16, -36), RE = kfPose(92, 0, 0), LE = kfPose(92, 0, 0), RH = kfPose(18, 0, 10), LH = kfPose(18, 0, -10), RK = kfPose(-26, 0, 0), LK = kfPose(-26, 0, 0) } },
-			},
-		},
-		takethel = {
-			Period = 0.80,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 6, 4, 0, 0.14, 0),   Waist = kfPose(-4, 10, -4), Neck = kfPose(-6, -10, 0), RS = kfPose(128, 12, 34), LS = kfPose(-12, 0, -28), RE = kfPose(76, 0, 0), LE = kfPose(25, 0, 0), RH = kfPose(56, 0, 14), LH = kfPose(-10, 0, -10), RK = kfPose(-24, 0, 0), LK = kfPose(-10, 0, 0) } },
-				{ T = 0.20, J = { Root = kfPose(0, 0, 0, 0, -0.12, 0), Waist = kfPose(2, 0, 0),    Neck = kfPose(-4, 0, 0),   RS = kfPose(124, 12, 34), LS = kfPose(-8, 0, -24),  RE = kfPose(78, 0, 0), LE = kfPose(20, 0, 0), RH = kfPose(10, 0, 10), LH = kfPose(10, 0, -10), RK = kfPose(-22, 0, 0), LK = kfPose(-22, 0, 0) } },
-				{ T = 0.40, J = { Root = kfPose(0, -6, -4, 0, 0.14, 0), Waist = kfPose(-4, -10, 4), Neck = kfPose(-6, 10, 0),  RS = kfPose(128, 12, 34), LS = kfPose(-12, 0, -28), RE = kfPose(76, 0, 0), LE = kfPose(25, 0, 0), RH = kfPose(-10, 0, 10), LH = kfPose(56, 0, -14), RK = kfPose(-10, 0, 0), LK = kfPose(-24, 0, 0) } },
-				{ T = 0.60, J = { Root = kfPose(0, 0, 0, 0, -0.12, 0), Waist = kfPose(2, 0, 0),    Neck = kfPose(-4, 0, 0),   RS = kfPose(124, 12, 34), LS = kfPose(-8, 0, -24),  RE = kfPose(78, 0, 0), LE = kfPose(20, 0, 0), RH = kfPose(10, 0, 10), LH = kfPose(10, 0, -10), RK = kfPose(-22, 0, 0), LK = kfPose(-22, 0, 0) } },
-			},
-		},
-		floss = {
-			Period = 0.88,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, -14, 10, -0.22, -0.06, 0), Waist = kfPose(4, 16, -8),  Neck = kfPose(0, -6, 4),  RS = kfPose(26, -12, 58),  LS = kfPose(-24, 12, 16), RE = kfPose(12, 0, 0), LE = kfPose(12, 0, 0), RH = kfPose(4, 0, -8), LH = kfPose(4, 0, -14), RK = kfPose(-10, 0, 0), LK = kfPose(-10, 0, 0) } },
-				{ T = 0.22, J = { Root = kfPose(0, 14, -10, 0.22, -0.06, 0),  Waist = kfPose(4, -16, 8),  Neck = kfPose(0, 6, -4),  RS = kfPose(24, -12, -16), LS = kfPose(-26, 12, -58), RE = kfPose(12, 0, 0), LE = kfPose(12, 0, 0), RH = kfPose(4, 0, 14), LH = kfPose(4, 0, 8),  RK = kfPose(-10, 0, 0), LK = kfPose(-10, 0, 0) } },
-				{ T = 0.44, J = { Root = kfPose(0, -14, 10, -0.22, -0.06, 0), Waist = kfPose(4, 16, -8),  Neck = kfPose(0, -6, 4),  RS = kfPose(-24, -12, 58), LS = kfPose(26, 12, 16),  RE = kfPose(12, 0, 0), LE = kfPose(12, 0, 0), RH = kfPose(4, 0, -8), LH = kfPose(4, 0, -14), RK = kfPose(-10, 0, 0), LK = kfPose(-10, 0, 0) } },
-				{ T = 0.66, J = { Root = kfPose(0, 14, -10, 0.22, -0.06, 0),  Waist = kfPose(4, -16, 8),  Neck = kfPose(0, 6, -4),  RS = kfPose(-26, -12, -16), LS = kfPose(24, 12, -58), RE = kfPose(12, 0, 0), LE = kfPose(12, 0, 0), RH = kfPose(4, 0, 14), LH = kfPose(4, 0, 8),  RK = kfPose(-10, 0, 0), LK = kfPose(-10, 0, 0) } },
-			},
-		},
-		orange = {
-			Period = 0.80,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 12, 0, 0, -0.26, 0),  Waist = kfPose(14, -14, 10), Neck = kfPose(-8, 6, 0),  RS = kfPose(95, 10, 48),  LS = kfPose(-15, -10, -42), RE = kfPose(62, 0, 0), LE = kfPose(52, 0, 0), RH = kfPose(32, 0, 12), LH = kfPose(18, 0, -12), RK = kfPose(-42, 0, 0), LK = kfPose(-24, 0, 0) } },
-				{ T = 0.20, J = { Root = kfPose(0, 0, 0, 0, 0.04, 0),    Waist = kfPose(6, 0, 0),    Neck = kfPose(0, 0, 0),   RS = kfPose(42, 0, 32),   LS = kfPose(42, 0, -32),   RE = kfPose(36, 0, 0), LE = kfPose(36, 0, 0), RH = kfPose(8, 0, 8),   LH = kfPose(8, 0, -8),   RK = kfPose(-12, 0, 0), LK = kfPose(-12, 0, 0) } },
-				{ T = 0.40, J = { Root = kfPose(0, -12, 0, 0, -0.26, 0), Waist = kfPose(14, 14, -10), Neck = kfPose(-8, -6, 0), RS = kfPose(-15, 10, 42), LS = kfPose(95, -10, -48), RE = kfPose(52, 0, 0), LE = kfPose(62, 0, 0), RH = kfPose(18, 0, 12), LH = kfPose(32, 0, -12), RK = kfPose(-24, 0, 0), LK = kfPose(-42, 0, 0) } },
-				{ T = 0.60, J = { Root = kfPose(0, 0, 0, 0, 0.04, 0),    Waist = kfPose(6, 0, 0),    Neck = kfPose(0, 0, 0),   RS = kfPose(42, 0, 32),   LS = kfPose(42, 0, -32),   RE = kfPose(36, 0, 0), LE = kfPose(36, 0, 0), RH = kfPose(8, 0, 8),   LH = kfPose(8, 0, -8),   RK = kfPose(-12, 0, 0), LK = kfPose(-12, 0, 0) } },
-			},
-		},
-		scenario = {
-			Period = 0.96,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 14, 4, 0.16, -0.14, 0), Waist = kfPose(4, 12, -8), Neck = kfPose(6, -12, 0), RS = kfPose(65, 8, 32), LS = kfPose(20, -6, -24), RE = kfPose(65, 0, 0), LE = kfPose(35, 0, 0), RH = kfPose(28, 0, 10), LH = kfPose(-8, 0, -8), RK = kfPose(-32, 0, 0), LK = kfPose(-12, 0, 0) } },
-				{ T = 0.48, J = { Root = kfPose(0, -14, -4, -0.16, -0.14, 0), Waist = kfPose(4, -12, 8), Neck = kfPose(6, 12, 0), RS = kfPose(20, 6, 24), LS = kfPose(65, -8, -32), RE = kfPose(35, 0, 0), LE = kfPose(65, 0, 0), RH = kfPose(-8, 0, 8), LH = kfPose(28, 0, -10), RK = kfPose(-12, 0, 0), LK = kfPose(-32, 0, 0) } },
-			},
-		},
-		fresh = {
-			Period = 0.92,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 18, 6, 0.22, -0.18, 0), Waist = kfPose(8, 16, -12), Neck = kfPose(-4, -12, 8), RS = kfPose(72, 10, 58), LS = kfPose(16, -10, -28), RE = kfPose(55, 0, 0), LE = kfPose(45, 0, 0), RH = kfPose(24, 0, 12), LH = kfPose(6, 0, -12), RK = kfPose(-28, 0, 0), LK = kfPose(-18, 0, 0) } },
-				{ T = 0.46, J = { Root = kfPose(0, -18, -6, -0.22, -0.18, 0), Waist = kfPose(8, -16, 12), Neck = kfPose(-4, 12, -8), RS = kfPose(16, 10, 28), LS = kfPose(72, -10, -58), RE = kfPose(45, 0, 0), LE = kfPose(55, 0, 0), RH = kfPose(6, 0, 12), LH = kfPose(24, 0, -12), RK = kfPose(-18, 0, 0), LK = kfPose(-28, 0, 0) } },
-			},
-		},
-		billy = {
-			Period = 0.84,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 16, 4, 0, -0.34, 0), Waist = kfPose(-10, 12, 8), Neck = kfPose(8, -10, 0), RS = kfPose(52, 8, 34), LS = kfPose(24, -8, -28), RE = kfPose(64, 0, 0), LE = kfPose(52, 0, 0), RH = kfPose(42, 0, 10), LH = kfPose(28, 0, -10), RK = kfPose(-52, 0, 0), LK = kfPose(-36, 0, 0) } },
-				{ T = 0.42, J = { Root = kfPose(0, -16, -4, 0, -0.34, 0), Waist = kfPose(-10, -12, -8), Neck = kfPose(8, 10, 0), RS = kfPose(24, 8, 28), LS = kfPose(52, -8, -34), RE = kfPose(52, 0, 0), LE = kfPose(64, 0, 0), RH = kfPose(28, 0, 10), LH = kfPose(42, 0, -10), RK = kfPose(-36, 0, 0), LK = kfPose(-52, 0, 0) } },
-			},
-		},
-		byebye = {
-			Period = 0.82,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 10, 0, 0.1, -0.06, 0), Waist = kfPose(0, 14, 6), RS = kfPose(118, 8, 42), LS = kfPose(68, 0, -24), RE = kfPose(32, 0, 0), LE = kfPose(48, 0, 0), RH = kfPose(18, 0, 8), LH = kfPose(-6, 0, -8), RK = kfPose(-18, 0, 0), LK = kfPose(-8, 0, 0) } },
-				{ T = 0.41, J = { Root = kfPose(0, -10, 0, -0.1, -0.06, 0), Waist = kfPose(0, -14, -6), RS = kfPose(118, 8, 16), LS = kfPose(48, 0, -24), RE = kfPose(48, 0, 0), LE = kfPose(38, 0, 0), RH = kfPose(-6, 0, 8), LH = kfPose(18, 0, -8), RK = kfPose(-8, 0, 0), LK = kfPose(-18, 0, 0) } },
-			},
-		},
-		rage = {
-			Period = 0.64,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 0, 0, 0, -0.18, 0), Waist = kfPose(22, 0, 0), Neck = kfPose(24, 0, 0), RS = kfPose(142, 0, 28), LS = kfPose(110, 0, -28), RE = kfPose(24, 0, 0), LE = kfPose(34, 0, 0), RH = kfPose(24, 0, 12), LH = kfPose(14, 0, -12), RK = kfPose(-26, 0, 0), LK = kfPose(-16, 0, 0) } },
-				{ T = 0.32, J = { Root = kfPose(0, 0, 0, 0, 0.08, 0),  Waist = kfPose(6, 0, 0),  Neck = kfPose(-20, 0, 0), RS = kfPose(110, 0, 28), LS = kfPose(142, 0, -28), RE = kfPose(34, 0, 0), LE = kfPose(24, 0, 0), RH = kfPose(14, 0, 12), LH = kfPose(24, 0, -12), RK = kfPose(-16, 0, 0), LK = kfPose(-26, 0, 0) } },
-			},
-		},
-		lucy = {
-			Period = 2.00,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 10, 6, 0, 1.35, 0), Waist = kfPose(-14, 8, 6), RS = kfPose(35, 0, 56), LS = kfPose(15, 0, -48), RE = kfPose(25, 0, 0), LE = kfPose(25, 0, 0), RH = kfPose(-18, 0, 12), LH = kfPose(-32, 0, -12), RK = kfPose(-22, 0, 0), LK = kfPose(-42, 0, 0) } },
-				{ T = 1.00, J = { Root = kfPose(0, -10, -6, 0, 1.85, 0), Waist = kfPose(-6, -8, -6), RS = kfPose(15, 0, 48), LS = kfPose(35, 0, -56), RE = kfPose(25, 0, 0), LE = kfPose(25, 0, 0), RH = kfPose(-32, 0, 12), LH = kfPose(-18, 0, -12), RK = kfPose(-42, 0, 0), LK = kfPose(-22, 0, 0) } },
-			},
-		},
-		mufasa = {
-			Period = 0.72,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 12, 0, 0, 0.14, 0), Waist = kfPose(10, 12, 0), RS = kfPose(115, 0, 32), LS = kfPose(40, 0, -28), RE = kfPose(42, 0, 0), LE = kfPose(42, 0, 0), RH = kfPose(46, 0, 10), LH = kfPose(-12, 0, -10), RK = kfPose(-38, 0, 0), LK = kfPose(-10, 0, 0) } },
-				{ T = 0.36, J = { Root = kfPose(0, -12, 0, 0, 0.14, 0), Waist = kfPose(10, -12, 0), RS = kfPose(40, 0, 28), LS = kfPose(115, 0, -32), RE = kfPose(42, 0, 0), LE = kfPose(42, 0, 0), RH = kfPose(-12, 0, 10), LH = kfPose(46, 0, -10), RK = kfPose(-10, 0, 0), LK = kfPose(-38, 0, 0) } },
-			},
-		},
-		freestylin = {
-			Period = 0.84,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 18, 6, 0.14, -0.14, 0), Waist = kfPose(10, 16, 8), RS = kfPose(85, 8, 42), LS = kfPose(28, -8, -28), RE = kfPose(68, 0, 0), LE = kfPose(56, 0, 0), RH = kfPose(32, 0, 10), LH = kfPose(-6, 0, -10), RK = kfPose(-28, 0, 0), LK = kfPose(-14, 0, 0) } },
-				{ T = 0.42, J = { Root = kfPose(0, -18, -6, -0.14, -0.14, 0), Waist = kfPose(10, -16, -8), RS = kfPose(28, 8, 28), LS = kfPose(85, -8, -42), RE = kfPose(56, 0, 0), LE = kfPose(68, 0, 0), RH = kfPose(-6, 0, 10), LH = kfPose(32, 0, -10), RK = kfPose(-14, 0, 0), LK = kfPose(-28, 0, 0) } },
-			},
-		},
-		gangnam = {
-			Period = 0.92,
-			Frames = {
-				{ T = 0.00, J = { Root = kfPose(0, 6, 0, 0, -0.22, 0),  Waist = kfPose(8, 6, 0),   Neck = kfPose(-4, -4, 0), RS = kfPose(58, 34, -18),  LS = kfPose(54, -34, 18),  RE = kfPose(82, 0, 0), LE = kfPose(82, 0, 0), RH = kfPose(34, 0, 14), LH = kfPose(12, 0, -14), RK = kfPose(-42, 0, 0), LK = kfPose(-22, 0, 0) } },
-				{ T = 0.23, J = { Root = kfPose(0, 0, 0, 0, 0.08, 0),   Waist = kfPose(4, 0, 0),   Neck = kfPose(-2, 0, 0),  RS = kfPose(68, 30, -14),  LS = kfPose(64, -30, 14),  RE = kfPose(76, 0, 0), LE = kfPose(76, 0, 0), RH = kfPose(14, 0, 12), LH = kfPose(14, 0, -12), RK = kfPose(-16, 0, 0), LK = kfPose(-16, 0, 0) } },
-				{ T = 0.46, J = { Root = kfPose(0, -6, 0, 0, -0.22, 0), Waist = kfPose(8, -6, 0),  Neck = kfPose(-4, 4, 0),  RS = kfPose(136, 12, 34),  LS = kfPose(56, -30, 16),  RE = kfPose(38, 0, 0), LE = kfPose(80, 0, 0), RH = kfPose(12, 0, 14), LH = kfPose(34, 0, -14), RK = kfPose(-22, 0, 0), LK = kfPose(-42, 0, 0) } },
-				{ T = 0.69, J = { Root = kfPose(0, 0, 0, 0, 0.08, 0),   Waist = kfPose(4, 0, 0),   Neck = kfPose(-2, 0, 0),  RS = kfPose(132, -16, 46), LS = kfPose(62, -28, 14),  RE = kfPose(42, 0, 0), LE = kfPose(74, 0, 0), RH = kfPose(14, 0, 12), LH = kfPose(14, 0, -12), RK = kfPose(-16, 0, 0), LK = kfPose(-16, 0, 0) } },
-			},
-		},
+	local OFFICIAL_EMOTES = {
+		breakdance = "rbxassetid://5915648917",
+		rocker     = "rbxassetid://5915714366",
+		disco      = "rbxassetid://3333136415",
+		monkey     = "rbxassetid://3333499508",
+		river      = "rbxassetid://3333432454",
+		greatest   = "rbxassetid://3338042785",
+		godlike    = "rbxassetid://3337994105",
+		tpose      = "rbxassetid://3338010159",
+		jacks      = "rbxassetid://3338066331",
+		salute     = "rbxassetid://3333474484",
+		happy      = "rbxassetid://4841405708",
+		clap       = "rbxassetid://5915693819",
+		rbx1       = "rbxassetid://507771019",
+		rbx2       = "rbxassetid://507776043",
+		rbx3       = "rbxassetid://507777268",
 	}
 
-	local BUILTIN_DANCES = {
-		rbx1 = "rbxassetid://507771019",
-		rbx2 = "rbxassetid://507776043",
-		rbx3 = "rbxassetid://507777268",
-		rbxwave = "rbxassetid://507770239",
-	}
-
-	local emoteCard = makeCard(colCosm, 246, 11)
+	local emoteCard = makeCard(colCosm, 214, 11)
 	local emTitle = Instance.new("TextLabel")
 	emTitle.Size = UDim2.new(1, -24, 0, 16); emTitle.Position = UDim2.fromOffset(12, 8)
 	emTitle.BackgroundTransparency = 1; emTitle.TextXAlignment = Enum.TextXAlignment.Left; emTitle.TextColor3 = UI.Text
-	emTitle.Text = (state.lang == "RU") and "Эмоции Fortnite + Roblox Dances (60 FPS)" or "Fortnite + Roblox Emotes (60 FPS)"
+	emTitle.Text = (state.lang == "RU") and "Эмоции Roblox (R15 Official)" or "Roblox Emotes (R15 Official)"
 	regFont(emTitle, 11, true); emTitle.Parent = emoteCard
 
 	local emHolder = Instance.new("Frame")
-	emHolder.Size = UDim2.new(1, -24, 0, 166); emHolder.Position = UDim2.fromOffset(12, 28)
+	emHolder.Size = UDim2.new(1, -24, 0, 134); emHolder.Position = UDim2.fromOffset(12, 28)
 	emHolder.BackgroundTransparency = 1; emHolder.Parent = emoteCard
 	local emGrid = Instance.new("UIGridLayout"); emGrid.CellSize = UDim2.new(0.25, -5, 0, 28); emGrid.CellPadding = UDim2.fromOffset(6, 6); emGrid.Parent = emHolder
 
 	local EMOTE_LIST = {
-		{ Key = "none", Label = "Stop" },
-		{ Key = "griddy", Label = "1. Griddy" },
-		{ Key = "takethel", Label = "2. Take The L" },
-		{ Key = "floss", Label = "3. Floss" },
-		{ Key = "orange", Label = "4. Orange Justice" },
-		{ Key = "scenario", Label = "5. Scenario" },
-		{ Key = "fresh", Label = "6. Fresh" },
-		{ Key = "billy", Label = "7. Billy Bounce" },
-		{ Key = "byebye", Label = "8. Bye Bye Bye" },
-		{ Key = "rage", Label = "9. Rage" },
-		{ Key = "lucy", Label = "10. Lucy Float" },
-		{ Key = "mufasa", Label = "11. Go Mufasa" },
-		{ Key = "freestylin", Label = "12. Freestylin'" },
-		{ Key = "gangnam", Label = "13. Gangnam Style" },
-		{ Key = "rbx1", Label = "RBLX Dance 1" },
-		{ Key = "rbx2", Label = "RBLX Dance 2" },
-		{ Key = "rbx3", Label = "RBLX Dance 3" },
+		{ Key = "none",       Label = "Stop" },
+		{ Key = "breakdance", Label = "Breakdance" },
+		{ Key = "rocker",     Label = "Rocker" },
+		{ Key = "disco",      Label = "Disco" },
+		{ Key = "monkey",     Label = "The Monkey" },
+		{ Key = "river",      Label = "River Dance" },
+		{ Key = "greatest",   Label = "Greatest" },
+		{ Key = "godlike",    Label = "Godlike" },
+		{ Key = "tpose",      Label = "T-Pose" },
+		{ Key = "jacks",      Label = "Jacks" },
+		{ Key = "salute",     Label = "Salute" },
+		{ Key = "happy",      Label = "Happy" },
+		{ Key = "clap",       Label = "Applaud" },
+		{ Key = "rbx1",       Label = "Dance 1" },
+		{ Key = "rbx2",       Label = "Dance 2" },
+		{ Key = "rbx3",       Label = "Dance 3" },
 	}
 
 	local emoteBtns = {}
-	local function stopAllEmotes(instant)
+	local function stopAllEmotes()
 		if customTrack then
 			pcall(function() customTrack:Stop(0.20) end)
 			customTrack = nil
 		end
-		if activeEmote ~= "none" and not instant then
-			emoteStopping = true
-		else
-			activeEmote = "none"
-			emoteStopping = false
-			emoteFade = 0
-			table.clear(currentPose)
-			table.clear(targetTransform)
-		end
+		activeEmote = "none"
 	end
 	nvExtra.stopEmotes = stopAllEmotes
 
 	local function refreshEmoteBtns()
 		local accent = WEATHER_META[state.weather].Accent
 		local accentBg = WEATHER_META[state.weather].AccentBg
-		local curKey = emoteStopping and "none" or activeEmote
 		for k, info in pairs(emoteBtns) do
-			local act = (k == curKey)
+			local act = (k == activeEmote)
 			info.Btn.BackgroundColor3 = act and accentBg or UI.SubCardBg
 			info.Btn.TextColor3 = act and accent or UI.Text
 			info.Stroke.Color = act and accent or UI.Border
@@ -3308,13 +3198,18 @@ do
 		end
 	end
 
-	local function playBuiltinOrCustom(animId)
+	local function playEmote(animId)
 		local hum = localRig.Hum
 		if not hum then return end
-		stopAllEmotes(true)
+		stopAllEmotes()
 		local anim = Instance.new("Animation")
 		anim.AnimationId = animId
-		local ok, track = pcall(function() return hum:LoadAnimation(anim) end)
+		local animator = hum:FindFirstChildOfClass("Animator") or hum
+		local ok, track = pcall(function() return animator:LoadAnimation(anim) end)
+		if (not ok or not track) and animator ~= hum then
+			ok, track = pcall(function() return hum:LoadAnimation(anim) end)
+		end
+		anim:Destroy()
 		if ok and track then
 			track.Priority = Enum.AnimationPriority.Action4
 			track.Looped = true
@@ -3330,16 +3225,10 @@ do
 		addCorner(b, 8); local st = addStroke(b, 0.88); addBounce(b)
 		b.MouseButton1Click:Connect(function()
 			if em.Key == "none" then
-				stopAllEmotes(false)
-			elseif BUILTIN_DANCES[em.Key] then
-				playBuiltinOrCustom(BUILTIN_DANCES[em.Key])
-				activeEmote = em.Key
-			else
-				stopAllEmotes(true)
-				activeEmote = em.Key
-				emoteTime = 0
-				emoteFade = 0.05
-				emoteStopping = false
+				stopAllEmotes()
+			elseif OFFICIAL_EMOTES[em.Key] then
+				playEmote(OFFICIAL_EMOTES[em.Key])
+				if customTrack then activeEmote = em.Key end
 			end
 			refreshEmoteBtns()
 		end)
@@ -3347,14 +3236,14 @@ do
 	end
 
 	local idBox = Instance.new("TextBox")
-	idBox.Size = UDim2.new(0.68, -14, 0, 30); idBox.Position = UDim2.fromOffset(12, 204)
+	idBox.Size = UDim2.new(0.68, -14, 0, 30); idBox.Position = UDim2.fromOffset(12, 172)
 	idBox.BackgroundColor3 = UI.SubCardBg; idBox.TextColor3 = UI.Text
 	idBox.PlaceholderText = "rbxassetid://... (MM2 / Catalog)"; idBox.PlaceholderColor3 = UI.Dim
 	idBox.Text = ""; idBox.ClearTextOnFocus = false; idBox.Font = Enum.Font.Code; idBox.TextSize = 10
 	idBox.BorderSizePixel = 0; idBox.Parent = emoteCard; addCorner(idBox, 9); addStroke(idBox, 0.88)
 
 	local playIdBtn = Instance.new("TextButton")
-	playIdBtn.Size = UDim2.new(0.32, -14, 0, 30); playIdBtn.Position = UDim2.new(0.68, 2, 0, 204)
+	playIdBtn.Size = UDim2.new(0.32, -14, 0, 30); playIdBtn.Position = UDim2.new(0.68, 2, 0, 172)
 	playIdBtn.BackgroundColor3 = BRAND_PURPLE_DARK; playIdBtn.TextColor3 = BRAND_PURPLE; playIdBtn.Text = "Play ID"
 	playIdBtn.AutoButtonColor = false; playIdBtn.BorderSizePixel = 0; regFont(playIdBtn, 10, true)
 	playIdBtn.Parent = emoteCard; addCorner(playIdBtn, 9); addStroke(playIdBtn, 0.4, BRAND_PURPLE, 1); addBounce(playIdBtn)
@@ -3363,114 +3252,34 @@ do
 		local raw = idBox.Text:gsub("%s+", "")
 		if raw == "" then return end
 		if tonumber(raw) then raw = "rbxassetid://" .. raw end
-		playBuiltinOrCustom(raw)
-		activeEmote = "custom_id"
+		playEmote(raw)
+		if customTrack then activeEmote = "custom_id" end
 		refreshEmoteBtns()
 	end)
 
-	local R15_MAP = {
-		Root = "Root", Waist = "Waist", Neck = "Neck",
-		RS = "RightShoulder", LS = "LeftShoulder", RE = "RightElbow", LE = "LeftElbow",
-		RH = "RightHip", LH = "LeftHip", RK = "RightKnee", LK = "LeftKnee",
-	}
-	local R6_MAP = {
-		Root = "RootJoint", Neck = "Neck",
-		RS = "Right Shoulder", LS = "Left Shoulder",
-		RH = "Right Hip", LH = "Left Hip",
-	}
-
-	local function sampleKeyframes(def, t)
-		local frames = def.Frames
-		local n = #frames
-		local phase = t % def.Period
-		local fA, fB = frames[n], frames[1]
-		local dtSeg = 0
-		for i = 1, n do
-			local nextI = (i % n) + 1
-			local t0 = frames[i].T
-			local t1 = (nextI == 1) and def.Period or frames[nextI].T
-			if phase >= t0 and phase <= t1 then
-				fA, fB = frames[i], frames[nextI]
-				dtSeg = math.max(t1 - t0, 0.01)
-				phase = (phase - t0) / dtSeg
-				break
-			end
-		end
-		local alpha = 0.5 - 0.5 * math.cos(math.clamp(phase, 0, 1) * math.pi)
-		local out = {}
-		for jKey, cfA in pairs(fA.J) do
-			local cfB = fB.J[jKey] or cfA
-			out[jKey] = cfA:Lerp(cfB, alpha)
-		end
-		return out
-	end
-
-	nvExtra.UpdateEmotes = function(dt, rig)
-		if activeEmote == "none" and not emoteStopping then return end
+	nvExtra.UpdateEmotes = function(_dt, rig)
+		if activeEmote == "none" then return end
 		local hum = rig.Hum
-		if not rig.Char or not hum or hum.Health <= 0 then
-			stopAllEmotes(true); refreshEmoteBtns(); return
-		end
-		if hum.MoveDirection.Magnitude > 0.1 and not emoteStopping then
-			stopAllEmotes(false); refreshEmoteBtns()
-		end
-		if BUILTIN_DANCES[activeEmote] or activeEmote == "custom_id" then return end
-
-		if emoteStopping then
-			emoteFade = math.max(0, emoteFade - dt / 0.20)
-			if emoteFade <= 0 then
-				activeEmote = "none"; emoteStopping = false
-				table.clear(currentPose); table.clear(targetTransform)
-				return
-			end
-		else
-			emoteFade = math.min(1, emoteFade + dt / 0.20)
-			emoteTime += dt
-		end
-
-		local def = FORTNITE_KEYFRAMES[activeEmote]
-		if not def then return end
-		local sampled = sampleKeyframes(def, emoteTime)
-		local smooth = 1 - math.exp(-16 * dt)
-		local jMap = rig.IsR6 and R6_MAP or R15_MAP
-		local motors = rig.Motors
-
-		table.clear(targetTransform)
-		for jKey, mName in pairs(jMap) do
-			local m = motors[mName]
-			if m and m.Parent then
-				local goal = sampled[jKey] or CFrame.new()
-				local cur = currentPose[jKey] or CFrame.new()
-				cur = cur:Lerp(goal, smooth)
-				currentPose[jKey] = cur
-				targetTransform[m] = CFrame.new():Lerp(cur, emoteFade)
-			end
+		if not rig.Char or not hum or hum.Health <= 0 or hum.MoveDirection.Magnitude > 0.1 then
+			stopAllEmotes()
+			refreshEmoteBtns()
 		end
 	end
 
-	-- Animator перезаписывает Motor6D.Transform до Stepped, поэтому применяем позу в Stepped
 	RunService.Stepped:Connect(function()
-		if activeEmote == "none" and not emoteStopping then
-			local kp = nvExtra.KnifeArmPose
-			if kp and localRig.Motors then
-				if localRig.IsR6 then
-					local rs = localRig.Motors["Right Shoulder"]
-					if rs and rs.Parent and kp.RS then rs.Transform = kp.RS end
-				else
-					local rs = localRig.Motors["RightShoulder"]
-					local re = localRig.Motors["RightElbow"]
-					local rw = localRig.Motors["RightWrist"]
-					if rs and rs.Parent and kp.RS then rs.Transform = kp.RS end
-					if re and re.Parent and kp.RE then re.Transform = kp.RE end
-					if rw and rw.Parent and kp.RW then rw.Transform = kp.RW end
-				end
-			end
-			return
-		end
-		if BUILTIN_DANCES[activeEmote] or activeEmote == "custom_id" then return end
-		for m, cf in pairs(targetTransform) do
-			if m and m.Parent then
-				m.Transform = cf
+		if activeEmote ~= "none" then return end
+		local kp = nvExtra.KnifeArmPose
+		if kp and localRig.Motors then
+			if localRig.IsR6 then
+				local rs = localRig.Motors["Right Shoulder"]
+				if rs and rs.Parent and kp.RS then rs.Transform = kp.RS end
+			else
+				local rs = localRig.Motors["RightShoulder"]
+				local re = localRig.Motors["RightElbow"]
+				local rw = localRig.Motors["RightWrist"]
+				if rs and rs.Parent and kp.RS then rs.Transform = kp.RS end
+				if re and re.Parent and kp.RE then re.Transform = kp.RE end
+				if rw and rw.Parent and kp.RW then rw.Transform = kp.RW end
 			end
 		end
 	end)
@@ -3796,20 +3605,32 @@ do
 	-- 10. Jump Ring
 	local function spawnJumpCircle(pos)
 		local ring = Instance.new("Part")
-		ring.Shape = Enum.PartType.Cylinder
-		ring.Size = Vector3.new(0.05, 0.8, 0.8)
-		ring.CFrame = CFrame.new(pos - Vector3.new(0, 2.75, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		ring.Size = Vector3.new(1.2, 0.05, 1.2)
+		ring.CFrame = CFrame.new(pos - Vector3.new(0, 2.78, 0))
 		ring.Anchored = true; ring.CanCollide = false; ring.CanQuery = false; ring.CanTouch = false; ring.CastShadow = false
-		ring.Material = Enum.Material.Neon
-		ring.Color = NV_PURPLE
-		ring.Transparency = 0.2
+		ring.Transparency = 1
 		ring.Parent = extraFolder
-		local tw = TweenService:Create(ring, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Size = Vector3.new(0.03, 7.2, 7.2),
-			Transparency = 1,
-		})
-		tw:Play()
-		tw.Completed:Connect(function() if ring then ring:Destroy() end end)
+
+		local sGui = Instance.new("SurfaceGui")
+		sGui.Face = Enum.NormalId.Top
+		sGui.LightInfluence = 0
+		sGui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+		sGui.CanvasSize = Vector2.new(256, 256)
+		sGui.Parent = ring
+
+		local frm = Instance.new("Frame")
+		frm.Size = UDim2.new(1, -16, 1, -16)
+		frm.Position = UDim2.fromOffset(8, 8)
+		frm.BackgroundTransparency = 1
+		frm.Parent = sGui
+		local cr = Instance.new("UICorner"); cr.CornerRadius = UDim.new(1, 0); cr.Parent = frm
+		local st = Instance.new("UIStroke"); st.Thickness = 4; st.Color = NV_PURPLE; st.Transparency = 0.1; st.Parent = frm
+
+		local twInfo = TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		local twPart = TweenService:Create(ring, twInfo, { Size = Vector3.new(8.0, 0.05, 8.0) })
+		TweenService:Create(st, twInfo, { Transparency = 1 }):Play()
+		twPart:Play()
+		twPart.Completed:Connect(function() if ring then ring:Destroy() end end)
 	end
 
 	-- 11. DamageNumbers + HitParticles + KillBurst + HitSound + HitFlash
