@@ -1572,7 +1572,7 @@ NV.Macro = { Running = false, Timer = 0, BindingTarget = nil }
 -- === КОЛОНКА 1: ПОГОДА И КОСМОС ===
 do
 local U = NV.UI; local UI = U.Colors; local P = NV.Presets; local uiRefs = U.Refs; local colWeather = U.ColWeather
-local makeColHeader, makeCard, regFont, regLoc, addCorner, addStroke, addBounce, attachSlider, makeToggleRowCard = U.makeColHeader, U.makeCard, U.regFont, U.regLoc, U.addCorner, U.addStroke, U.addBounce, U.attachSlider, U.makeToggleRowCard
+local makeColHeader, makeCard, regFont, regLoc, addCorner, addStroke, addBounce, attachSlider, makeToggleRowCard, makeSliderCard = U.makeColHeader, U.makeCard, U.regFont, U.regLoc, U.addCorner, U.addStroke, U.addBounce, U.attachSlider, U.makeToggleRowCard, U.makeSliderCard
 local accentElements = U.AccentElements
 local WEATHER_META, SKY_PRESETS = P.Weather, P.Sky
 local function refreshUI() if U.refreshUI then U.refreshUI() end end
