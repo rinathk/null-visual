@@ -99,14 +99,38 @@ local DEFAULT_CONFIG = {
 	fpsDisable3D = false,
 	fpsFastFlags = false,
 	fpsNetFlags = false,
-	cosmWings = "none",       -- "none", "angel", "demon", "cyber"
-	cosmHat = "none",         -- "none", "halo", "crown", "horns", "tophat"
+	cosmWings = "none",       -- "none", "angel", "demon", "cyber", "eclipse", "astralis", "spider"
+	cosmHat = "none",         -- "none", "halo", "blackhole_halo", "crown", "horns", "tophat"
 	cosmBack = "none",        -- "none", "scythe", "katana", "greatsword", "rifle"
 	cosmHand = "none",        -- "none", "karambit", "butterfly", "m9", "scythe", "katana", "rifle"
+	cosmShoulder = "none",    -- "none", "demon"
 	cosmColor = "purple",     -- "purple", "cyan", "rose", "gold", "emerald", "white", "rainbow"
 	cosmAutoSpin = false,
 	cosmSpinSpeed = 1.0,      -- 0.4 .. 3.0
 	cosmScale = 1.0,          -- 0.6 .. 1.6
+	-- HappyVisual v2.1.0
+	hvKeyStrokes = false,
+	hvTabList = false,
+	hvBabyLol = false,
+	hvBlink = false,
+	hvTrails = false,
+	hvBlocks = false,
+	hvBlockRelief = 50,       -- 0 .. 100
+	hvBlockGloss = 60,        -- 0 .. 100
+	hvTaksa = false,
+	hvAmbience = false,
+	hvWorldLyrics = false,
+	hvLyricsText = "Null visual • Neon Dreams • Night Drive • No Limits",
+	hvHitColor = false,
+	hvTargetEsp = false,
+	hvDmgNumbers = false,
+	hvHitParticles = false,
+	hvParticleStyle = "stars", -- "stars", "hearts", "cross"
+	hvJumpCircle = false,
+	hvProjTrails = false,
+	hvKillEffects = false,
+	hvHitSound = false,
+	hvVignette = false,
 }
 
 local state = {}
@@ -256,6 +280,34 @@ local LOC = {
 		mvNoclipTitle = "Noclip (Сквозь стены)", mvNoclipSub = "Отключает коллизию персонажа с объектами",
 		mvGravTitle = "Своя гравитация (Gravity)", mvGravSub = "Уменьшение гравитации для длинных прыжков", mvGravVal = "Гравитация мира",
 		mvSpinTitle = "SpinBot (Вращение персонажа)", mvSpinSub = "Быстрое вращение хитбокса вокруг оси", mvSpinVal = "Скорость вращения",
+		navHv = "HappyVisual", navHvSub = "HUD, Такса, PvP, Lyrics",
+		colHv = "HappyVisual v2.1.0 • Эффекты",
+		cEclipse = "Затмение", cAstralis = "Астралис", cSpider = "Паук", cBhHalo = "Ч.Дыра",
+		cShoulderTitle = "Питомец на плече (левитация)", cShoulderDemon = "Демон",
+		hvHudHdr = "HUD И ИНТЕРФЕЙС",
+		hvKeyTitle = "HUDKeyStrokes (WASD + ЛКМ/ПКМ)", hvKeySub = "Плавающий виджет нажатий со вспышкой 80мс",
+		hvTabTitle = "SmoothTabList (Список игроков)", hvTabSub = "Плавный выезд списка игроков (клавиша Tab)",
+		hvWorldHdr = "МИРОВЫЕ ЭФФЕКТЫ И ШЕЙДЕРЫ",
+		hvBabyTitle = "BabyLol (Мини-модель 0.5x)", hvBabySub = "Уменьшение тела 0.5x и головы 0.75x + косметика",
+		hvBlinkTitle = "Blink (Фантомы прыжка)", hvBlinkSub = "Силуэты в точке прыжка с затуханием 700мс",
+		hvTrailsTitle = "Trails (3D-лента за игроком)", hvTrailsSub = "Неоновый пурпурно-розовый шлейф 500мс",
+		hvBlocksTitle = "Blocks (Рельеф и блики)", hvBlocksSub = "Усиление спекуляра и отражений мира",
+		hvReliefTitle = "Сила рельефа", hvGlossTitle = "Блеск блоков",
+		hvTaksaTitle = "Taksa (Компаньон-такса)", hvTaksaSub = "3D такса с вращающимся пропеллером (300мс)",
+		hvAmbTitle = "Ambience (Фиолетовое небо и туман)", hvAmbSub = "Пурпурный вихревой скайбокс и CustomFog",
+		hvLyricsTitle = "WorldLyrics (3D-текст в мире)", hvLyricsSub = "Всплывающие неоновые строки вдоль пути",
+		hvLyricsPh = "Строки через • (например: Track 1 • Line 2)",
+		hvPvpHdr = "PVP ЭФФЕКТЫ, ПАРТИКЛЫ И ЗВУК",
+		hvHitColTitle = "HitColor (#FF00FF при ударе)", hvHitColSub = "Розово-фиолетовая вспышка по модели цели",
+		hvTargTitle = "TargetESP (Орбитальное кольцо)", hvTargSub = "Вращающиеся маркеры вокруг ближайшей цели",
+		hvDmgTitle = "DamageNumbers (Цифры урона)", hvDmgSub = "Всплывающий урон с EaseOutQuad затуханием",
+		hvPartTitle = "HitParticles (Партиклы удара)", hvPartSub = "Разлёт звёздочек/сердечек с гравитацией",
+		hvPartStyle = "Стиль партиклов удара", hvPartStars = "Звёзды", hvPartHearts = "Сердца", hvPartCross = "Кресты",
+		hvJumpTitle = "JumpCircle (Круг при прыжке)", hvJumpSub = "Расширяющееся неоновое кольцо под ногами",
+		hvProjTitle = "Projectile Trails (След снарядов)", hvProjSub = "Фиолетовый шлейф за летящими объектами",
+		hvKillTitle = "KillEffects (Взрыв при убийстве)", hvKillSub = "Вспышка частиц в позиции поверженного игрока",
+		hvSfxTitle = "HitSounds (Звуки удара и убийства)", hvSfxSub = "Чистый звуковой отклик при попадании/фраге",
+		hvVigTitle = "Screen Vignette (Рамка урона/льда)", hvVigSub = "Пульсирующая неоновая виньетка по краям экрана",
 	},
 	EN = {
 		sub = "Weather, cosmos, aura, ESP, aim, movement & FPS",
@@ -350,6 +402,34 @@ local LOC = {
 		mvNoclipTitle = "Noclip", mvNoclipSub = "Disable character collision with walls",
 		mvGravTitle = "Custom Gravity", mvGravSub = "Lower world gravity for floaty jumps", mvGravVal = "World Gravity",
 		mvSpinTitle = "SpinBot", mvSpinSub = "Fast continuous yaw rotation", mvSpinVal = "Spin Speed",
+		navHv = "HappyVisual", navHvSub = "HUD, Taksa, PvP, Lyrics",
+		colHv = "HappyVisual v2.1.0 • Effects",
+		cEclipse = "Eclipse", cAstralis = "Astralis", cSpider = "Spider", cBhHalo = "BlackHole",
+		cShoulderTitle = "Shoulder Pet (levitation)", cShoulderDemon = "Demon",
+		hvHudHdr = "HUD & INTERFACE",
+		hvKeyTitle = "HUDKeyStrokes (WASD + LMB/RMB)", hvKeySub = "Draggable keystroke widget with 80ms flash",
+		hvTabTitle = "SmoothTabList (Player List)", hvTabSub = "Smooth slide-down player list (Tab key)",
+		hvWorldHdr = "WORLD EFFECTS & SHADERS",
+		hvBabyTitle = "BabyLol (Mini Model 0.5x)", hvBabySub = "0.5x body & 0.75x head scale + cosmetics",
+		hvBlinkTitle = "Blink (Jump Phantoms)", hvBlinkSub = "Translucent silhouette ghosts fading in 700ms",
+		hvTrailsTitle = "Trails (3D Ribbon Trail)", hvTrailsSub = "Neon purple-pink ribbon behind player (500ms)",
+		hvBlocksTitle = "Blocks (Relief & Gloss)", hvBlocksSub = "Enhanced specular & world reflectance",
+		hvReliefTitle = "Relief Strength", hvGlossTitle = "Block Gloss",
+		hvTaksaTitle = "Taksa (Dachshund Pet)", hvTaksaSub = "3D dachshund with spinning head propeller",
+		hvAmbTitle = "Ambience (Purple Sky & Fog)", hvAmbSub = "Purple nebula skybox & CustomFog tint",
+		hvLyricsTitle = "WorldLyrics (3D World Text)", hvLyricsSub = "Floating glowing lyric billboards along path",
+		hvLyricsPh = "Lines separated by • (e.g. Line 1 • Line 2)",
+		hvPvpHdr = "PVP EFFECTS, PARTICLES & AUDIO",
+		hvHitColTitle = "HitColor (#FF00FF Flash)", hvHitColSub = "Instant neon magenta flash on damaged players",
+		hvTargTitle = "TargetESP (Orbital Ring)", hvTargSub = "Rotating markers oscillating around nearest target",
+		hvDmgTitle = "DamageNumbers (Floating HP)", hvDmgSub = "Pop-up damage text with EaseOutQuad fade",
+		hvPartTitle = "HitParticles (Impact Burst)", hvPartSub = "Radial stars/hearts/crosses with gravity",
+		hvPartStyle = "Hit Particle Style", hvPartStars = "Stars", hvPartHearts = "Hearts", hvPartCross = "Cross",
+		hvJumpTitle = "JumpCircle (Jump Ring)", hvJumpSub = "Expanding neon ring under feet on jump",
+		hvProjTitle = "Projectile Trails", hvProjSub = "Purple ribbon trail on flying projectiles",
+		hvKillTitle = "KillEffects (Kill Burst)", hvKillSub = "Neon particle burst on nearby player death",
+		hvSfxTitle = "HitSounds (Impact & Kill SFX)", hvSfxSub = "Crisp audio feedback on hit/kill",
+		hvVigTitle = "Screen Vignette (Edge Frame)", hvVigSub = "Pulsing neon vignette around screen edges",
 	},
 }
 
@@ -529,10 +609,12 @@ local cosmData = {
 	Hat = {},
 	Back = {},
 	Hand = {},
+	Shoulder = {},
 	AccentParts = {},
 	HandTrail = nil,
 }
 local cosmInspectTimer = 0
+local cosmSwingTimer = 0
 local cosmSpinAngle = 0
 local cosmLastAccent = nil
 
@@ -545,7 +627,7 @@ local function resolveCosmColor(t)
 end
 
 local function makeCosmPart(group, size, localCF, color, mat, tr, shape, isAccent)
-	local s = state.cosmScale
+	local s = state.cosmScale * (state.hvBabyLol and 0.58 or 1.0)
 	local p = Instance.new("Part")
 	p.Size = size * s
 	p.Anchored = true; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false
@@ -631,6 +713,7 @@ local function rebuildCosmetics()
 	cosmData.Hat = {}
 	cosmData.Back = {}
 	cosmData.Hand = {}
+	cosmData.Shoulder = {}
 	cosmData.AccentParts = {}
 	cosmData.HandTrail = nil
 	cosmLastAccent = nil
@@ -664,12 +747,54 @@ local function rebuildCosmetics()
 				makeCosmPart(grp, Vector3.new(0.42, 0.24, 0.12), CFrame.new(side * 0.7, y, 0.2), dark, Enum.Material.Metal)
 			end
 		end
+	elseif state.cosmWings == "eclipse" then
+		-- Крылья Затмения: тёмный каркас + острые неоновые перья
+		for side = -1, 1, 2 do
+			local grp = (side == -1) and cosmData.WingsL or cosmData.WingsR
+			makeCosmPart(grp, Vector3.new(2.5, 0.18, 0.14), CFrame.new(side * 1.25, 0.8, 0.14) * CFrame.Angles(0, 0, math.rad(side * 24)), dark, Enum.Material.Metal)
+			for k = 1, 4 do
+				local y = 0.72 - (k - 1) * 0.42
+				local len = 2.45 - (k - 1) * 0.32
+				makeCosmPart(grp, Vector3.new(len, 0.22, 0.07), CFrame.new(side * (0.7 + len * 0.42), y, 0.2 + k * 0.04) * CFrame.Angles(0, 0, math.rad(side * (16 - k * 11))), dark, Enum.Material.SmoothPlastic)
+				makeCosmPart(grp, Vector3.new(len * 0.96, 0.08, 0.09), CFrame.new(side * (0.72 + len * 0.42), y + 0.11, 0.2 + k * 0.04) * CFrame.Angles(0, 0, math.rad(side * (16 - k * 11))), accent, Enum.Material.Neon, 0.05, nil, true)
+			end
+		end
+	elseif state.cosmWings == "astralis" then
+		-- Астралис: парящие звёздно-неоновые сегменты
+		for side = -1, 1, 2 do
+			local grp = (side == -1) and cosmData.WingsL or cosmData.WingsR
+			for k = 1, 5 do
+				local ang = math.rad(side * (28 - k * 11))
+				local dist = 0.85 + k * 0.35
+				makeCosmPart(grp, Vector3.new(1.5 - k * 0.14, 0.16, 0.08), CFrame.new(side * dist, 0.95 - k * 0.34, 0.24) * CFrame.Angles(0, 0, ang), accent, Enum.Material.Neon, 0.08, nil, true)
+				makeCosmPart(grp, Vector3.new(0.18, 0.18, 0.18), CFrame.new(side * (dist + 0.65), 1.05 - k * 0.34, 0.24), white, Enum.Material.Neon, 0, Enum.PartType.Ball)
+			end
+		end
+	elseif state.cosmWings == "spider" then
+		-- Крылья Паука: 4 хитиновые суставчатые лапы с каждой стороны
+		for side = -1, 1, 2 do
+			local grp = (side == -1) and cosmData.WingsL or cosmData.WingsR
+			for k = 1, 4 do
+				local y = 0.65 - (k - 1) * 0.38
+				local seg1 = CFrame.new(side * 0.95, y + 0.25, 0.25) * CFrame.Angles(0, 0, math.rad(side * (32 - k * 12)))
+				makeCosmPart(grp, Vector3.new(1.45, 0.12, 0.12), seg1, dark, Enum.Material.Metal)
+				local seg2 = CFrame.new(side * 1.95, y - 0.15, 0.35) * CFrame.Angles(0, 0, math.rad(side * (-38 - k * 6)))
+				makeCosmPart(grp, Vector3.new(1.35, 0.09, 0.09), seg2, dark, Enum.Material.Metal)
+				makeCosmPart(grp, Vector3.new(0.28, 0.11, 0.11), CFrame.new(side * 2.38, y - 0.62, 0.38) * CFrame.Angles(0, 0, math.rad(side * -52)), accent, Enum.Material.Neon, 0, nil, true)
+			end
+		end
 	end
 
 	if state.cosmHat == "halo" then
 		for i = 0, 11 do
 			local ang = math.rad(i * 30)
 			makeCosmPart(cosmData.Hat, Vector3.new(0.14, 0.12, 0.42), CFrame.new(math.cos(ang) * 0.82, 1.15, math.sin(ang) * 0.82) * CFrame.Angles(0, -ang, 0), accent, Enum.Material.Neon, 0, nil, true)
+		end
+	elseif state.cosmHat == "blackhole_halo" then
+		makeCosmPart(cosmData.Hat, Vector3.new(0.55, 0.55, 0.55), CFrame.new(0, 1.35, 0), Color3.new(0, 0, 0), Enum.Material.SmoothPlastic, 0, Enum.PartType.Ball)
+		for i = 0, 15 do
+			local ang = math.rad(i * 22.5)
+			makeCosmPart(cosmData.Hat, Vector3.new(0.12, 0.07, 0.34), CFrame.new(math.cos(ang) * 0.72, 1.35, math.sin(ang) * 0.72) * CFrame.Angles(0, -ang, math.rad(14)), accent, Enum.Material.Neon, 0.08, nil, true)
 		end
 	elseif state.cosmHat == "crown" then
 		local gold = Color3.fromRGB(251, 191, 36)
@@ -696,6 +821,16 @@ local function rebuildCosmetics()
 	end
 	if state.cosmHand ~= "none" then
 		buildWeaponInto(cosmData.Hand, state.cosmHand, accent, true)
+	end
+	if state.cosmShoulder == "demon" then
+		-- Питомец Демон над левым плечом
+		makeCosmPart(cosmData.Shoulder, Vector3.new(0.45, 0.5, 0.45), CFrame.new(0, 0, 0), dark, Enum.Material.SmoothPlastic, 0, Enum.PartType.Ball)
+		makeCosmPart(cosmData.Shoulder, Vector3.new(0.1, 0.25, 0.1), CFrame.new(-0.14, 0.28, -0.05) * CFrame.Angles(0, 0, math.rad(18)), accent, Enum.Material.Neon, 0, nil, true)
+		makeCosmPart(cosmData.Shoulder, Vector3.new(0.1, 0.25, 0.1), CFrame.new(0.14, 0.28, -0.05) * CFrame.Angles(0, 0, math.rad(-18)), accent, Enum.Material.Neon, 0, nil, true)
+		makeCosmPart(cosmData.Shoulder, Vector3.new(0.08, 0.08, 0.08), CFrame.new(-0.1, 0.05, -0.22), accent, Enum.Material.Neon, 0, Enum.PartType.Ball, true)
+		makeCosmPart(cosmData.Shoulder, Vector3.new(0.08, 0.08, 0.08), CFrame.new(0.1, 0.05, -0.22), accent, Enum.Material.Neon, 0, Enum.PartType.Ball, true)
+		makeCosmPart(cosmData.Shoulder, Vector3.new(0.42, 0.26, 0.05), CFrame.new(-0.34, 0.08, 0.14) * CFrame.Angles(0, math.rad(25), math.rad(-14)), accent, Enum.Material.Neon, 0.25, nil, true)
+		makeCosmPart(cosmData.Shoulder, Vector3.new(0.42, 0.26, 0.05), CFrame.new(0.34, 0.08, 0.14) * CFrame.Angles(0, math.rad(-25), math.rad(14)), accent, Enum.Material.Neon, 0.25, nil, true)
 	end
 end
 
@@ -1244,27 +1379,28 @@ local navSlider = Instance.new("Frame"); navSlider.Size = UDim2.fromOffset(3, 20
 
 local navButtons = {}
 local function makeNavCard(yPos, key, titleKey, subKey, iconColor)
-	local b = Instance.new("TextButton"); b.Size = UDim2.new(1, -18, 0, 36); b.Position = UDim2.fromOffset(9, yPos); b.BackgroundColor3 = UI.CardBg; b.BackgroundTransparency = 1; b.Text = ""; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = sidebar
-	addCorner(b, 10); local st = addStroke(b, 1, UI.Border, 1); addBounce(b)
+	local b = Instance.new("TextButton"); b.Size = UDim2.new(1, -18, 0, 32); b.Position = UDim2.fromOffset(9, yPos); b.BackgroundColor3 = UI.CardBg; b.BackgroundTransparency = 1; b.Text = ""; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = sidebar
+	addCorner(b, 9); local st = addStroke(b, 1, UI.Border, 1); addBounce(b)
 
-	local ic = Instance.new("Frame"); ic.Size = UDim2.fromOffset(22, 22); ic.Position = UDim2.fromOffset(8, 7); ic.BackgroundColor3 = iconColor; ic.BackgroundTransparency = 0.82; ic.BorderSizePixel = 0; ic.Parent = b; addCorner(ic, 7)
-	local icDot = Instance.new("Frame"); icDot.Size = UDim2.fromOffset(8, 8); icDot.AnchorPoint = Vector2.new(0.5, 0.5); icDot.Position = UDim2.fromScale(0.5, 0.5); icDot.BackgroundColor3 = iconColor; icDot.BorderSizePixel = 0; icDot.Parent = ic; addCorner(icDot, 99)
+	local ic = Instance.new("Frame"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.fromOffset(7, 6); ic.BackgroundColor3 = iconColor; ic.BackgroundTransparency = 0.82; ic.BorderSizePixel = 0; ic.Parent = b; addCorner(ic, 6)
+	local icDot = Instance.new("Frame"); icDot.Size = UDim2.fromOffset(7, 7); icDot.AnchorPoint = Vector2.new(0.5, 0.5); icDot.Position = UDim2.fromScale(0.5, 0.5); icDot.BackgroundColor3 = iconColor; icDot.BorderSizePixel = 0; icDot.Parent = ic; addCorner(icDot, 99)
 
-	local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -40, 0, 14); t.Position = UDim2.fromOffset(36, 4); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 11, true); regLoc(t, titleKey); t.Parent = b
-	local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -40, 0, 12); s.Position = UDim2.fromOffset(36, 19); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; regFont(s, 9, false); regLoc(s, subKey); s.Parent = b
+	local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -36, 0, 13); t.Position = UDim2.fromOffset(33, 3); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 11, true); regLoc(t, titleKey); t.Parent = b
+	local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -36, 0, 11); s.Position = UDim2.fromOffset(33, 17); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; regFont(s, 9, false); regLoc(s, subKey); s.Parent = b
 	navButtons[key] = { Btn = b, Stroke = st, Title = t, Y = yPos }
 	return b
 end
 
 local navAll = makeNavCard(28, "all", "navAll", "navAllSub", BRAND_PURPLE)
-local navWeather = makeNavCard(68, "weather", "navWeather", "navWeatherSub", Color3.fromRGB(56, 189, 248))
-local navVisual = makeNavCard(108, "visual", "navVisual", "navVisualSub", Color3.fromRGB(192, 132, 252))
-local navEsp = makeNavCard(148, "esp", "navEsp", "navEspSub", Color3.fromRGB(244, 63, 94))
-local navCosm = makeNavCard(188, "cosm", "navCosm", "navCosmSub", Color3.fromRGB(236, 72, 153))
-local navFps = makeNavCard(228, "fps", "navFps", "navFpsSub", Color3.fromRGB(34, 197, 94))
-local navMisc = makeNavCard(268, "misc", "navMisc", "navMiscSub", Color3.fromRGB(52, 211, 153))
+local navWeather = makeNavCard(62, "weather", "navWeather", "navWeatherSub", Color3.fromRGB(56, 189, 248))
+local navVisual = makeNavCard(96, "visual", "navVisual", "navVisualSub", Color3.fromRGB(192, 132, 252))
+local navEsp = makeNavCard(130, "esp", "navEsp", "navEspSub", Color3.fromRGB(244, 63, 94))
+local navCosm = makeNavCard(164, "cosm", "navCosm", "navCosmSub", Color3.fromRGB(236, 72, 153))
+local navHv = makeNavCard(198, "hv", "navHv", "navHvSub", Color3.fromRGB(199, 21, 133))
+local navFps = makeNavCard(232, "fps", "navFps", "navFpsSub", Color3.fromRGB(34, 197, 94))
+local navMisc = makeNavCard(266, "misc", "navMisc", "navMiscSub", Color3.fromRGB(52, 211, 153))
 
-local ultraBtn = Instance.new("TextButton"); ultraBtn.Size = UDim2.new(1, -18, 0, 42); ultraBtn.Position = UDim2.fromOffset(9, 314); ultraBtn.BackgroundColor3 = UI.CardBg; ultraBtn.BackgroundTransparency = 0.4; ultraBtn.Text = ""; ultraBtn.AutoButtonColor = false; ultraBtn.BorderSizePixel = 0; ultraBtn.Parent = sidebar; addCorner(ultraBtn, 11)
+local ultraBtn = Instance.new("TextButton"); ultraBtn.Size = UDim2.new(1, -18, 0, 40); ultraBtn.Position = UDim2.fromOffset(9, 306); ultraBtn.BackgroundColor3 = UI.CardBg; ultraBtn.BackgroundTransparency = 0.4; ultraBtn.Text = ""; ultraBtn.AutoButtonColor = false; ultraBtn.BorderSizePixel = 0; ultraBtn.Parent = sidebar; addCorner(ultraBtn, 11)
 local ultraStroke = addStroke(ultraBtn, 0.85, Color3.fromRGB(251, 191, 36), 1.2); addBounce(ultraBtn)
 local ultraTitle = Instance.new("TextLabel"); ultraTitle.Size = UDim2.new(1, -18, 0, 14); ultraTitle.Position = UDim2.fromOffset(12, 5); ultraTitle.BackgroundTransparency = 1; ultraTitle.Text = "ULTRA RTX"; ultraTitle.TextXAlignment = Enum.TextXAlignment.Left; ultraTitle.TextColor3 = UI.Text; regFont(ultraTitle, 11, true); ultraTitle.Parent = ultraBtn
 local ultraSub = Instance.new("TextLabel"); ultraSub.Size = UDim2.new(1, -18, 0, 12); ultraSub.Position = UDim2.fromOffset(12, 21); ultraSub.BackgroundTransparency = 1; ultraSub.TextXAlignment = Enum.TextXAlignment.Left; ultraSub.TextColor3 = UI.Muted; regFont(ultraSub, 9, false); ultraSub.Parent = ultraBtn
@@ -1299,6 +1435,9 @@ local cfLayout = Instance.new("UIListLayout"); cfLayout.Padding = UDim.new(0, 10
 
 local colMisc = Instance.new("Frame"); colMisc.Size = UDim2.new(1, 0, 0, 0); colMisc.AutomaticSize = Enum.AutomaticSize.Y; colMisc.BackgroundTransparency = 1; colMisc.Visible = false; colMisc.Parent = colsHolder
 local cmLayout = Instance.new("UIListLayout"); cmLayout.Padding = UDim.new(0, 10); cmLayout.SortOrder = Enum.SortOrder.LayoutOrder; cmLayout.Parent = colMisc
+
+local colHv = Instance.new("Frame"); colHv.Size = UDim2.new(1, 0, 0, 0); colHv.AutomaticSize = Enum.AutomaticSize.Y; colHv.BackgroundTransparency = 1; colHv.Visible = false; colHv.Parent = colsHolder
+local chvLayout = Instance.new("UIListLayout"); chvLayout.Padding = UDim.new(0, 10); chvLayout.SortOrder = Enum.SortOrder.LayoutOrder; chvLayout.Parent = colHv
 
 local accentElements, sliderUpdaters, toggleUpdaters = {}, {}, {}
 
@@ -1567,15 +1706,24 @@ uiRefs.cosmWingButtons = makeCosmSelectorCard(2, "cWingsTitle", {
 	{ Key = "angel", Loc = "cAngel" },
 	{ Key = "demon", Loc = "cDemon" },
 	{ Key = "cyber", Loc = "cCyber" },
+	{ Key = "eclipse", Loc = "cEclipse" },
+	{ Key = "astralis", Loc = "cAstralis" },
+	{ Key = "spider", Loc = "cSpider" },
 }, 4, function(v) state.cosmWings = v end)
 
 uiRefs.cosmHatButtons = makeCosmSelectorCard(3, "cHatTitle", {
 	{ Key = "none", Loc = "cNone" },
 	{ Key = "halo", Loc = "cHalo" },
+	{ Key = "blackhole_halo", Loc = "cBhHalo" },
 	{ Key = "crown", Loc = "cCrown" },
 	{ Key = "horns", Loc = "cHorns" },
 	{ Key = "tophat", Loc = "cTophat" },
-}, 5, function(v) state.cosmHat = v end)
+}, 3, function(v) state.cosmHat = v end)
+
+uiRefs.cosmShoulderButtons = makeCosmSelectorCard(3.5, "cShoulderTitle", {
+	{ Key = "none", Loc = "cNone" },
+	{ Key = "demon", Loc = "cShoulderDemon" },
+}, 2, function(v) state.cosmShoulder = v end)
 
 uiRefs.cosmBackButtons = makeCosmSelectorCard(4, "cBackTitle", {
 	{ Key = "none", Loc = "cNone" },
@@ -1606,8 +1754,8 @@ end)
 
 local cClearBtn = Instance.new("TextButton"); cClearBtn.BackgroundColor3 = UI.SubCardBg; cClearBtn.TextColor3 = UI.Text; cClearBtn.AutoButtonColor = false; cClearBtn.BorderSizePixel = 0; regFont(cClearBtn, 10, true); regLoc(cClearBtn, "cClearBtn"); cClearBtn.Parent = caHolder; addCorner(cClearBtn, 9); addStroke(cClearBtn, 0.88); addBounce(cClearBtn)
 cClearBtn.MouseButton1Click:Connect(function()
-	state.cosmWings = "none"; state.cosmHat = "none"; state.cosmBack = "none"; state.cosmHand = "none"; state.cosmAutoSpin = false
-	cosmInspectTimer = 0
+	state.cosmWings = "none"; state.cosmHat = "none"; state.cosmBack = "none"; state.cosmHand = "none"; state.cosmShoulder = "none"; state.cosmAutoSpin = false
+	cosmInspectTimer = 0; cosmSwingTimer = 0
 	rebuildCosmetics(); applyAllVisuals(); refreshUI()
 end)
 
@@ -2004,9 +2152,11 @@ refreshUI = function()
 	styleGroup(uiRefs.espColorButtons, state.espColorPreset)
 	styleGroup(uiRefs.cosmWingButtons, state.cosmWings)
 	styleGroup(uiRefs.cosmHatButtons, state.cosmHat)
+	styleGroup(uiRefs.cosmShoulderButtons, state.cosmShoulder)
 	styleGroup(uiRefs.cosmBackButtons, state.cosmBack)
 	styleGroup(uiRefs.cosmHandButtons, state.cosmHand)
 	styleGroup(uiRefs.cosmColorButtons, state.cosmColor)
+	if uiRefs.hvPartStyleButtons then styleGroup(uiRefs.hvPartStyleButtons, state.hvParticleStyle) end
 	styleGroup(uiRefs.fpsCapButtons, state.fpsCap)
 	styleGroup(uiRefs.langButtons, state.lang)
 	styleGroup(uiRefs.fontButtons, state.fontSize)
@@ -2052,6 +2202,7 @@ local function setTab(tab)
 	colVisual.Visible = (tab == "all" or tab == "visual")
 	colEsp.Visible = (tab == "esp")
 	colCosm.Visible = (tab == "cosm")
+	colHv.Visible = (tab == "hv")
 	colFps.Visible = (tab == "fps")
 	colMisc.Visible = (tab == "misc")
 
@@ -2073,6 +2224,7 @@ navWeather.MouseButton1Click:Connect(function() setTab("weather") end)
 navVisual.MouseButton1Click:Connect(function() setTab("visual") end)
 navEsp.MouseButton1Click:Connect(function() setTab("esp") end)
 navCosm.MouseButton1Click:Connect(function() setTab("cosm") end)
+navHv.MouseButton1Click:Connect(function() setTab("hv") end)
 navFps.MouseButton1Click:Connect(function() setTab("fps") end)
 navMisc.MouseButton1Click:Connect(function() setTab("misc") end)
 
@@ -2126,6 +2278,9 @@ UserInputService.InputBegan:Connect(function(input, gp)
 		return
 	end
 	if gp then return end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 and state.cosmHand ~= "none" then
+		cosmSwingTimer = 0.30
+	end
 	if input.KeyCode == Enum.KeyCode.M then
 		setMenuOpen(not menuOpen)
 		return
@@ -2251,7 +2406,7 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 
-	if char and (state.cosmWings ~= "none" or state.cosmHat ~= "none" or state.cosmBack ~= "none" or state.cosmHand ~= "none") then
+	if char and (state.cosmWings ~= "none" or state.cosmHat ~= "none" or state.cosmBack ~= "none" or state.cosmHand ~= "none" or state.cosmShoulder ~= "none") then
 		local cCol = resolveCosmColor(elapsed)
 		if cosmLastAccent ~= cCol then
 			cosmLastAccent = cCol
@@ -2264,12 +2419,20 @@ RunService.RenderStepped:Connect(function(dt)
 		local torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or root
 		if torso then
 			if state.cosmWings ~= "none" then
-				local flap = math.sin(elapsed * 3.4) * math.rad(16)
+				local inAir = hum and (hum.FloorMaterial == Enum.Material.Air)
+				local freq = inAir and 6.4 or 3.14
+				local flap = math.sin(elapsed * freq) * math.rad(inAir and 22 or 15)
+				local tiltZ = math.sin(elapsed * freq) * math.rad(5)
 				local wingBase = torso.CFrame * CFrame.new(0, 0.2, 0.58)
-				local cfL = wingBase * CFrame.Angles(0, math.rad(-18) - flap, 0)
-				local cfR = wingBase * CFrame.Angles(0, math.rad(18) + flap, 0)
+				local cfL = wingBase * CFrame.Angles(0, math.rad(-18) - flap, tiltZ)
+				local cfR = wingBase * CFrame.Angles(0, math.rad(18) + flap, -tiltZ)
 				for _, it in ipairs(cosmData.WingsL) do it.Part.CFrame = cfL * it.LocalCF end
 				for _, it in ipairs(cosmData.WingsR) do it.Part.CFrame = cfR * it.LocalCF end
+			end
+			if state.cosmShoulder == "demon" then
+				local bob = math.sin(elapsed * 4.2) * 0.12
+				local shCF = torso.CFrame * CFrame.new(-1.35, 1.15 + bob, -0.1) * CFrame.Angles(0, math.sin(elapsed * 1.6) * 0.15, 0)
+				for _, it in ipairs(cosmData.Shoulder) do it.Part.CFrame = shCF * it.LocalCF end
 			end
 			if state.cosmBack ~= "none" then
 				local backCF = torso.CFrame * CFrame.new(0.15, 0.1, 0.68) * CFrame.Angles(0, 0, math.rad(-32))
@@ -2284,8 +2447,8 @@ RunService.RenderStepped:Connect(function(dt)
 			local head = char:FindFirstChild("Head")
 			if head then
 				local hatCF = head.CFrame
-				if state.cosmHat == "halo" then
-					hatCF = head.CFrame * CFrame.new(0, math.sin(elapsed * 2.5) * 0.08, 0) * CFrame.Angles(0, elapsed * 1.1, 0)
+				if state.cosmHat == "halo" or state.cosmHat == "blackhole_halo" then
+					hatCF = head.CFrame * CFrame.new(0, math.sin(elapsed * 2.5) * 0.08, 0) * CFrame.Angles(0, elapsed * (state.cosmHat == "blackhole_halo" and 2.2 or 1.1), 0)
 				end
 				for _, it in ipairs(cosmData.Hat) do it.Part.CFrame = hatCF * it.LocalCF end
 			end
@@ -2298,10 +2461,20 @@ RunService.RenderStepped:Connect(function(dt)
 				if cosmInspectTimer > 0 then
 					cosmInspectTimer = math.max(0, cosmInspectTimer - safeDt)
 				end
+				if cosmSwingTimer > 0 then
+					cosmSwingTimer = math.max(0, cosmSwingTimer - safeDt)
+				end
 				if spinning then
 					cosmSpinAngle = (cosmSpinAngle + safeDt * 12 * state.cosmSpinSpeed) % (math.pi * 2)
 				else
 					cosmSpinAngle *= math.max(0, 1 - safeDt * 12)
+				end
+
+				local swingRot = CFrame.new()
+				if cosmSwingTimer > 0 then
+					local p = 1 - (cosmSwingTimer / 0.3)
+					local arc = (p < 0.33) and (p / 0.33) or (1 - ((p - 0.33) / 0.67)^3)
+					swingRot = CFrame.Angles(math.rad(-68 * arc), 0, math.rad(-32 * arc))
 				end
 
 				local offsetY = (rHand.Name == "Right Arm") and -0.95 or -0.15
@@ -2320,9 +2493,9 @@ RunService.RenderStepped:Connect(function(dt)
 				if state.cosmHand == "scythe" or state.cosmHand == "katana" then
 					baseHand = rHand.CFrame * CFrame.new(0, offsetY, -0.2) * CFrame.Angles(math.rad(-80), 0, 0)
 				end
-				local finalHand = baseHand * spinCF
+				local finalHand = baseHand * swingRot * spinCF
 				for _, it in ipairs(cosmData.Hand) do it.Part.CFrame = finalHand * it.LocalCF end
-				if cosmData.HandTrail then cosmData.HandTrail.Enabled = spinning end
+				if cosmData.HandTrail then cosmData.HandTrail.Enabled = spinning or (cosmSwingTimer > 0) end
 			end
 		end
 	end
@@ -2821,4 +2994,816 @@ do
 	end)
 
 	refreshEmoteBtns()
+end
+
+-- ==========================================
+-- 6. HAPPYVISUAL v2.1.0 (HUD, МИР, ТАКСА, PVP, ПАРТИКЛЫ)
+-- ==========================================
+do
+	local HV_PURPLE = Color3.fromRGB(138, 43, 226) -- #8A2BE2
+	local HV_PINK = Color3.fromRGB(199, 21, 133)    -- #C71585
+	local HV_MAGENTA = Color3.fromRGB(255, 0, 255)  -- #FF00FF
+
+	local hvFolder = Instance.new("Folder")
+	hvFolder.Name = "NullVisuals_HappyVisual"
+	hvFolder.Parent = visualFolder
+
+	-- 1. UI КОЛОНКА HAPPYVISUAL
+	makeColHeader(colHv, "colHv", "HV 2.1", 1)
+
+	local function makeSecLabel(order, locKey)
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, 0, 0, 18)
+		lbl.BackgroundTransparency = 1
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.TextColor3 = UI.Muted
+		lbl.LayoutOrder = order
+		regFont(lbl, 10, true)
+		regLoc(lbl, locKey)
+		lbl.Parent = colHv
+	end
+
+	-- HUD & Interface
+	makeSecLabel(2, "hvHudHdr")
+	local keyStrokesGui
+	makeToggleRowCard(colHv, 3, "hvKeyTitle", "hvKeySub", function() return state.hvKeyStrokes end, function(v)
+		state.hvKeyStrokes = v
+		if keyStrokesGui then keyStrokesGui.Visible = v end
+	end)
+	local tabListPanel
+	makeToggleRowCard(colHv, 4, "hvTabTitle", "hvTabSub", function() return state.hvTabList end, function(v)
+		state.hvTabList = v
+	end)
+
+	-- World Effects
+	makeSecLabel(5, "hvWorldHdr")
+	local applyBabyLol
+	makeToggleRowCard(colHv, 6, "hvBabyTitle", "hvBabySub", function() return state.hvBabyLol end, function(v)
+		state.hvBabyLol = v
+		if applyBabyLol then applyBabyLol(v) end
+		rebuildCosmetics()
+	end)
+	makeToggleRowCard(colHv, 7, "hvBlinkTitle", "hvBlinkSub", function() return state.hvBlink end, function(v)
+		state.hvBlink = v
+	end)
+	local updatePlayerTrail
+	makeToggleRowCard(colHv, 8, "hvTrailsTitle", "hvTrailsSub", function() return state.hvTrails end, function(v)
+		state.hvTrails = v
+		if updatePlayerTrail then updatePlayerTrail(v) end
+	end)
+	local applyBlockShaders
+	makeToggleRowCard(colHv, 9, "hvBlocksTitle", "hvBlocksSub", function() return state.hvBlocks end, function(v)
+		state.hvBlocks = v
+		if applyBlockShaders then applyBlockShaders(v) end
+	end)
+	makeSliderCard(colHv, 10, "hvReliefTitle", 0, 100, function() return state.hvBlockRelief end, function(v) return string.format("%d%%", math.floor(v)) end, function(v)
+		state.hvBlockRelief = v
+		if state.hvBlocks and applyBlockShaders then applyBlockShaders(true) end
+	end)
+	makeSliderCard(colHv, 11, "hvGlossTitle", 0, 100, function() return state.hvBlockGloss end, function(v) return string.format("%d%%", math.floor(v)) end, function(v)
+		state.hvBlockGloss = v
+		if state.hvBlocks and applyBlockShaders then applyBlockShaders(true) end
+	end)
+	local rebuildTaksa
+	makeToggleRowCard(colHv, 12, "hvTaksaTitle", "hvTaksaSub", function() return state.hvTaksa end, function(v)
+		state.hvTaksa = v
+		if rebuildTaksa then rebuildTaksa(v) end
+	end)
+	local applyHvAmbience
+	makeToggleRowCard(colHv, 13, "hvAmbTitle", "hvAmbSub", function() return state.hvAmbience end, function(v)
+		state.hvAmbience = v
+		if applyHvAmbience then applyHvAmbience(v) end
+	end)
+	makeToggleRowCard(colHv, 14, "hvLyricsTitle", "hvLyricsSub", function() return state.hvWorldLyrics end, function(v)
+		state.hvWorldLyrics = v
+	end)
+
+	local lyricsCard = makeCard(colHv, 46, 15)
+	local lyricsBox = Instance.new("TextBox")
+	lyricsBox.Size = UDim2.new(1, -24, 0, 28)
+	lyricsBox.Position = UDim2.fromOffset(12, 9)
+	lyricsBox.BackgroundColor3 = UI.SubCardBg
+	lyricsBox.TextColor3 = UI.Text
+	lyricsBox.PlaceholderText = L("hvLyricsPh")
+	lyricsBox.PlaceholderColor3 = UI.Dim
+	lyricsBox.Text = state.hvLyricsText
+	lyricsBox.ClearTextOnFocus = false
+	lyricsBox.Font = Enum.Font.GothamMedium
+	lyricsBox.TextSize = 11
+	lyricsBox.BorderSizePixel = 0
+	lyricsBox.Parent = lyricsCard
+	addCorner(lyricsBox, 8)
+	addStroke(lyricsBox, 0.88)
+	lyricsBox.FocusLost:Connect(function()
+		local txt = lyricsBox.Text:gsub("^%s+", ""):gsub("%s+$", "")
+		if txt ~= "" then state.hvLyricsText = txt end
+	end)
+
+	-- PvP & Particles
+	makeSecLabel(16, "hvPvpHdr")
+	makeToggleRowCard(colHv, 17, "hvHitColTitle", "hvHitColSub", function() return state.hvHitColor end, function(v) state.hvHitColor = v end)
+	makeToggleRowCard(colHv, 18, "hvTargTitle", "hvTargSub", function() return state.hvTargetEsp end, function(v) state.hvTargetEsp = v end)
+	makeToggleRowCard(colHv, 19, "hvDmgTitle", "hvDmgSub", function() return state.hvDmgNumbers end, function(v) state.hvDmgNumbers = v end)
+	makeToggleRowCard(colHv, 20, "hvPartTitle", "hvPartSub", function() return state.hvHitParticles end, function(v) state.hvHitParticles = v end)
+	uiRefs.hvPartStyleButtons = makeSelectorCard(colHv, 21, "hvPartStyle", {
+		{ Key = "stars", Loc = "hvPartStars" },
+		{ Key = "hearts", Loc = "hvPartHearts" },
+		{ Key = "cross", Loc = "hvPartCross" },
+	}, 3, function(v) state.hvParticleStyle = v end)
+	makeToggleRowCard(colHv, 22, "hvJumpTitle", "hvJumpSub", function() return state.hvJumpCircle end, function(v) state.hvJumpCircle = v end)
+	makeToggleRowCard(colHv, 23, "hvProjTitle", "hvProjSub", function() return state.hvProjTrails end, function(v) state.hvProjTrails = v end)
+	makeToggleRowCard(colHv, 24, "hvKillTitle", "hvKillSub", function() return state.hvKillEffects end, function(v) state.hvKillEffects = v end)
+	makeToggleRowCard(colHv, 25, "hvSfxTitle", "hvSfxSub", function() return state.hvHitSound end, function(v) state.hvHitSound = v end)
+	makeToggleRowCard(colHv, 26, "hvVigTitle", "hvVigSub", function() return state.hvVignette end, function(v) state.hvVignette = v end)
+
+	-- 2. HUDKeyStrokes (W/A/S/D + SPACE + LMB/RMB)
+	keyStrokesGui = Instance.new("Frame")
+	keyStrokesGui.Name = "HUDKeyStrokes"
+	keyStrokesGui.Size = UDim2.fromOffset(146, 134)
+	keyStrokesGui.Position = UDim2.new(0, 16, 1, -152)
+	keyStrokesGui.BackgroundTransparency = 1
+	keyStrokesGui.Visible = state.hvKeyStrokes
+	keyStrokesGui.ZIndex = 20
+	keyStrokesGui.Parent = screenGui
+	makeDraggable(keyStrokesGui, keyStrokesGui)
+
+	local keyCaps = {}
+	local function makeKeyCap(id, text, x, y, w, h)
+		local f = Instance.new("Frame")
+		f.Size = UDim2.fromOffset(w, h)
+		f.Position = UDim2.fromOffset(x, y)
+		f.BackgroundColor3 = UI.ShellBg
+		f.BackgroundTransparency = 0.25
+		f.BorderSizePixel = 0
+		f.Parent = keyStrokesGui
+		addCorner(f, 8)
+		local st = addStroke(f, 0.55, HV_PURPLE, 1.1)
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.fromScale(1, 1)
+		lbl.BackgroundTransparency = 1
+		lbl.Text = text
+		lbl.TextColor3 = UI.Text
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 11
+		lbl.Parent = f
+		keyCaps[id] = { Frame = f, Stroke = st, Label = lbl, Active = false }
+	end
+	makeKeyCap("W", "W", 50, 0, 44, 34)
+	makeKeyCap("A", "A", 0, 38, 44, 34)
+	makeKeyCap("S", "S", 50, 38, 44, 34)
+	makeKeyCap("D", "D", 100, 38, 44, 34)
+	makeKeyCap("LMB", "LMB", 0, 76, 69, 26)
+	makeKeyCap("RMB", "RMB", 75, 76, 69, 26)
+	makeKeyCap("SPACE", "SPACE", 0, 106, 144, 24)
+
+	local function setKeyCapState(id, down)
+		local cap = keyCaps[id]
+		if not cap or cap.Active == down then return end
+		cap.Active = down
+		TweenService:Create(cap.Frame, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			BackgroundColor3 = down and HV_PURPLE or UI.ShellBg,
+			BackgroundTransparency = down and 0.08 or 0.25,
+		}):Play()
+		TweenService:Create(cap.Label, TweenInfo.new(0.08), {
+			TextColor3 = down and Color3.fromRGB(12, 10, 20) or UI.Text,
+		}):Play()
+		cap.Stroke.Color = down and HV_PINK or HV_PURPLE
+		cap.Stroke.Transparency = down and 0.1 or 0.55
+	end
+
+	-- 3. SmoothTabList (Tab key or toggle)
+	tabListPanel = Instance.new("Frame")
+	tabListPanel.Name = "SmoothTabList"
+	tabListPanel.AnchorPoint = Vector2.new(0.5, 0)
+	tabListPanel.Size = UDim2.fromOffset(320, 0)
+	tabListPanel.AutomaticSize = Enum.AutomaticSize.Y
+	tabListPanel.Position = UDim2.new(0.5, 0, 0, -24)
+	tabListPanel.BackgroundColor3 = UI.ShellBg
+	tabListPanel.BackgroundTransparency = 0.14
+	tabListPanel.BorderSizePixel = 0
+	tabListPanel.Visible = false
+	tabListPanel.ZIndex = 24
+	tabListPanel.Parent = screenGui
+	addCorner(tabListPanel, 12)
+	addStroke(tabListPanel, 0.25, HV_PURPLE, 1.2)
+	local tabPad = Instance.new("UIPadding"); tabPad.PaddingTop = UDim.new(0, 8); tabPad.PaddingBottom = UDim.new(0, 8); tabPad.PaddingLeft = UDim.new(0, 10); tabPad.PaddingRight = UDim.new(0, 10); tabPad.Parent = tabListPanel
+	local tabListLayout = Instance.new("UIListLayout"); tabListLayout.Padding = UDim.new(0, 4); tabListLayout.Parent = tabListPanel
+
+	local tabKeyHeld = false
+	local tabShown = false
+	local tabRefreshTimer = 0
+	local function setTabListVisible(show)
+		if tabShown == show then return end
+		tabShown = show
+		if show then
+			tabListPanel.Position = UDim2.new(0.5, 0, 0, -24)
+			tabListPanel.Visible = true
+			TweenService:Create(tabListPanel, TweenInfo.new(0.18, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 0, 14) }):Play()
+		else
+			local tw = TweenService:Create(tabListPanel, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(0.5, 0, 0, -24) })
+			tw:Play()
+			tw.Completed:Connect(function()
+				if not tabShown then tabListPanel.Visible = false end
+			end)
+		end
+	end
+
+	local function refreshTabListRows()
+		for _, ch in ipairs(tabListPanel:GetChildren()) do
+			if ch:IsA("Frame") then ch:Destroy() end
+		end
+		for _, p in ipairs(Players:GetPlayers()) do
+			local row = Instance.new("Frame")
+			row.Size = UDim2.new(1, 0, 0, 22)
+			row.BackgroundColor3 = UI.CardBg
+			row.BackgroundTransparency = 0.45
+			row.BorderSizePixel = 0
+			row.Parent = tabListPanel
+			addCorner(row, 6)
+			local dot = Instance.new("Frame")
+			dot.Size = UDim2.fromOffset(7, 7)
+			dot.Position = UDim2.fromOffset(8, 7)
+			dot.BackgroundColor3 = (p == player) and HV_PINK or HV_PURPLE
+			dot.BorderSizePixel = 0
+			dot.Parent = row
+			addCorner(dot, 99)
+			local nm = Instance.new("TextLabel")
+			nm.Size = UDim2.new(1, -76, 1, 0)
+			nm.Position = UDim2.fromOffset(22, 0)
+			nm.BackgroundTransparency = 1
+			nm.TextXAlignment = Enum.TextXAlignment.Left
+			nm.Font = Enum.Font.GothamMedium
+			nm.TextSize = 11
+			nm.TextColor3 = UI.Text
+			nm.Text = p.DisplayName .. " (@" .. p.Name .. ")"
+			nm.Parent = row
+			local hpLbl = Instance.new("TextLabel")
+			hpLbl.Size = UDim2.fromOffset(50, 22)
+			hpLbl.Position = UDim2.new(1, -54, 0, 0)
+			hpLbl.BackgroundTransparency = 1
+			hpLbl.TextXAlignment = Enum.TextXAlignment.Right
+			hpLbl.Font = Enum.Font.Code
+			hpLbl.TextSize = 10
+			hpLbl.TextColor3 = Color3.fromRGB(168, 180, 205)
+			local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+			hpLbl.Text = h and (math.floor(h.Health) .. " HP") or "--"
+			hpLbl.Parent = row
+		end
+	end
+
+	-- 4. Screen Vignette
+	local vignetteFrame = Instance.new("Frame")
+	vignetteFrame.Name = "HV_Vignette"
+	vignetteFrame.Size = UDim2.fromScale(1, 1)
+	vignetteFrame.BackgroundTransparency = 1
+	vignetteFrame.Visible = false
+	vignetteFrame.ZIndex = 2
+	vignetteFrame.Parent = screenGui
+	local vigStroke = Instance.new("UIStroke")
+	vigStroke.Thickness = 26
+	vigStroke.Color = HV_PINK
+	vigStroke.Transparency = 0.45
+	vigStroke.Parent = vignetteFrame
+	local vigGrad = Instance.new("UIGradient")
+	vigGrad.Color = ColorSequence.new(HV_PURPLE, HV_PINK)
+	vigGrad.Parent = vigStroke
+
+	-- 5. BabyLol (0.5x body, 0.75x head)
+	local origScales = {}
+	applyBabyLol = function(enable)
+		local char = player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not hum then return end
+		local keys = { "BodyDepthScale", "BodyHeightScale", "BodyWidthScale", "HeadScale" }
+		for _, k in ipairs(keys) do
+			local val = hum:FindFirstChild(k)
+			if val and val:IsA("NumberValue") then
+				if enable then
+					if origScales[k] == nil then origScales[k] = val.Value end
+					val.Value = (k == "HeadScale") and (origScales[k] * 0.75) or (origScales[k] * 0.5)
+				elseif origScales[k] ~= nil then
+					val.Value = origScales[k]
+				end
+			end
+		end
+		if not enable then table.clear(origScales) end
+	end
+
+	-- 6. Trails (3D Neon Ribbon)
+	local pTrail, pTrailA0, pTrailA1
+	updatePlayerTrail = function(enable)
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if pTrail then pTrail:Destroy(); pTrail = nil end
+		if pTrailA0 then pTrailA0:Destroy(); pTrailA0 = nil end
+		if pTrailA1 then pTrailA1:Destroy(); pTrailA1 = nil end
+		if not enable or not root then return end
+		pTrailA0 = Instance.new("Attachment"); pTrailA0.Position = Vector3.new(0, 1.1, 0); pTrailA0.Parent = root
+		pTrailA1 = Instance.new("Attachment"); pTrailA1.Position = Vector3.new(0, -1.4, 0); pTrailA1.Parent = root
+		pTrail = Instance.new("Trail")
+		pTrail.Attachment0 = pTrailA0
+		pTrail.Attachment1 = pTrailA1
+		pTrail.FaceCamera = true
+		pTrail.LightEmission = 1
+		pTrail.Lifetime = 0.5
+		pTrail.MinLength = 0.05
+		pTrail.Color = ColorSequence.new(HV_PURPLE, HV_PINK)
+		pTrail.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
+		pTrail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) })
+		pTrail.Parent = root
+	end
+
+	-- 7. Blocks (Relief & Gloss)
+	applyBlockShaders = function(enable)
+		if enable then
+			Lighting.EnvironmentSpecularScale = math.clamp(state.hvBlockGloss / 100, 0, 1)
+			Lighting.EnvironmentDiffuseScale = math.clamp(state.hvBlockRelief / 100, 0, 1)
+		else
+			Lighting.EnvironmentSpecularScale = state.ultraMode and 1.0 or ORIG_LIGHTING.EnvironmentSpecularScale
+			Lighting.EnvironmentDiffuseScale = state.ultraMode and 1.0 or ORIG_LIGHTING.EnvironmentDiffuseScale
+		end
+	end
+
+	-- 8. Ambience (Purple Sky & Fog)
+	local hvSky
+	applyHvAmbience = function(enable)
+		if enable then
+			if not hvSky or not hvSky.Parent then
+				hvSky = Instance.new("Sky")
+				hvSky.Name = "NullVisuals_HvAmbienceSky"
+				hvSky.StarCount = 3500
+				hvSky.Parent = Lighting
+			end
+			Lighting.FogColor = Color3.fromRGB(92, 34, 138)
+			Lighting.FogEnd = math.min(Lighting.FogEnd, 280)
+			atmosphere.Color = Color3.fromRGB(165, 85, 235)
+			atmosphere.Decay = Color3.fromRGB(110, 35, 145)
+			atmosphere.Haze = math.max(atmosphere.Haze, 2.2)
+		else
+			if hvSky then hvSky:Destroy(); hvSky = nil end
+			applyAllVisuals()
+		end
+	end
+
+	-- 9. Taksa (3D Companion Dachshund + Spinning Propeller)
+	local taksaModel, taksaProp, taksaHead, taksaLegs = nil, nil, nil, {}
+	local taksaPos = Vector3.new(0, 0, 0)
+	local taksaYaw = 0
+	rebuildTaksa = function(enable)
+		if taksaModel then taksaModel:Destroy(); taksaModel = nil end
+		taksaProp, taksaHead = nil, nil
+		table.clear(taksaLegs)
+		if not enable then return end
+
+		local m = Instance.new("Model"); m.Name = "HV_Taksa"; m.Parent = hvFolder
+		local fur = Color3.fromRGB(132, 68, 34)
+		local darkFur = Color3.fromRGB(78, 38, 18)
+
+		local function mk(sz, col, mat, shape)
+			local p = Instance.new("Part")
+			p.Size = sz; p.Color = col; p.Material = mat or Enum.Material.SmoothPlastic
+			p.Anchored = true; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false
+			if shape then p.Shape = shape end
+			p.Parent = m
+			return p
+		end
+
+		local body = mk(Vector3.new(0.85, 0.72, 2.2), fur)
+		local collar = mk(Vector3.new(0.9, 0.22, 0.28), HV_PURPLE, Enum.Material.Neon)
+		local tail = mk(Vector3.new(0.16, 0.16, 0.65), darkFur)
+		local head = mk(Vector3.new(0.75, 0.68, 0.85), fur)
+		local snout = mk(Vector3.new(0.45, 0.34, 0.55), darkFur)
+		local earL = mk(Vector3.new(0.14, 0.52, 0.34), darkFur)
+		local earR = mk(Vector3.new(0.14, 0.52, 0.34), darkFur)
+		local eyeL = mk(Vector3.new(0.12, 0.12, 0.12), HV_PINK, Enum.Material.Neon, Enum.PartType.Ball)
+		local eyeR = mk(Vector3.new(0.12, 0.12, 0.12), HV_PINK, Enum.Material.Neon, Enum.PartType.Ball)
+		local propStem = mk(Vector3.new(0.1, 0.32, 0.1), Color3.fromRGB(220, 225, 240), Enum.Material.Metal)
+		local propBlade = mk(Vector3.new(1.15, 0.06, 0.16), HV_PURPLE, Enum.Material.Neon)
+
+		for i = 1, 4 do
+			table.insert(taksaLegs, mk(Vector3.new(0.24, 0.48, 0.24), darkFur))
+		end
+
+		taksaModel = {
+			Model = m, Body = body, Collar = collar, Tail = tail, Head = head,
+			Snout = snout, EarL = earL, EarR = earR, EyeL = eyeL, EyeR = eyeR,
+			PropStem = propStem, PropBlade = propBlade,
+		}
+		local char = player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root then taksaPos = root.Position + Vector3.new(3, 0, 2) end
+	end
+
+	-- 10. Blink (Jump Ghost Silhouette)
+	local function spawnBlinkGhost(char)
+		for _, p in ipairs(char:GetChildren()) do
+			if p:IsA("BasePart") and p.Transparency < 1 then
+				local g = Instance.new("Part")
+				g.Size = p.Size
+				g.CFrame = p.CFrame
+				g.Anchored = true; g.CanCollide = false; g.CanQuery = false; g.CanTouch = false; g.CastShadow = false
+				g.Material = Enum.Material.Neon
+				g.Color = HV_PURPLE
+				g.Transparency = 0.35
+				g.Parent = hvFolder
+				local tw = TweenService:Create(g, TweenInfo.new(0.7, Enum.EasingStyle.Linear), { Transparency = 1 })
+				tw:Play()
+				tw.Completed:Connect(function() if g then g:Destroy() end end)
+			end
+		end
+	end
+
+	-- 11. JumpCircle (Expanding Neon Ring under feet)
+	local function spawnJumpCircle(pos)
+		local ring = Instance.new("Part")
+		ring.Shape = Enum.PartType.Cylinder
+		ring.Size = Vector3.new(0.06, 0.8, 0.8)
+		ring.CFrame = CFrame.new(pos - Vector3.new(0, 2.75, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		ring.Anchored = true; ring.CanCollide = false; ring.CanQuery = false; ring.CanTouch = false; ring.CastShadow = false
+		ring.Material = Enum.Material.Neon
+		ring.Color = HV_PURPLE
+		ring.Transparency = 0.15
+		ring.Parent = hvFolder
+		local tw = TweenService:Create(ring, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = Vector3.new(0.04, 7.2, 7.2),
+			Transparency = 1,
+		})
+		tw:Play()
+		tw.Completed:Connect(function() if ring then ring:Destroy() end end)
+	end
+
+	-- 12. DamageNumbers + HitParticles + KillEffects + HitSound + HitColor
+	local activeHitParticles = {}
+	local activeDmgLabels = {}
+
+	local function playHvSound(id, vol)
+		if not state.hvHitSound then return end
+		pcall(function()
+			local s = Instance.new("Sound")
+			s.SoundId = id
+			s.Volume = vol or 0.7
+			s.Parent = game:GetService("SoundService")
+			s:Play()
+			s.Ended:Connect(function() s:Destroy() end)
+			task.delay(2.5, function() if s and s.Parent then s:Destroy() end end)
+		end)
+	end
+
+	local function spawnDamageNumber(pos, dmg)
+		local p = makeVolumePart("HV_Dmg", Vector3.new(0.2, 0.2, 0.2), hvFolder)
+		p.CFrame = CFrame.new(pos + Vector3.new((math.random() - 0.5) * 1.4, 2.2, (math.random() - 0.5) * 1.4))
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(90, 32)
+		bb.AlwaysOnTop = true
+		bb.Parent = p
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.fromScale(1, 1)
+		lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.GothamBlack
+		lbl.TextSize = 16
+		lbl.TextColor3 = HV_PINK
+		lbl.TextStrokeTransparency = 0.2
+		lbl.TextStrokeColor3 = Color3.new(0, 0, 0)
+		lbl.Text = string.format("-%d ♥", math.max(1, math.floor(dmg + 0.5)))
+		lbl.Parent = bb
+		table.insert(activeDmgLabels, {
+			Part = p, Label = lbl, StartPos = p.Position,
+			Vel = Vector3.new((math.random() - 0.5) * 2.2, 4.2, (math.random() - 0.5) * 2.2),
+			Age = 0, Life = 0.8,
+		})
+	end
+
+	local function spawnHitParticles(pos, count)
+		local glyph = (state.hvParticleStyle == "hearts" and "♥") or (state.hvParticleStyle == "cross" and "✦") or "★"
+		for _ = 1, (count or 10) do
+			local p = makeVolumePart("HV_HitP", Vector3.new(0.2, 0.2, 0.2), hvFolder)
+			p.CFrame = CFrame.new(pos)
+			local bb = Instance.new("BillboardGui")
+			bb.Size = UDim2.fromOffset(24, 24)
+			bb.AlwaysOnTop = true
+			bb.Parent = p
+			local lbl = Instance.new("TextLabel")
+			lbl.Size = UDim2.fromScale(1, 1)
+			lbl.BackgroundTransparency = 1
+			lbl.Font = Enum.Font.GothamBold
+			lbl.TextSize = 18
+			lbl.TextColor3 = (math.random() > 0.5) and HV_PURPLE or HV_PINK
+			lbl.Text = glyph
+			lbl.Parent = bb
+			table.insert(activeHitParticles, {
+				Part = p, Label = lbl, Pos = pos,
+				Vel = Vector3.new((math.random() - 0.5) * 14, math.random(5, 13), (math.random() - 0.5) * 14),
+				Age = 0, Life = 0.6,
+			})
+		end
+	end
+
+	local function flashHitColor(char)
+		local hl = Instance.new("Highlight")
+		hl.FillColor = HV_MAGENTA
+		hl.OutlineColor = HV_PINK
+		hl.FillTransparency = 0.15
+		hl.OutlineTransparency = 0
+		hl.Adornee = char
+		hl.Parent = hvFolder
+		local tw = TweenService:Create(hl, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			FillTransparency = 1, OutlineTransparency = 1,
+		})
+		tw:Play()
+		tw.Completed:Connect(function() if hl then hl:Destroy() end end)
+	end
+
+	local hookedHums = setmetatable({}, { __mode = "k" })
+	local function hookPlayerEffects(other)
+		if other == player then return end
+		local function bindChar(char)
+			local hum = char:WaitForChild("Humanoid", 5)
+			if not hum or hookedHums[hum] then return end
+			hookedHums[hum] = true
+			local lastHp = hum.Health
+			hum.HealthChanged:Connect(function(newHp)
+				local diff = lastHp - newHp
+				lastHp = newHp
+				if diff <= 0.5 then return end
+				local root = char:FindFirstChild("HumanoidRootPart")
+				if not root then return end
+				local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+				if myRoot and (myRoot.Position - root.Position).Magnitude > 140 then return end
+				if state.hvHitColor then flashHitColor(char) end
+				if state.hvDmgNumbers then spawnDamageNumber(root.Position, diff) end
+				if state.hvHitParticles then spawnHitParticles(root.Position, 8) end
+				playHvSound("rbxassetid://160432334", 0.55)
+			end)
+			hum.Died:Connect(function()
+				local root = char:FindFirstChild("HumanoidRootPart")
+				if not root then return end
+				local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+				if myRoot and (myRoot.Position - root.Position).Magnitude > 160 then return end
+				if state.hvKillEffects then spawnHitParticles(root.Position, 20) end
+				playHvSound("rbxassetid://4590657391", 0.75)
+			end)
+		end
+		if other.Character then task.spawn(bindChar, other.Character) end
+		other.CharacterAdded:Connect(bindChar)
+	end
+	for _, p in ipairs(Players:GetPlayers()) do hookPlayerEffects(p) end
+	Players.PlayerAdded:Connect(hookPlayerEffects)
+
+	-- Local player jump & damage hooks
+	local function bindLocalHv(char)
+		local hum = char:WaitForChild("Humanoid", 5)
+		if not hum then return end
+		local lastLocalHp = hum.Health
+		hum.Jumping:Connect(function(active)
+			if not active then return end
+			local root = char:FindFirstChild("HumanoidRootPart")
+			if state.hvBlink then spawnBlinkGhost(char) end
+			if state.hvJumpCircle and root then spawnJumpCircle(root.Position) end
+		end)
+		hum.HealthChanged:Connect(function(newHp)
+			if newHp < lastLocalHp and state.hvVignette then
+				vigStroke.Transparency = 0.15
+			end
+			lastLocalHp = newHp
+		end)
+		if state.hvBabyLol then task.defer(function() applyBabyLol(true); rebuildCosmetics() end) end
+		if state.hvTrails then task.defer(function() updatePlayerTrail(true) end) end
+	end
+	if player.Character then task.spawn(bindLocalHv, player.Character) end
+	player.CharacterAdded:Connect(bindLocalHv)
+
+	-- 13. TargetESP Orbital Ring
+	local targetMarkers = {}
+	for i = 1, 4 do
+		local mp = makeVolumePart("HV_TargM_" .. i, Vector3.new(0.28, 0.28, 0.28), hvFolder)
+		mp.Material = Enum.Material.Neon
+		mp.Color = (i % 2 == 0) and HV_PINK or HV_PURPLE
+		mp.Shape = Enum.PartType.Ball
+		mp.Transparency = 1
+		table.insert(targetMarkers, mp)
+	end
+
+	-- 14. Projectile Trails
+	Workspace.DescendantAdded:Connect(function(obj)
+		if not state.hvProjTrails then return end
+		if not obj:IsA("BasePart") or obj:IsDescendantOf(visualFolder) then return end
+		task.defer(function()
+			if not obj or not obj.Parent or obj.Anchored then return end
+			if obj.AssemblyLinearVelocity.Magnitude < 25 then return end
+			if obj:FindFirstAncestorOfClass("Model") and Players:GetPlayerFromCharacter(obj:FindFirstAncestorOfClass("Model")) then return end
+			local a0 = Instance.new("Attachment"); a0.Position = Vector3.new(0, 0.15, 0); a0.Parent = obj
+			local a1 = Instance.new("Attachment"); a1.Position = Vector3.new(0, -0.15, 0); a1.Parent = obj
+			local tr = Instance.new("Trail")
+			tr.Attachment0 = a0; tr.Attachment1 = a1; tr.LightEmission = 1; tr.Lifetime = 0.4
+			tr.Color = ColorSequence.new(HV_PURPLE, HV_PINK)
+			tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
+			tr.Parent = obj
+		end)
+	end)
+
+	-- 15. WorldLyrics
+	local lyricsTimer, lyricsIdx = 0, 0
+	local function spawnWorldLyric(pos, text)
+		local p = makeVolumePart("HV_Lyric", Vector3.new(0.2, 0.2, 0.2), hvFolder)
+		p.CFrame = CFrame.new(pos)
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(260, 40)
+		bb.AlwaysOnTop = false
+		bb.Parent = p
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.fromScale(1, 1)
+		lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.GothamBlack
+		lbl.TextSize = 18
+		lbl.TextColor3 = Color3.fromRGB(244, 220, 255)
+		lbl.TextStrokeColor3 = HV_PURPLE
+		lbl.TextStrokeTransparency = 0.25
+		lbl.TextTransparency = 1
+		lbl.Text = text
+		lbl.Parent = bb
+		TweenService:Create(lbl, TweenInfo.new(0.2), { TextTransparency = 0 }):Play()
+		TweenService:Create(p, TweenInfo.new(2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { CFrame = CFrame.new(pos + Vector3.new(0, 1.4, 0)) }):Play()
+		task.delay(1.9, function()
+			if lbl and lbl.Parent then
+				local tw = TweenService:Create(lbl, TweenInfo.new(0.25), { TextTransparency = 1, TextStrokeTransparency = 1 })
+				tw:Play()
+				tw.Completed:Connect(function() if p then p:Destroy() end end)
+			end
+		end)
+	end
+
+	-- 16. Input hooks for HUDKeyStrokes & SmoothTabList
+	UserInputService.InputBegan:Connect(function(input, gp)
+		if input.KeyCode == Enum.KeyCode.Tab then
+			tabKeyHeld = true
+			refreshTabListRows()
+			setTabListVisible(true)
+		end
+		if gp then return end
+		if input.KeyCode == Enum.KeyCode.W then setKeyCapState("W", true)
+		elseif input.KeyCode == Enum.KeyCode.A then setKeyCapState("A", true)
+		elseif input.KeyCode == Enum.KeyCode.S then setKeyCapState("S", true)
+		elseif input.KeyCode == Enum.KeyCode.D then setKeyCapState("D", true)
+		elseif input.KeyCode == Enum.KeyCode.Space then setKeyCapState("SPACE", true)
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 then setKeyCapState("LMB", true)
+		elseif input.UserInputType == Enum.UserInputType.MouseButton2 then setKeyCapState("RMB", true) end
+	end)
+
+	UserInputService.InputEnded:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.Tab then
+			tabKeyHeld = false
+			if not state.hvTabList then setTabListVisible(false) end
+		end
+		if input.KeyCode == Enum.KeyCode.W then setKeyCapState("W", false)
+		elseif input.KeyCode == Enum.KeyCode.A then setKeyCapState("A", false)
+		elseif input.KeyCode == Enum.KeyCode.S then setKeyCapState("S", false)
+		elseif input.KeyCode == Enum.KeyCode.D then setKeyCapState("D", false)
+		elseif input.KeyCode == Enum.KeyCode.Space then setKeyCapState("SPACE", false)
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 then setKeyCapState("LMB", false)
+		elseif input.UserInputType == Enum.UserInputType.MouseButton2 then setKeyCapState("RMB", false) end
+	end)
+
+	-- 17. RenderStepped loop for HV effects
+	RunService.RenderStepped:Connect(function(dt)
+		local safeDt = math.min(dt, 0.05)
+
+		-- SmoothTabList toggle sync
+		local wantTab = state.hvTabList or tabKeyHeld
+		if wantTab ~= tabShown then
+			if wantTab then refreshTabListRows() end
+			setTabListVisible(wantTab)
+		end
+		if tabShown then
+			tabRefreshTimer += safeDt
+			if tabRefreshTimer >= 0.75 then
+				tabRefreshTimer = 0
+				refreshTabListRows()
+			end
+		end
+
+		-- Vignette pulse
+		vignetteFrame.Visible = state.hvVignette
+		if state.hvVignette then
+			vigStroke.Transparency = 0.35 + 0.15 * math.sin(elapsed * 4.5)
+		end
+
+		-- Taksa companion animation
+		local myChar = player.Character
+		local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+		if state.hvTaksa and taksaModel and myRoot then
+			local targetPos = (myRoot.CFrame * CFrame.new(2.8, -1.9, 1.8)).Position
+			local delta = targetPos - taksaPos
+			local dist = delta.Magnitude
+			local moving = dist > 0.25
+			taksaPos = taksaPos:Lerp(targetPos, math.clamp(safeDt * 4.5, 0, 1))
+			local hop = moving and math.abs(math.sin(elapsed * 10)) * 0.45 or 0
+			if moving then
+				taksaYaw = math.atan2(-delta.X, -delta.Z)
+			end
+			local baseCF = CFrame.new(taksaPos + Vector3.new(0, hop, 0)) * CFrame.Angles(0, taksaYaw, 0)
+			taksaModel.Body.CFrame = baseCF
+			taksaModel.Collar.CFrame = baseCF * CFrame.new(0, 0.05, -0.95)
+			taksaModel.Tail.CFrame = baseCF * CFrame.new(0, 0.15, 1.25) * CFrame.Angles(math.rad(25), math.sin(elapsed * 12) * 0.4, 0)
+
+			local lookAtOwner = CFrame.lookAt((baseCF * CFrame.new(0, 0.45, -1.25)).Position, myRoot.Position + Vector3.new(0, 1.5, 0))
+			local headCF = lookAtOwner
+			taksaModel.Head.CFrame = headCF
+			taksaModel.Snout.CFrame = headCF * CFrame.new(0, -0.1, -0.58)
+			taksaModel.EarL.CFrame = headCF * CFrame.new(-0.42, -0.05, 0.08) * CFrame.Angles(0, 0, math.rad(-14))
+			taksaModel.EarR.CFrame = headCF * CFrame.new(0.42, -0.05, 0.08) * CFrame.Angles(0, 0, math.rad(14))
+			taksaModel.EyeL.CFrame = headCF * CFrame.new(-0.18, 0.1, -0.43)
+			taksaModel.EyeR.CFrame = headCF * CFrame.new(0.18, 0.1, -0.43)
+			taksaModel.PropStem.CFrame = headCF * CFrame.new(0, 0.48, 0)
+			taksaModel.PropBlade.CFrame = headCF * CFrame.new(0, 0.65, 0) * CFrame.Angles(0, elapsed * ((math.pi * 2) / 0.3), 0)
+
+			local swing = moving and (math.sin(elapsed * 14) * 0.6) or 0
+			local legOffsets = {
+				{ Vector3.new(-0.32, -0.5, -0.75), swing },
+				{ Vector3.new(0.32, -0.5, -0.75), -swing },
+				{ Vector3.new(-0.32, -0.5, 0.75), -swing },
+				{ Vector3.new(0.32, -0.5, 0.75), swing },
+			}
+			for idx, leg in ipairs(taksaLegs) do
+				leg.CFrame = baseCF * CFrame.new(legOffsets[idx][1]) * CFrame.Angles(legOffsets[idx][2], 0, 0)
+			end
+		end
+
+		-- TargetESP orbital markers
+		if state.hvTargetEsp and myRoot then
+			local bestRoot, bestDist = nil, 80
+			for _, p in ipairs(Players:GetPlayers()) do
+				if p ~= player and p.Character then
+					local h = p.Character:FindFirstChildOfClass("Humanoid")
+					local r = p.Character:FindFirstChild("HumanoidRootPart")
+					if h and h.Health > 0 and r then
+						local d = (r.Position - myRoot.Position).Magnitude
+						if d < bestDist then bestDist = d; bestRoot = r end
+					end
+				end
+			end
+			if bestRoot then
+				local yOsc = math.sin(elapsed * (math.pi * 2 / 1.2)) * 2.2
+				for i, mp in ipairs(targetMarkers) do
+					local ang = elapsed * 4.2 + (i * math.pi / 2)
+					mp.Transparency = 0.1
+					mp.CFrame = CFrame.new(bestRoot.Position + Vector3.new(math.cos(ang) * 2.2, yOsc, math.sin(ang) * 2.2))
+				end
+			else
+				for _, mp in ipairs(targetMarkers) do mp.Transparency = 1 end
+			end
+		else
+			for _, mp in ipairs(targetMarkers) do mp.Transparency = 1 end
+		end
+
+		-- WorldLyrics spawn
+		if state.hvWorldLyrics and myRoot then
+			lyricsTimer += safeDt
+			if lyricsTimer >= 2.2 then
+				lyricsTimer = 0
+				local parts = {}
+				for seg in string.gmatch(state.hvLyricsText, "[^•]+") do
+					local trimmed = seg:gsub("^%s+", ""):gsub("%s+$", "")
+					if trimmed ~= "" then table.insert(parts, trimmed) end
+				end
+				if #parts > 0 then
+					lyricsIdx = (lyricsIdx % #parts) + 1
+					local look = camera and camera.CFrame.LookVector or myRoot.CFrame.LookVector
+					local spawnPos = myRoot.Position + look * 7 + Vector3.new((math.random() - 0.5) * 4, 2.2 + (math.random() - 0.5), (math.random() - 0.5) * 4)
+					spawnWorldLyric(spawnPos, parts[lyricsIdx])
+				end
+			end
+		end
+
+		-- Active DamageNumbers update (EaseOutQuad)
+		for i = #activeDmgLabels, 1, -1 do
+			local d = activeDmgLabels[i]
+			d.Age += safeDt
+			local alpha = d.Age / d.Life
+			if alpha >= 1 or not d.Part or not d.Part.Parent then
+				if d.Part then d.Part:Destroy() end
+				table.remove(activeDmgLabels, i)
+			else
+				local ease = 1 - (1 - alpha) * (1 - alpha)
+				d.Part.CFrame = CFrame.new(d.StartPos + d.Vel * ease)
+				d.Label.TextTransparency = alpha
+				d.Label.TextStrokeTransparency = 0.2 + alpha * 0.8
+			end
+		end
+
+		-- Active HitParticles update (gravity + fade)
+		for i = #activeHitParticles, 1, -1 do
+			local pt = activeHitParticles[i]
+			pt.Age += safeDt
+			local alpha = pt.Age / pt.Life
+			if alpha >= 1 or not pt.Part or not pt.Part.Parent then
+				if pt.Part then pt.Part:Destroy() end
+				table.remove(activeHitParticles, i)
+			else
+				pt.Vel += Vector3.new(0, -24 * safeDt, 0)
+				pt.Pos += pt.Vel * safeDt
+				pt.Part.CFrame = CFrame.new(pt.Pos)
+				pt.Label.TextTransparency = alpha
+			end
+		end
+	end)
 end
