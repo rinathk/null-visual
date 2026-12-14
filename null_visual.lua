@@ -2896,6 +2896,7 @@ do
 	local activeEmote = "none"
 	local emoteTime = 0
 	local customTrack = nil
+	local origC0 = setmetatable({}, { __mode = "k" })
 
 	local emoteCard = makeCard(colCosm, 210, 9)
 	local emTitle = Instance.new("TextLabel")
@@ -2941,6 +2942,12 @@ do
 	local emoteBtns = {}
 	local function stopAllEmotes()
 		activeEmote = "none"
+		for m, c0 in pairs(origC0) do
+			if m and m.Parent then
+				m.C0 = c0
+			end
+		end
+		table.clear(origC0)
 		if customTrack then
 			pcall(function() customTrack:Stop(0.15) end)
 			customTrack = nil
@@ -3057,7 +3064,11 @@ do
 		local lk = motors["LeftKnee"]
 
 		local function apply(m, cf)
-			if m then m.Transform = cf end
+			if not m then return end
+			if origC0[m] == nil then origC0[m] = m.C0 end
+			local orig = origC0[m]
+			m.C0 = CFrame.new(orig.Position + cf.Position) * (cf - cf.Position) * (orig - orig.Position)
+			m.Transform = CFrame.new()
 		end
 
 		if kind == "orange" then
@@ -3196,6 +3207,13 @@ do
 			apply(lh, CFrame.Angles(math.max(0, -c) * 0.55, 0, math.rad(-10)))
 		end
 	end
+
+	RunService.Stepped:Connect(function()
+		if activeEmote == "none" then return end
+		for m in pairs(origC0) do
+			if m and m.Parent then m.Transform = CFrame.new() end
+		end
+	end)
 
 	RunService.RenderStepped:Connect(function(dt)
 		if activeEmote == "none" then return end
