@@ -44,8 +44,6 @@ local ORIG_WATER = {
 	WaterTransparency = terrain.WaterTransparency,
 }
 
-local ORIG_GRAVITY = Workspace.Gravity
-
 -- ==========================================
 -- КОНФИГ ПО УМОЛЧАНИЮ
 -- ==========================================
@@ -109,35 +107,6 @@ local DEFAULT_CONFIG = {
 	cosmAutoSpin = false,
 	cosmSpinSpeed = 1.0,      -- 0.4 .. 3.0
 	cosmScale = 1.0,          -- 0.6 .. 1.6
-	-- Combat (Aim + Silent Aim)
-	aimEnabled = false,
-	aimMode = "rmb",          -- "rmb", "always"
-	aimPart = "Head",         -- "Head", "HumanoidRootPart", "UpperTorso"
-	aimSmooth = 0.28,         -- 0.05 .. 1.0
-	aimFov = 140,             -- 30 .. 500
-	aimShowFov = true,
-	aimTeamCheck = true,
-	aimWallCheck = false,
-	aimPrediction = 0.0,      -- 0.0 .. 0.35
-	silentEnabled = false,
-	silentPart = "Head",      -- "Head", "HumanoidRootPart", "UpperTorso"
-	silentHitChance = 100,    -- 10 .. 100
-	-- Movement
-	moveSpeedEnabled = false,
-	moveSpeedMode = "cframe", -- "cframe", "velocity", "classic"
-	moveSpeed = 26,           -- 16 .. 200
-	moveJumpEnabled = false,
-	moveJump = 85,            -- 50 .. 250
-	moveBhop = false,
-	moveBhopBoost = 12,       -- 0 .. 80
-	moveInfJump = false,
-	moveFly = false,
-	moveFlySpeed = 65,        -- 20 .. 250
-	moveNoclip = false,
-	moveGravityEnabled = false,
-	moveGravity = 196.2,      -- 15 .. 196.2
-	moveSpin = false,
-	moveSpinSpeed = 20,       -- 5 .. 60
 }
 
 local state = {}
@@ -845,115 +814,6 @@ local function applyFpsOptimizations()
 	if state.fpsCap > 0 then applyFpsCap(state.fpsCap) end
 end
 
--- === COMBAT (AIMBOT + SILENT AIM + HUMANOID SPOOF) ===
-local function resolveTargetPart(char, partName)
-	if not char then return nil end
-	local p = char:FindFirstChild(partName)
-	if p and p:IsA("BasePart") then return p end
-	if partName == "UpperTorso" then
-		return char:FindFirstChild("Torso") or char:FindFirstChild("HumanoidRootPart")
-	end
-	return char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
-end
-
-local function isTargetVisible(origin, targetPart, targetChar)
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local ignore = { visualFolder }
-	if player.Character then table.insert(ignore, player.Character) end
-	if targetChar then table.insert(ignore, targetChar) end
-	params.FilterDescendantsInstances = ignore
-	local dir = targetPart.Position - origin
-	local res = Workspace:Raycast(origin, dir, params)
-	return res == nil
-end
-
-local function getClosestTarget(partName)
-	if not camera then return nil, nil end
-	local vp = camera.ViewportSize
-	local center = Vector2.new(vp.X * 0.5, vp.Y * 0.5)
-	local bestDist = state.aimFov
-	local bestPart, bestChar = nil, nil
-
-	for _, other in ipairs(Players:GetPlayers()) do
-		if other ~= player then
-			local skipTeam = state.aimTeamCheck and player.Team ~= nil and other.Team == player.Team
-			local oChar = other.Character
-			local oHum = oChar and oChar:FindFirstChildOfClass("Humanoid")
-			local oPart = oChar and resolveTargetPart(oChar, partName)
-			if not skipTeam and oHum and oHum.Health > 0 and oPart then
-				local screenPos, onScreen = camera:WorldToViewportPoint(oPart.Position)
-				if onScreen and screenPos.Z > 0 then
-					local mag = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
-					if mag <= bestDist then
-						if not state.aimWallCheck or isTargetVisible(camera.CFrame.Position, oPart, oChar) then
-							bestDist = mag
-							bestPart = oPart
-							bestChar = oChar
-						end
-					end
-				end
-			end
-		end
-	end
-	return bestPart, bestChar
-end
-
-local silentHookSupported = (type(hookmetamethod) == "function")
-if silentHookSupported then
-	pcall(function()
-		local localMouse = player:GetMouse()
-		local oldNamecall
-		oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
-			local method = getnamecallmethod()
-			if state.silentEnabled and not (type(checkcaller) == "function" and checkcaller()) then
-				if self == Workspace and (method == "Raycast" or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList") then
-					if math.random(1, 100) <= state.silentHitChance then
-						local tPart = getClosestTarget(state.silentPart)
-						if tPart then
-							local args = { ... }
-							local aimPos = tPart.Position + tPart.AssemblyLinearVelocity * state.aimPrediction
-							if method == "Raycast" and typeof(args[1]) == "Vector3" and typeof(args[2]) == "Vector3" then
-								local origin = args[1]
-								local len = args[2].Magnitude
-								args[2] = (aimPos - origin).Unit * math.max(len, (aimPos - origin).Magnitude + 5)
-								return oldNamecall(self, unpack(args))
-							elseif typeof(args[1]) == "Ray" then
-								local origin = args[1].Origin
-								local len = args[1].Direction.Magnitude
-								args[1] = Ray.new(origin, (aimPos - origin).Unit * math.max(len, (aimPos - origin).Magnitude + 5))
-								return oldNamecall(self, unpack(args))
-							end
-						end
-					end
-				end
-			end
-			return oldNamecall(self, ...)
-		end)
-
-		local oldIndex
-		oldIndex = hookmetamethod(game, "__index", function(self, key)
-			if not (type(checkcaller) == "function" and checkcaller()) then
-				if typeof(self) == "Instance" and self:IsA("Humanoid") then
-					if key == "WalkSpeed" then return 16 end
-					if key == "JumpPower" then return 50 end
-				end
-				if state.silentEnabled and self == localMouse then
-					if (key == "Hit" or key == "Target") and math.random(1, 100) <= state.silentHitChance then
-						local tPart = getClosestTarget(state.silentPart)
-						if tPart then
-							if key == "Target" then return tPart end
-							local aimPos = tPart.Position + tPart.AssemblyLinearVelocity * state.aimPrediction
-							return CFrame.new(aimPos)
-						end
-					end
-				end
-			end
-			return oldIndex(self, key)
-		end)
-	end)
-end
-
 -- === ESP КОНТЕЙНЕР И СИСТЕМА ИГРОКОВ ===
 local espFolder = Instance.new("Folder")
 espFolder.Name = "NullVisuals_ESP"
@@ -1202,18 +1062,6 @@ local function addStroke(inst, tr, col, thick)
 	return s
 end
 
-local fovCircle = Instance.new("Frame")
-fovCircle.Name = "AimFovCircle"
-fovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
-fovCircle.Position = UDim2.fromScale(0.5, 0.5)
-fovCircle.Size = UDim2.fromOffset(state.aimFov * 2, state.aimFov * 2)
-fovCircle.BackgroundTransparency = 1
-fovCircle.Visible = false
-fovCircle.ZIndex = 2
-fovCircle.Parent = screenGui
-addCorner(fovCircle, 999)
-local fovStroke = addStroke(fovCircle, 0.35, BRAND_PURPLE, 1.4)
-
 local function addBounce(btn)
 	local sc = Instance.new("UIScale"); sc.Scale = 1; sc.Parent = btn
 	btn.MouseEnter:Connect(function() TweenService:Create(sc, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.03 }):Play() end)
@@ -1392,33 +1240,31 @@ addCorner(sidebar, 16)
 
 local navHeader = Instance.new("TextLabel"); navHeader.Size = UDim2.new(1, -24, 0, 14); navHeader.Position = UDim2.fromOffset(14, 8); navHeader.BackgroundTransparency = 1; navHeader.TextXAlignment = Enum.TextXAlignment.Left; navHeader.TextColor3 = UI.Dim; regFont(navHeader, 10, true); regLoc(navHeader, "sections"); navHeader.Parent = sidebar
 
-local navSlider = Instance.new("Frame"); navSlider.Size = UDim2.fromOffset(3, 18); navSlider.Position = UDim2.fromOffset(4, 32); navSlider.BackgroundColor3 = BRAND_PURPLE; navSlider.BorderSizePixel = 0; navSlider.ZIndex = 12; navSlider.Parent = sidebar; addCorner(navSlider, 99)
+local navSlider = Instance.new("Frame"); navSlider.Size = UDim2.fromOffset(3, 20); navSlider.Position = UDim2.fromOffset(4, 36); navSlider.BackgroundColor3 = BRAND_PURPLE; navSlider.BorderSizePixel = 0; navSlider.ZIndex = 12; navSlider.Parent = sidebar; addCorner(navSlider, 99)
 
 local navButtons = {}
 local function makeNavCard(yPos, key, titleKey, subKey, iconColor)
-	local b = Instance.new("TextButton"); b.Size = UDim2.new(1, -18, 0, 31); b.Position = UDim2.fromOffset(9, yPos); b.BackgroundColor3 = UI.CardBg; b.BackgroundTransparency = 1; b.Text = ""; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = sidebar
-	addCorner(b, 9); local st = addStroke(b, 1, UI.Border, 1); addBounce(b)
+	local b = Instance.new("TextButton"); b.Size = UDim2.new(1, -18, 0, 36); b.Position = UDim2.fromOffset(9, yPos); b.BackgroundColor3 = UI.CardBg; b.BackgroundTransparency = 1; b.Text = ""; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = sidebar
+	addCorner(b, 10); local st = addStroke(b, 1, UI.Border, 1); addBounce(b)
 
-	local ic = Instance.new("Frame"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.fromOffset(7, 5); ic.BackgroundColor3 = iconColor; ic.BackgroundTransparency = 0.82; ic.BorderSizePixel = 0; ic.Parent = b; addCorner(ic, 6)
-	local icDot = Instance.new("Frame"); icDot.Size = UDim2.fromOffset(7, 7); icDot.AnchorPoint = Vector2.new(0.5, 0.5); icDot.Position = UDim2.fromScale(0.5, 0.5); icDot.BackgroundColor3 = iconColor; icDot.BorderSizePixel = 0; icDot.Parent = ic; addCorner(icDot, 99)
+	local ic = Instance.new("Frame"); ic.Size = UDim2.fromOffset(22, 22); ic.Position = UDim2.fromOffset(8, 7); ic.BackgroundColor3 = iconColor; ic.BackgroundTransparency = 0.82; ic.BorderSizePixel = 0; ic.Parent = b; addCorner(ic, 7)
+	local icDot = Instance.new("Frame"); icDot.Size = UDim2.fromOffset(8, 8); icDot.AnchorPoint = Vector2.new(0.5, 0.5); icDot.Position = UDim2.fromScale(0.5, 0.5); icDot.BackgroundColor3 = iconColor; icDot.BorderSizePixel = 0; icDot.Parent = ic; addCorner(icDot, 99)
 
-	local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -36, 0, 13); t.Position = UDim2.fromOffset(33, 2); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 11, true); regLoc(t, titleKey); t.Parent = b
-	local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -36, 0, 11); s.Position = UDim2.fromOffset(33, 16); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; regFont(s, 9, false); regLoc(s, subKey); s.Parent = b
+	local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -40, 0, 14); t.Position = UDim2.fromOffset(36, 4); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 11, true); regLoc(t, titleKey); t.Parent = b
+	local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -40, 0, 12); s.Position = UDim2.fromOffset(36, 19); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; regFont(s, 9, false); regLoc(s, subKey); s.Parent = b
 	navButtons[key] = { Btn = b, Stroke = st, Title = t, Y = yPos }
 	return b
 end
 
-local navAll = makeNavCard(26, "all", "navAll", "navAllSub", BRAND_PURPLE)
-local navWeather = makeNavCard(60, "weather", "navWeather", "navWeatherSub", Color3.fromRGB(56, 189, 248))
-local navVisual = makeNavCard(94, "visual", "navVisual", "navVisualSub", Color3.fromRGB(192, 132, 252))
-local navEsp = makeNavCard(128, "esp", "navEsp", "navEspSub", Color3.fromRGB(244, 63, 94))
-local navCosm = makeNavCard(162, "cosm", "navCosm", "navCosmSub", Color3.fromRGB(236, 72, 153))
-local navCombat = makeNavCard(196, "combat", "navCombat", "navCombatSub", Color3.fromRGB(249, 115, 22))
-local navMove = makeNavCard(230, "move", "navMove", "navMoveSub", Color3.fromRGB(14, 165, 233))
-local navFps = makeNavCard(264, "fps", "navFps", "navFpsSub", Color3.fromRGB(34, 197, 94))
-local navMisc = makeNavCard(298, "misc", "navMisc", "navMiscSub", Color3.fromRGB(52, 211, 153))
+local navAll = makeNavCard(28, "all", "navAll", "navAllSub", BRAND_PURPLE)
+local navWeather = makeNavCard(68, "weather", "navWeather", "navWeatherSub", Color3.fromRGB(56, 189, 248))
+local navVisual = makeNavCard(108, "visual", "navVisual", "navVisualSub", Color3.fromRGB(192, 132, 252))
+local navEsp = makeNavCard(148, "esp", "navEsp", "navEspSub", Color3.fromRGB(244, 63, 94))
+local navCosm = makeNavCard(188, "cosm", "navCosm", "navCosmSub", Color3.fromRGB(236, 72, 153))
+local navFps = makeNavCard(228, "fps", "navFps", "navFpsSub", Color3.fromRGB(34, 197, 94))
+local navMisc = makeNavCard(268, "misc", "navMisc", "navMiscSub", Color3.fromRGB(52, 211, 153))
 
-local ultraBtn = Instance.new("TextButton"); ultraBtn.Size = UDim2.new(1, -18, 0, 40); ultraBtn.Position = UDim2.fromOffset(9, 338); ultraBtn.BackgroundColor3 = UI.CardBg; ultraBtn.BackgroundTransparency = 0.4; ultraBtn.Text = ""; ultraBtn.AutoButtonColor = false; ultraBtn.BorderSizePixel = 0; ultraBtn.Parent = sidebar; addCorner(ultraBtn, 11)
+local ultraBtn = Instance.new("TextButton"); ultraBtn.Size = UDim2.new(1, -18, 0, 42); ultraBtn.Position = UDim2.fromOffset(9, 314); ultraBtn.BackgroundColor3 = UI.CardBg; ultraBtn.BackgroundTransparency = 0.4; ultraBtn.Text = ""; ultraBtn.AutoButtonColor = false; ultraBtn.BorderSizePixel = 0; ultraBtn.Parent = sidebar; addCorner(ultraBtn, 11)
 local ultraStroke = addStroke(ultraBtn, 0.85, Color3.fromRGB(251, 191, 36), 1.2); addBounce(ultraBtn)
 local ultraTitle = Instance.new("TextLabel"); ultraTitle.Size = UDim2.new(1, -18, 0, 14); ultraTitle.Position = UDim2.fromOffset(12, 5); ultraTitle.BackgroundTransparency = 1; ultraTitle.Text = "ULTRA RTX"; ultraTitle.TextXAlignment = Enum.TextXAlignment.Left; ultraTitle.TextColor3 = UI.Text; regFont(ultraTitle, 11, true); ultraTitle.Parent = ultraBtn
 local ultraSub = Instance.new("TextLabel"); ultraSub.Size = UDim2.new(1, -18, 0, 12); ultraSub.Position = UDim2.fromOffset(12, 21); ultraSub.BackgroundTransparency = 1; ultraSub.TextXAlignment = Enum.TextXAlignment.Left; ultraSub.TextColor3 = UI.Muted; regFont(ultraSub, 9, false); ultraSub.Parent = ultraBtn
@@ -1447,12 +1293,6 @@ local ceLayout = Instance.new("UIListLayout"); ceLayout.Padding = UDim.new(0, 10
 
 local colCosm = Instance.new("Frame"); colCosm.Size = UDim2.new(1, 0, 0, 0); colCosm.AutomaticSize = Enum.AutomaticSize.Y; colCosm.BackgroundTransparency = 1; colCosm.Visible = false; colCosm.Parent = colsHolder
 local ccLayout = Instance.new("UIListLayout"); ccLayout.Padding = UDim.new(0, 10); ccLayout.SortOrder = Enum.SortOrder.LayoutOrder; ccLayout.Parent = colCosm
-
-local colCombat = Instance.new("Frame"); colCombat.Size = UDim2.new(1, 0, 0, 0); colCombat.AutomaticSize = Enum.AutomaticSize.Y; colCombat.BackgroundTransparency = 1; colCombat.Visible = false; colCombat.Parent = colsHolder
-local cbLayout = Instance.new("UIListLayout"); cbLayout.Padding = UDim.new(0, 10); cbLayout.SortOrder = Enum.SortOrder.LayoutOrder; cbLayout.Parent = colCombat
-
-local colMove = Instance.new("Frame"); colMove.Size = UDim2.new(1, 0, 0, 0); colMove.AutomaticSize = Enum.AutomaticSize.Y; colMove.BackgroundTransparency = 1; colMove.Visible = false; colMove.Parent = colsHolder
-local mvLayout = Instance.new("UIListLayout"); mvLayout.Padding = UDim.new(0, 10); mvLayout.SortOrder = Enum.SortOrder.LayoutOrder; mvLayout.Parent = colMove
 
 local colFps = Instance.new("Frame"); colFps.Size = UDim2.new(1, 0, 0, 0); colFps.AutomaticSize = Enum.AutomaticSize.Y; colFps.BackgroundTransparency = 1; colFps.Visible = false; colFps.Parent = colsHolder
 local cfLayout = Instance.new("UIListLayout"); cfLayout.Padding = UDim.new(0, 10); cfLayout.SortOrder = Enum.SortOrder.LayoutOrder; cfLayout.Parent = colFps
@@ -1796,116 +1636,6 @@ attachSlider(cosmStyleCard, 108, 0.6, 1.6, function() return state.cosmScale end
 local cspTitle = Instance.new("TextLabel"); cspTitle.Size = UDim2.new(0.65, 0, 0, 18); cspTitle.Position = UDim2.fromOffset(12, 126); cspTitle.BackgroundTransparency = 1; cspTitle.TextXAlignment = Enum.TextXAlignment.Left; cspTitle.TextColor3 = UI.Text; regFont(cspTitle, 11, true); regLoc(cspTitle, "cSpinSpeedTitle"); cspTitle.Parent = cosmStyleCard
 local cspVal = Instance.new("TextLabel"); cspVal.Size = UDim2.fromOffset(52, 18); cspVal.Position = UDim2.new(1, -64, 0, 126); cspVal.BackgroundColor3 = UI.SubCardBg; cspVal.TextColor3 = WEATHER_META[state.weather].Accent; cspVal.Font = Enum.Font.Code; cspVal.TextSize = 10; cspVal.BorderSizePixel = 0; cspVal.Parent = cosmStyleCard; addCorner(cspVal, 8); table.insert(accentElements, { Obj = cspVal, Prop = "TextColor3" })
 attachSlider(cosmStyleCard, 152, 0.4, 3.0, function() return state.cosmSpinSpeed end, function(v) return string.format("%.1fx", v) end, function(v) state.cosmSpinSpeed = v end, cspVal)
-end
-
--- === КОЛОНКА 5: COMBAT (AIMBOT + SILENT AIM) ===
-do
-makeColHeader(colCombat, "colCombat", "AIM", 1)
-
-makeToggleRowCard(colCombat, 2, "aimMasterTitle", "aimMasterSub", function() return state.aimEnabled end, function(v) state.aimEnabled = v end)
-uiRefs.aimModeButtons = makeSelectorCard(colCombat, 3, "aimModeTitle", {
-	{ Key = "rmb", Loc = "aimRmb" },
-	{ Key = "always", Loc = "aimAlways" },
-}, 2, function(k) state.aimMode = k end)
-
-uiRefs.aimPartButtons = makeSelectorCard(colCombat, 4, "aimPartTitle", {
-	{ Key = "Head", Loc = "pHead" },
-	{ Key = "UpperTorso", Loc = "pTorso" },
-	{ Key = "HumanoidRootPart", Loc = "pRoot" },
-}, 3, function(k) state.aimPart = k end)
-
-makeSliderCard(colCombat, 5, "aimSmoothTitle", 0.05, 1.0, function() return state.aimSmooth end, function(v) return string.format("%.2f", v) end, function(v) state.aimSmooth = v end)
-makeSliderCard(colCombat, 6, "aimFovTitle", 30, 500, function() return state.aimFov end, function(v) return string.format("%d px", math.floor(v + 0.5)) end, function(v) state.aimFov = v end)
-makeSliderCard(colCombat, 7, "aimPredTitle", 0.0, 0.35, function() return state.aimPrediction end, function(v) return string.format("%.2fs", v) end, function(v) state.aimPrediction = v end)
-
-makeToggleRowCard(colCombat, 8, "aimShowFovTitle", "aimShowFovSub", function() return state.aimShowFov end, function(v) state.aimShowFov = v end)
-makeToggleRowCard(colCombat, 9, "aimTeamTitle", "aimTeamSub", function() return state.aimTeamCheck end, function(v) state.aimTeamCheck = v end)
-makeToggleRowCard(colCombat, 10, "aimWallTitle", "aimWallSub", function() return state.aimWallCheck end, function(v) state.aimWallCheck = v end)
-
-local silentCard = makeCard(colCombat, 58, 11)
-local saTitle = Instance.new("TextLabel"); saTitle.Size = UDim2.new(1, -74, 0, 18); saTitle.Position = UDim2.fromOffset(12, 7); saTitle.BackgroundTransparency = 1; saTitle.TextXAlignment = Enum.TextXAlignment.Left; saTitle.TextColor3 = UI.Text; regFont(saTitle, 12, true); regLoc(saTitle, "silentMasterTitle"); saTitle.Parent = silentCard
-local saSub = Instance.new("TextLabel"); saSub.Size = UDim2.new(1, -74, 0, 14); saSub.Position = UDim2.fromOffset(12, 25); saSub.BackgroundTransparency = 1; saSub.TextXAlignment = Enum.TextXAlignment.Left; saSub.TextColor3 = UI.Muted; regFont(saSub, 9, false); regLoc(saSub, "silentMasterSub"); saSub.Parent = silentCard
-local saStatus = Instance.new("TextLabel"); saStatus.Size = UDim2.new(1, -74, 0, 12); saStatus.Position = UDim2.fromOffset(12, 41); saStatus.BackgroundTransparency = 1; saStatus.TextXAlignment = Enum.TextXAlignment.Left; saStatus.Font = Enum.Font.Code; saStatus.TextSize = 9; saStatus.Parent = silentCard
-uiRefs.saStatus = saStatus
-saStatus.Text = silentHookSupported and L("silentHookOk") or L("silentHookNo")
-saStatus.TextColor3 = silentHookSupported and Color3.fromRGB(110, 231, 183) or Color3.fromRGB(251, 146, 60)
-makeSwitch(silentCard, UDim2.new(1, -54, 0.5, -11), function() return state.silentEnabled end, function(v) state.silentEnabled = v end)
-
-uiRefs.silentPartButtons = makeSelectorCard(colCombat, 12, "silentPartTitle", {
-	{ Key = "Head", Loc = "pHead" },
-	{ Key = "UpperTorso", Loc = "pTorso" },
-	{ Key = "HumanoidRootPart", Loc = "pRoot" },
-}, 3, function(k) state.silentPart = k end)
-
-makeSliderCard(colCombat, 13, "silentChanceTitle", 10, 100, function() return state.silentHitChance end, function(v) return string.format("%d%%", math.floor(v + 0.5)) end, function(v) state.silentHitChance = math.floor(v + 0.5) end)
-end
-
--- === КОЛОНКА 6: MOVEMENT (+ ОБХОД СКОРОСТИ) ===
-do
-makeColHeader(colMove, "colMove", "MOVE", 1)
-
-makeToggleRowCard(colMove, 2, "mvSpeedTitle", "mvSpeedSub", function() return state.moveSpeedEnabled end, function(v)
-	state.moveSpeedEnabled = v
-	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if hum and not v and state.moveSpeedMode == "classic" then hum.WalkSpeed = 16 end
-end)
-
-uiRefs.moveModeButtons = makeSelectorCard(colMove, 3, "mvModeTitle", {
-	{ Key = "cframe", Loc = "mvModeCframe" },
-	{ Key = "velocity", Loc = "mvModeVel" },
-	{ Key = "classic", Loc = "mvModeClassic" },
-}, 3, function(k)
-	state.moveSpeedMode = k
-	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if hum and k ~= "classic" then hum.WalkSpeed = 16 end
-end)
-
-makeSliderCard(colMove, 4, "mvSpeedVal", 16, 200, function() return state.moveSpeed end, function(v) return string.format("%d", math.floor(v + 0.5)) end, function(v) state.moveSpeed = v end)
-
-makeToggleRowCard(colMove, 5, "mvJumpTitle", "mvJumpSub", function() return state.moveJumpEnabled end, function(v)
-	state.moveJumpEnabled = v
-	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if hum and not v then hum.JumpPower = 50 end
-end)
-makeSliderCard(colMove, 6, "mvJumpVal", 50, 250, function() return state.moveJump end, function(v) return string.format("%d", math.floor(v + 0.5)) end, function(v) state.moveJump = v end)
-
-makeToggleRowCard(colMove, 7, "mvBhopTitle", "mvBhopSub", function() return state.moveBhop end, function(v) state.moveBhop = v end)
-makeSliderCard(colMove, 8, "mvBhopVal", 0, 80, function() return state.moveBhopBoost end, function(v) return string.format("+%d", math.floor(v + 0.5)) end, function(v) state.moveBhopBoost = v end)
-
-makeToggleRowCard(colMove, 9, "mvInfJumpTitle", "mvInfJumpSub", function() return state.moveInfJump end, function(v) state.moveInfJump = v end)
-
-makeToggleRowCard(colMove, 10, "mvFlyTitle", "mvFlySub", function() return state.moveFly end, function(v)
-	state.moveFly = v
-	local char = player.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	local root = char and char:FindFirstChild("HumanoidRootPart")
-	if hum and not v then
-		hum.PlatformStand = false
-		if root then root.AssemblyLinearVelocity = Vector3.zero end
-	end
-end)
-makeSliderCard(colMove, 11, "mvFlyVal", 20, 250, function() return state.moveFlySpeed end, function(v) return string.format("%d", math.floor(v + 0.5)) end, function(v) state.moveFlySpeed = v end)
-
-makeToggleRowCard(colMove, 12, "mvNoclipTitle", "mvNoclipSub", function() return state.moveNoclip end, function(v)
-	state.moveNoclip = v
-	if not v and player.Character then
-		for _, p in ipairs(player.Character:GetDescendants()) do
-			if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then p.CanCollide = true end
-		end
-	end
-end)
-
-makeToggleRowCard(colMove, 13, "mvGravTitle", "mvGravSub", function() return state.moveGravityEnabled end, function(v)
-	state.moveGravityEnabled = v
-	Workspace.Gravity = v and state.moveGravity or ORIG_GRAVITY
-end)
-makeSliderCard(colMove, 14, "mvGravVal", 15, 196.2, function() return state.moveGravity end, function(v) return string.format("%.1f", v) end, function(v)
-	state.moveGravity = v
-	if state.moveGravityEnabled then Workspace.Gravity = v end
-end)
-
-makeToggleRowCard(colMove, 15, "mvSpinTitle", "mvSpinSub", function() return state.moveSpin end, function(v) state.moveSpin = v end)
-makeSliderCard(colMove, 16, "mvSpinVal", 5, 60, function() return state.moveSpinSpeed end, function(v) return string.format("%dx", math.floor(v + 0.5)) end, function(v) state.moveSpinSpeed = v end)
 end
 
 -- === КОЛОНКА 7: FPS, ОПТИМИЗАЦИЯ И FASTFLAGS ===
@@ -2257,7 +1987,6 @@ refreshUI = function()
 		item.Obj.Font = item.Bold and fStyle.Bold or fStyle.Regular
 	end
 	for _, item in ipairs(accentElements) do TweenService:Create(item.Obj, TweenInfo.new(0.22), { [item.Prop] = meta.Accent }):Play() end
-	fovStroke.Color = meta.Accent
 
 	local function styleGroup(grp, activeKey)
 		for k, info in pairs(grp) do
@@ -2278,10 +2007,6 @@ refreshUI = function()
 	styleGroup(uiRefs.cosmBackButtons, state.cosmBack)
 	styleGroup(uiRefs.cosmHandButtons, state.cosmHand)
 	styleGroup(uiRefs.cosmColorButtons, state.cosmColor)
-	styleGroup(uiRefs.aimModeButtons, state.aimMode)
-	styleGroup(uiRefs.aimPartButtons, state.aimPart)
-	styleGroup(uiRefs.silentPartButtons, state.silentPart)
-	styleGroup(uiRefs.moveModeButtons, state.moveSpeedMode)
 	styleGroup(uiRefs.fpsCapButtons, state.fpsCap)
 	styleGroup(uiRefs.langButtons, state.lang)
 	styleGroup(uiRefs.fontButtons, state.fontSize)
@@ -2292,7 +2017,6 @@ refreshUI = function()
 	uiRefs.trigBindBtn.Text = (bindingTarget == "trigger") and L("macroPressKey") or string.format(L("macroBindTrig"), state.macroTriggerKey.Name)
 	uiRefs.keyBindBtn.Text = (bindingTarget == "target") and L("macroPressKey") or string.format(L("macroBindKey"), state.macroTargetKey.Name)
 	uiRefs.keyBindBtn.TextTransparency = (state.macroAction == "key") and 0 or 0.5
-	uiRefs.saStatus.Text = silentHookSupported and L("silentHookOk") or L("silentHookNo")
 	uiRefs.updateAfkLabel()
 	uiRefs.updateMacroStatus()
 	uiRefs.updateFFStatus()
@@ -2321,15 +2045,13 @@ local function setTab(tab)
 		info.Stroke.Transparency = act and 0.85 or 1
 		info.Title.TextColor3 = act and UI.Text or UI.Muted
 		if act then
-			TweenService:Create(navSlider, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(4, info.Y + 7) }):Play()
+			TweenService:Create(navSlider, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(4, info.Y + 8) }):Play()
 		end
 	end
 	colWeather.Visible = (tab == "all" or tab == "weather")
 	colVisual.Visible = (tab == "all" or tab == "visual")
 	colEsp.Visible = (tab == "esp")
 	colCosm.Visible = (tab == "cosm")
-	colCombat.Visible = (tab == "combat")
-	colMove.Visible = (tab == "move")
 	colFps.Visible = (tab == "fps")
 	colMisc.Visible = (tab == "misc")
 
@@ -2351,8 +2073,6 @@ navWeather.MouseButton1Click:Connect(function() setTab("weather") end)
 navVisual.MouseButton1Click:Connect(function() setTab("visual") end)
 navEsp.MouseButton1Click:Connect(function() setTab("esp") end)
 navCosm.MouseButton1Click:Connect(function() setTab("cosm") end)
-navCombat.MouseButton1Click:Connect(function() setTab("combat") end)
-navMove.MouseButton1Click:Connect(function() setTab("move") end)
 navFps.MouseButton1Click:Connect(function() setTab("fps") end)
 navMisc.MouseButton1Click:Connect(function() setTab("misc") end)
 
@@ -2362,14 +2082,6 @@ resetBtn.MouseButton1Click:Connect(function()
 	macroRunning = false
 	bindingTarget = nil
 	cosmInspectTimer = 0
-	Workspace.Gravity = ORIG_GRAVITY
-	local char = player.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if hum then
-		hum.WalkSpeed = 16
-		hum.JumpPower = 50
-		hum.PlatformStand = false
-	end
 	applyLowTextures(false)
 	applyNoWorldFx(false)
 	rebuildCosmetics()
@@ -2418,18 +2130,6 @@ UserInputService.InputBegan:Connect(function(input, gp)
 		setMenuOpen(not menuOpen)
 		return
 	end
-	if input.KeyCode == Enum.KeyCode.X then
-		state.moveFly = not state.moveFly
-		local char = player.Character
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		local root = char and char:FindFirstChild("HumanoidRootPart")
-		if hum and not state.moveFly then
-			hum.PlatformStand = false
-			if root then root.AssemblyLinearVelocity = Vector3.zero end
-		end
-		refreshUI()
-		return
-	end
 	if input.KeyCode == Enum.KeyCode.F and state.cosmHand ~= "none" then
 		cosmInspectTimer = 1.35
 	end
@@ -2448,26 +2148,6 @@ UserInputService.InputEnded:Connect(function(input)
 	if state.macroMode == "hold" and input.KeyCode == state.macroTriggerKey and macroRunning then
 		macroRunning = false
 		uiRefs.updateMacroStatus()
-	end
-end)
-
-UserInputService.JumpRequest:Connect(function()
-	if not state.moveInfJump then return end
-	local char = player.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if hum and hum.Health > 0 then
-		hum:ChangeState(Enum.HumanoidStateType.Jumping)
-	end
-end)
-
-RunService.Stepped:Connect(function()
-	if not state.moveNoclip then return end
-	local char = player.Character
-	if not char then return end
-	for _, p in ipairs(char:GetDescendants()) do
-		if p:IsA("BasePart") and p.CanCollide then
-			p.CanCollide = false
-		end
 	end
 end)
 
@@ -2536,26 +2216,6 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 
-	-- FOV круг и Camera Aimbot
-	fovCircle.Visible = state.aimShowFov and (state.aimEnabled or state.silentEnabled)
-	if fovCircle.Visible then
-		local d = math.floor(state.aimFov * 2)
-		fovCircle.Size = UDim2.fromOffset(d, d)
-	end
-
-	if state.aimEnabled then
-		local aimActive = (state.aimMode == "always") or UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
-		if aimActive then
-			local tPart = getClosestTarget(state.aimPart)
-			if tPart then
-				local targetPos = tPart.Position + tPart.AssemblyLinearVelocity * state.aimPrediction
-				local goalCF = CFrame.new(camera.CFrame.Position, targetPos)
-				local alpha = (state.aimSmooth >= 0.99) and 1 or math.clamp(state.aimSmooth * safeDt * 25, 0.02, 1)
-				camera.CFrame = camera.CFrame:Lerp(goalCF, alpha)
-			end
-		end
-	end
-
 	if state.skyMode == "storm" then
 		lightningTimer += safeDt
 		if lightningTimer >= nextLightning then
@@ -2569,76 +2229,6 @@ RunService.RenderStepped:Connect(function(dt)
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local anchorPos = root and root.Position or camera.CFrame.Position
-
-	-- Movement цикл (+ обход скорости)
-	if char and hum and root and hum.Health > 0 then
-		if state.moveSpeedEnabled then
-			if state.moveSpeedMode == "cframe" then
-				local extra = math.max(0, state.moveSpeed - 16)
-				if extra > 0 and hum.MoveDirection.Magnitude > 0.05 then
-					local dir = hum.MoveDirection.Unit
-					local step = extra * safeDt
-					local rp = RaycastParams.new()
-					rp.FilterType = Enum.RaycastFilterType.Exclude
-					rp.FilterDescendantsInstances = { char, visualFolder }
-					if not Workspace:Raycast(root.Position, dir * (step + 1.5), rp) then
-						root.CFrame = root.CFrame + dir * step
-					end
-				end
-			elseif state.moveSpeedMode == "velocity" then
-				if hum.MoveDirection.Magnitude > 0.05 then
-					local vel = root.AssemblyLinearVelocity
-					local dir = hum.MoveDirection.Unit * state.moveSpeed
-					root.AssemblyLinearVelocity = Vector3.new(dir.X, vel.Y, dir.Z)
-				end
-			else
-				hum.WalkSpeed = state.moveSpeed
-			end
-		end
-		if state.moveJumpEnabled then
-			hum.UseJumpPower = true
-			hum.JumpPower = state.moveJump
-		end
-		if state.moveBhop and UserInputService:IsKeyDown(Enum.KeyCode.Space) then
-			if hum.FloorMaterial ~= Enum.Material.Air then
-				hum.Jump = true
-			elseif state.moveBhopBoost > 0 and hum.MoveDirection.Magnitude > 0.05 then
-				local dir = hum.MoveDirection.Unit
-				if state.moveSpeedMode == "cframe" then
-					local step = state.moveBhopBoost * safeDt
-					local rp = RaycastParams.new()
-					rp.FilterType = Enum.RaycastFilterType.Exclude
-					rp.FilterDescendantsInstances = { char, visualFolder }
-					if not Workspace:Raycast(root.Position, dir * (step + 1.5), rp) then
-						root.CFrame = root.CFrame + dir * step
-					end
-				else
-					local vel = root.AssemblyLinearVelocity
-					local boost = dir * (hum.WalkSpeed + state.moveBhopBoost)
-					root.AssemblyLinearVelocity = Vector3.new(boost.X, vel.Y, boost.Z)
-				end
-			end
-		end
-		if state.moveFly then
-			hum.PlatformStand = true
-			local moveVec = Vector3.zero
-			local camCF = camera.CFrame
-			if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveVec += camCF.LookVector end
-			if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveVec -= camCF.LookVector end
-			if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveVec += camCF.RightVector end
-			if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveVec -= camCF.RightVector end
-			if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveVec += Vector3.yAxis end
-			if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then moveVec -= Vector3.yAxis end
-			if moveVec.Magnitude > 0 then
-				root.AssemblyLinearVelocity = moveVec.Unit * state.moveFlySpeed
-			else
-				root.AssemblyLinearVelocity = Vector3.zero
-			end
-		end
-		if state.moveSpin then
-			root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(state.moveSpinSpeed * safeDt * 60), 0)
-		end
-	end
 
 	if state.weather ~= "Clear" then
 		nearVol.CFrame = CFrame.new(anchorPos + Vector3.new(0, 15, 0))
