@@ -110,6 +110,7 @@ local DEFAULT_CONFIG = {
 	cosmAutoSpin = false,
 	cosmSpinSpeed = 1.0,      -- 0.4 .. 3.0
 	cosmScale = 1.0,          -- 0.6 .. 1.6
+	cosmWingGlow = true,
 	-- Доп. визуалы Null visual
 	purpleAmbience = false,
 	worldShaders = false,
@@ -193,12 +194,12 @@ NV.Presets.NetFlags = {
 -- ==========================================
 local CosmeticAssets = {
 	Wings = {
-		angel    = { Id = 107745618362320, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.25, 0.65), Scale = 1.0 },
-		demon    = { Id = 72470443560312,  Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.25, 0.65), Scale = 1.0 },
-		cyber    = { Id = 132283991604541, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.25, 0.65), Scale = 1.0 },
-		eclipse  = { Id = 18790395773,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.25, 0.65), Scale = 1.0 },
-		astralis = { Id = 134917790080695, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.25, 0.65), Scale = 1.0 },
-		spider   = { Id = 6741244059,      Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.15, 0.55), Scale = 1.0 },
+		angel    = { Id = 107745618362320, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.36, 1.12), R6Offset = CFrame.new(0, 0.46, 1.15), Scale = 1.45 },
+		demon    = { Id = 72470443560312,  Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.34, 1.10), R6Offset = CFrame.new(0, 0.44, 1.14), Scale = 1.42 },
+		cyber    = { Id = 132283991604541, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.34, 1.08), R6Offset = CFrame.new(0, 0.44, 1.12), Scale = 1.40 },
+		eclipse  = { Id = 18790395773,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.36, 1.12), R6Offset = CFrame.new(0, 0.46, 1.15), Scale = 1.45 },
+		astralis = { Id = 134917790080695, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.36, 1.12), R6Offset = CFrame.new(0, 0.46, 1.15), Scale = 1.45 },
+		spider   = { Id = 6741244059,      Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.24, 1.00), R6Offset = CFrame.new(0, 0.34, 1.04), Scale = 1.40 },
 	},
 	Hats = {
 		halo           = { Id = 124173946474858, Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.95, 0), Scale = 1.0, Spin = 1.1 },
@@ -214,16 +215,16 @@ local CosmeticAssets = {
 		dog = { Id = 139873216588067, Scale = 1.15 },
 	},
 	Back = {
-		scythe      = { Id = 15589171958,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.1, 0.15, 0.62) * CFrame.Angles(0, 0, math.rad(-35)), Scale = 1.0 },
-		angelscythe = { Id = 73313313433295,  Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.1, 0.15, 0.62) * CFrame.Angles(0, 0, math.rad(-35)), Scale = 1.0 },
-		katana      = { Id = 16524907739,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.05, 0.1, 0.62) * CFrame.Angles(0, 0, math.rad(-42)), Scale = 1.0 },
-		greatsword  = { Id = 18219062830,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.05, 0.1, 0.62) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
-		rifle       = { Id = 127237945887338, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.15, 0.68) * CFrame.Angles(0, 0, math.rad(-35)), Scale = 1.0 },
+		scythe      = { Id = 15589171958,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.14, 0.22, 0.88) * CFrame.Angles(0, 0, math.rad(-38)), R6Offset = CFrame.new(0.14, 0.30, 0.90) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
+		angelscythe = { Id = 73313313433295,  Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.14, 0.22, 0.88) * CFrame.Angles(0, 0, math.rad(-38)), R6Offset = CFrame.new(0.14, 0.30, 0.90) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
+		katana      = { Id = 16524907739,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.18, 0.24, 0.92) * CFrame.Angles(math.rad(2), 0, math.rad(-48)), R6Offset = CFrame.new(0.18, 0.32, 0.94) * CFrame.Angles(math.rad(2), 0, math.rad(-48)), Scale = 1.05 },
+		greatsword  = { Id = 18219062830,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.10, 0.22, 0.90) * CFrame.Angles(0, 0, math.rad(-42)), R6Offset = CFrame.new(0.10, 0.30, 0.92) * CFrame.Angles(0, 0, math.rad(-42)), Scale = 1.0 },
+		rifle       = { Id = 127237945887338, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.06, 0.20, 0.90) * CFrame.Angles(0, 0, math.rad(-38)), R6Offset = CFrame.new(0.06, 0.28, 0.92) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
 	},
 	Hand = {
-		karambit    = { Id = 113965694376526, Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.35) * CFrame.Angles(math.rad(-90), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.35) * CFrame.Angles(math.rad(-90), 0, 0), Scale = 1.0 },
-		butterfly   = { Id = 74868690845752,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.38) * CFrame.Angles(math.rad(-90), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.38) * CFrame.Angles(math.rad(-90), 0, 0), Scale = 1.0, Balisong = true },
-		m9          = { Id = 13937231284,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.45) * CFrame.Angles(math.rad(-90), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.45) * CFrame.Angles(math.rad(-90), 0, 0), Scale = 1.0 },
+		karambit    = { Id = 113965694376526, Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.02, -0.16, -0.24) * CFrame.Angles(math.rad(105), math.rad(180), math.rad(10)), R6Offset = CFrame.new(0.02, -0.98, -0.26) * CFrame.Angles(math.rad(105), math.rad(180), math.rad(10)), Scale = 1.0, IsCSKnife = true, KnifeStyle = "karambit" },
+		butterfly   = { Id = 74868690845752,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.18, -0.32) * CFrame.Angles(math.rad(-76), 0, math.rad(-8)), R6Offset = CFrame.new(0, -1.0, -0.34) * CFrame.Angles(math.rad(-76), 0, math.rad(-8)), Scale = 1.0, Balisong = true, IsCSKnife = true, KnifeStyle = "butterfly" },
+		m9          = { Id = 13937231284,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.18, -0.36) * CFrame.Angles(math.rad(-74), 0, math.rad(-6)), R6Offset = CFrame.new(0, -1.0, -0.38) * CFrame.Angles(math.rad(-74), 0, math.rad(-6)), Scale = 1.0, IsCSKnife = true, KnifeStyle = "m9" },
 		scythe      = { Id = 15589171958,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), Scale = 1.0 },
 		angelscythe = { Id = 73313313433295,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), Scale = 1.0 },
 		katana      = { Id = 16524907739,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.45) * CFrame.Angles(math.rad(-80), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.45) * CFrame.Angles(math.rad(-80), 0, 0), Scale = 1.0 },
@@ -317,6 +318,7 @@ local LOC = {
 		cBackTitle = "Оружие за спиной UGC", cHandTitle = "Ножи CS и косы в руке (Осмотр [F])",
 		cColorTitle = "ЦВЕТ ПОДСВЕТКИ (7 РЕЖИМОВ)", cScaleTitle = "Размер косметики", cSpinSpeedTitle = "Скорость кручения",
 		cAutoSpinTitle = "Постоянное кручение в руке", cAutoSpinSub = "Непрерывный спин ножа / оружия со шлейфом",
+		cWingGlowTitle = "Мягкое свечение крыльев", cWingGlowSub = "Прозрачная аура, лёгкие частицы и шлейф в цвет темы",
 		cInspectBtn = "Крутануть / Осмотр [F]", cClearBtn = "Снять всю косметику",
 		miniCharTitle = "Мини-персонаж (0.5x)", miniCharSub = "Уменьшение тела 0.5x и головы 0.75x + ассеты",
 		petDogTitle = "Компаньон (Пёс)", petDogSub = "UGC питомец следует за персонажем",
@@ -412,6 +414,7 @@ local LOC = {
 		cBackTitle = "UGC Back Weapons", cHandTitle = "CS Knives & Scythes (Inspect [F])",
 		cColorTitle = "OUTLINE COLOR (7 MODES)", cScaleTitle = "Cosmetic Scale", cSpinSpeedTitle = "Spin Speed",
 		cAutoSpinTitle = "Auto-Spin in Hand", cAutoSpinSub = "Continuous CS-style spin with glowing trail",
+		cWingGlowTitle = "Soft Wing Glow & Aura", cWingGlowSub = "Transparent highlight, subtle particles & wing-tip trails",
 		cInspectBtn = "Spin / Inspect [F]", cClearBtn = "Unequip All Cosmetics",
 		miniCharTitle = "Mini Character (0.5x)", miniCharSub = "0.5x body & 0.75x head scale + assets",
 		petDogTitle = "Companion Dog", petDogSub = "UGC dog companion follows your character",
@@ -610,10 +613,20 @@ do
 	Cosm.Slots = {}
 	Cosm.InspectTimer = 0
 	Cosm.SwingTimer = 0
+	Cosm.HeavySwingTimer = 0
 	Cosm.DrawTimer = 0
+	Cosm.SwingSide = 1
 	Cosm.InspectBlend = 0
 	Cosm.LastAccent = nil
 	Cosm.SpinAngle = 0
+	Cosm.WingPhase = 0
+	Cosm.WingAirBlend = 0
+	Cosm.CurWingCF = CFrame.new()
+	Cosm.CurHandCF = CFrame.new()
+	Cosm.CurShoulderCF = CFrame.new()
+	Cosm.CurArmRS = CFrame.new()
+	Cosm.CurArmRE = CFrame.new()
+	Cosm.CurArmRW = CFrame.new()
 	local cosmBuildGen = 0
 
 	local cosmFolder = Instance.new("Folder")
@@ -778,25 +791,106 @@ do
 			model:Destroy()
 			return nil
 		end
+
+		local allParts = {}
 		for _, p in ipairs(model:GetChildren()) do
-			if p:IsA("BasePart") and p ~= primary then
-				local wc = Instance.new("WeldConstraint")
-				wc.Part0 = primary; wc.Part1 = p; wc.Parent = primary
-			end
+			if p:IsA("BasePart") then table.insert(allParts, p) end
 		end
-		primary.CFrame = targetBone.CFrame * offsetCF
-		model.Parent = cosmFolder
 
-		local m = Instance.new("Motor6D")
-		m.Name = "NullCosm_" .. (nameTag or "Joint")
-		m.Part0 = targetBone; m.Part1 = primary; m.C0 = offsetCF; m.C1 = CFrame.new()
-		m.Parent = primary
+		local baseOriginCF = primary.CFrame
+		local targetWorldBase = targetBone.CFrame * offsetCF
+		local function weldTo(rootPart, childPart)
+			if not rootPart or not childPart or rootPart == childPart then return end
+			local wc = Instance.new("WeldConstraint")
+			wc.Part0 = rootPart; wc.Part1 = childPart; wc.Parent = rootPart
+		end
 
-		local extraMotors = nil
+		local mainMotor = nil
+		local wingMode = nil
+		local wingMotors = nil
+		local wingTipHosts = nil
+
 		if isDualWing then
-			local mR = Instance.new("Motor6D")
-			mR.Name = "NullCosm_WingLag"; mR.Part0 = primary; mR.Part1 = primary; mR.Parent = primary
-			extraMotors = { L = m, R = mR }
+			local leftParts, rightParts, centerParts = {}, {}, {}
+			for _, p in ipairs(allParts) do
+				local low = string.lower(p.Name)
+				local relX = baseOriginCF:PointToObjectSpace(p.Position).X
+				if low:find("left") or low:find("_l") or relX < -0.15 then
+					table.insert(leftParts, p)
+				elseif low:find("right") or low:find("_r") or relX > 0.15 then
+					table.insert(rightParts, p)
+				else
+					table.insert(centerParts, p)
+				end
+			end
+
+			local function pickLargest(list)
+				local best, bestVol = nil, -1
+				for _, p in ipairs(list) do
+					local v = p.Size.X * p.Size.Y * p.Size.Z
+					if v > bestVol then bestVol = v; best = p end
+				end
+				return best
+			end
+
+			if #leftParts > 0 and #rightParts > 0 then
+				local rootL = pickLargest(leftParts)
+				local rootR = pickLargest(rightParts)
+				local relL = baseOriginCF:ToObjectSpace(rootL.CFrame)
+				local relR = baseOriginCF:ToObjectSpace(rootR.CFrame)
+
+				for _, p in ipairs(allParts) do
+					p.CFrame = targetWorldBase * baseOriginCF:ToObjectSpace(p.CFrame)
+				end
+				for _, p in ipairs(leftParts) do weldTo(rootL, p) end
+				for _, p in ipairs(rightParts) do weldTo(rootR, p) end
+
+				model.Parent = cosmFolder
+
+				local mL = Instance.new("Motor6D")
+				mL.Name = "NullCosm_WingL"
+				mL.Part0 = targetBone; mL.Part1 = rootL; mL.C0 = offsetCF * relL; mL.C1 = CFrame.new(); mL.Parent = rootL
+
+				local mR = Instance.new("Motor6D")
+				mR.Name = "NullCosm_WingR"
+				mR.Part0 = targetBone; mR.Part1 = rootR; mR.C0 = offsetCF * relR; mR.C1 = CFrame.new(); mR.Parent = rootR
+
+				local mCenter = nil
+				if #centerParts > 0 then
+					local rootC = pickLargest(centerParts)
+					local relC = baseOriginCF:ToObjectSpace(rootC.CFrame)
+					for _, p in ipairs(centerParts) do weldTo(rootC, p) end
+					mCenter = Instance.new("Motor6D")
+					mCenter.Name = "NullCosm_WingCenter"
+					mCenter.Part0 = targetBone; mCenter.Part1 = rootC; mCenter.C0 = offsetCF * relC; mCenter.C1 = CFrame.new(); mCenter.Parent = rootC
+				end
+
+				mainMotor = mL
+				wingMode = "dual"
+				wingMotors = { L = mL, R = mR, Center = mCenter }
+				wingTipHosts = { { Part = rootL, OffsetX = 0 }, { Part = rootR, OffsetX = 0 } }
+			else
+				for _, p in ipairs(allParts) do weldTo(primary, p) end
+				primary.CFrame = targetWorldBase
+				model.Parent = cosmFolder
+				local m = Instance.new("Motor6D")
+				m.Name = "NullCosm_" .. (nameTag or "Wings")
+				m.Part0 = targetBone; m.Part1 = primary; m.C0 = offsetCF; m.C1 = CFrame.new(); m.Parent = primary
+				mainMotor = m
+				wingMode = "single"
+				local spanX = math.max(primary.Size.X * 0.42, 1.4)
+				wingTipHosts = { { Part = primary, OffsetX = -spanX }, { Part = primary, OffsetX = spanX } }
+			end
+		else
+			for _, p in ipairs(allParts) do weldTo(primary, p) end
+			primary.CFrame = targetWorldBase
+			model.Parent = cosmFolder
+
+			local m = Instance.new("Motor6D")
+			m.Name = "NullCosm_" .. (nameTag or "Joint")
+			m.Part0 = targetBone; m.Part1 = primary; m.C0 = offsetCF; m.C1 = CFrame.new()
+			m.Parent = primary
+			mainMotor = m
 		end
 
 		local tr = nil
@@ -813,25 +907,86 @@ do
 		end
 
 		local hl = AssetLoader.StyleOutline(model, accent)
+		local wingEmitter = nil
+		local wingTrails = nil
+		if isDualWing then
+			hl.FillTransparency = 0.88
+			hl.OutlineTransparency = 0.30
+			hl.Enabled = state.cosmWingGlow
+
+			local softColor = ColorSequence.new(accent:Lerp(Color3.new(1, 1, 1), 0.35), accent)
+			wingEmitter = Instance.new("ParticleEmitter")
+			wingEmitter.Rate = 10
+			wingEmitter.Lifetime = NumberRange.new(0.9, 1.5)
+			wingEmitter.Speed = NumberRange.new(0.4, 1.1)
+			wingEmitter.SpreadAngle = Vector2.new(120, 120)
+			wingEmitter.LightEmission = 0.7
+			wingEmitter.Drag = 1.4
+			wingEmitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0) })
+			wingEmitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.32), NumberSequenceKeypoint.new(1, 1) })
+			wingEmitter.Color = softColor
+			wingEmitter.Enabled = state.cosmWingGlow
+			wingEmitter.Parent = primary
+
+			wingTrails = {}
+			if wingTipHosts then
+				for _, tip in ipairs(wingTipHosts) do
+					local ta0 = Instance.new("Attachment"); ta0.Position = Vector3.new(tip.OffsetX, 0.14, 0); ta0.Parent = tip.Part
+					local ta1 = Instance.new("Attachment"); ta1.Position = Vector3.new(tip.OffsetX, -0.14, 0); ta1.Parent = tip.Part
+					local wtr = Instance.new("Trail")
+					wtr.Attachment0 = ta0; wtr.Attachment1 = ta1
+					wtr.FaceCamera = true; wtr.LightEmission = 0.75; wtr.Lifetime = 0.35; wtr.MinLength = 0.05
+					wtr.Color = softColor
+					wtr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) })
+					wtr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) })
+					wtr.Enabled = state.cosmWingGlow
+					wtr.Parent = tip.Part
+					table.insert(wingTrails, wtr)
+				end
+			end
+		end
+
 		return {
 			Model = model,
-			Motor = m,
+			Motor = mainMotor,
+			WingMode = wingMode,
+			WingMotors = wingMotors,
 			BaseC0 = offsetCF,
 			Highlight = hl,
 			Trail = tr,
-			ExtraMotors = extraMotors,
+			WingEmitter = wingEmitter,
+			WingTrails = wingTrails,
 		}
 	end
 
 	local function clearCosmSlot(slotName)
 		local s = Cosm.Slots[slotName]
 		if s then
-			if s.Motor then s.Motor:Destroy() end
+			if s.WingMotors then
+				if s.WingMotors.L then s.WingMotors.L:Destroy() end
+				if s.WingMotors.R then s.WingMotors.R:Destroy() end
+				if s.WingMotors.Center then s.WingMotors.Center:Destroy() end
+			elseif s.Motor then
+				s.Motor:Destroy()
+			end
 			if s.Model then s.Model:Destroy() end
 			Cosm.Slots[slotName] = nil
 		end
 	end
 	Cosm.clearSlot = clearCosmSlot
+
+	function Cosm.applyWingGlow()
+		local wSlot = Cosm.Slots.Wings
+		if not wSlot then return end
+		local en = state.cosmWingGlow
+		if wSlot.Highlight then wSlot.Highlight.Enabled = en end
+		if wSlot.WingEmitter then wSlot.WingEmitter.Enabled = en end
+		if wSlot.WingTrails then
+			for _, wtr in ipairs(wSlot.WingTrails) do
+				if wtr then wtr.Enabled = en end
+			end
+		end
+	end
 
 	function Cosm.rebuild()
 		cosmBuildGen += 1
@@ -870,7 +1025,7 @@ do
 				if slot then
 					slot.Config = cfg
 					Cosm.Slots[slotKey] = slot
-					if cfg.Balisong then Cosm.DrawTimer = 0.45 end
+					if cfg.IsCSKnife or cfg.Balisong then Cosm.DrawTimer = 0.65 end
 					if isBlackHole and model.PrimaryPart then
 						local pe = Instance.new("ParticleEmitter")
 						pe.Rate = 16; pe.Lifetime = NumberRange.new(0.8, 1.5); pe.Speed = NumberRange.new(0.3, 1.0)
@@ -1834,17 +1989,26 @@ local caGrid = Instance.new("UIGridLayout"); caGrid.CellSize = UDim2.new(0.5, -4
 
 local cInspectBtn = Instance.new("TextButton"); cInspectBtn.BackgroundColor3 = BRAND_PURPLE_DARK; cInspectBtn.TextColor3 = BRAND_PURPLE; cInspectBtn.AutoButtonColor = false; cInspectBtn.BorderSizePixel = 0; regFont(cInspectBtn, 10, true); regLoc(cInspectBtn, "cInspectBtn"); cInspectBtn.Parent = caHolder; addCorner(cInspectBtn, 9); addStroke(cInspectBtn, 0.4, BRAND_PURPLE, 1); addBounce(cInspectBtn)
 cInspectBtn.MouseButton1Click:Connect(function()
-	if state.cosmHand ~= "none" then NV.Cosm.InspectTimer = 1.30 end
+	if state.cosmHand ~= "none" then
+		NV.Cosm.InspectTimer = 1.60
+		NV.Cosm.SwingTimer = 0
+		NV.Cosm.HeavySwingTimer = 0
+	end
 end)
 
 local cClearBtn = Instance.new("TextButton"); cClearBtn.BackgroundColor3 = UI.SubCardBg; cClearBtn.TextColor3 = UI.Text; cClearBtn.AutoButtonColor = false; cClearBtn.BorderSizePixel = 0; regFont(cClearBtn, 10, true); regLoc(cClearBtn, "cClearBtn"); cClearBtn.Parent = caHolder; addCorner(cClearBtn, 9); addStroke(cClearBtn, 0.88); addBounce(cClearBtn)
 cClearBtn.MouseButton1Click:Connect(function()
 	state.cosmWings = "none"; state.cosmHat = "none"; state.cosmBack = "none"; state.cosmHand = "none"; state.cosmShoulder = "none"; state.cosmAutoSpin = false
-	NV.Cosm.InspectTimer = 0; NV.Cosm.SwingTimer = 0
+	NV.Cosm.InspectTimer = 0; NV.Cosm.SwingTimer = 0; NV.Cosm.HeavySwingTimer = 0; NV.Cosm.DrawTimer = 0
+	nvExtra.KnifeArmPose = nil
 	rebuildCosmetics(); applyAllVisuals(); refreshUI()
 end)
 
 makeToggleRowCard(colCosm, 7, "cAutoSpinTitle", "cAutoSpinSub", function() return state.cosmAutoSpin end, function(v) state.cosmAutoSpin = v end)
+makeToggleRowCard(colCosm, 7.5, "cWingGlowTitle", "cWingGlowSub", function() return state.cosmWingGlow end, function(v)
+	state.cosmWingGlow = v
+	if NV.Cosm.applyWingGlow then NV.Cosm.applyWingGlow() end
+end)
 
 local cosmStyleCard = makeCard(colCosm, 174, 8)
 local ccHdr = Instance.new("TextLabel"); ccHdr.Size = UDim2.new(1, -24, 0, 16); ccHdr.Position = UDim2.fromOffset(12, 8); ccHdr.BackgroundTransparency = 1; ccHdr.TextXAlignment = Enum.TextXAlignment.Left; ccHdr.TextColor3 = UI.Muted; regFont(ccHdr, 9, true); regLoc(ccHdr, "cColorTitle"); ccHdr.Parent = cosmStyleCard
@@ -2360,8 +2524,10 @@ do
 		for k, v in pairs(DEFAULT_CONFIG) do state[k] = v end
 		M.Running = false
 		M.BindingTarget = nil
-		C.InspectTimer = 0; C.SwingTimer = 0; C.DrawTimer = 0
-		C.CurHandCF = CFrame.new(); C.CurShoulderCF = CFrame.new()
+		C.InspectTimer = 0; C.SwingTimer = 0; C.HeavySwingTimer = 0; C.DrawTimer = 0
+		C.WingPhase = 0; C.WingAirBlend = 0
+		C.CurWingCF = CFrame.new(); C.CurHandCF = CFrame.new(); C.CurShoulderCF = CFrame.new()
+		C.CurArmRS = CFrame.new(); C.CurArmRE = CFrame.new(); C.CurArmRW = CFrame.new()
 		nvExtra.KnifeArmPose = nil
 		F.applyLowTextures(false)
 		F.applyNoWorldFx(false)
@@ -2409,14 +2575,27 @@ do
 		end
 		if gp then return end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 and state.cosmHand ~= "none" then
-			C.SwingTimer = 0.28
+			C.SwingSide = -(C.SwingSide or 1)
+			C.SwingTimer = 0.34
+			C.HeavySwingTimer = 0
+			C.InspectTimer = 0
+		end
+		if input.UserInputType == Enum.UserInputType.MouseButton2 and state.cosmHand ~= "none" then
+			local hCfg = CosmeticAssets.Hand[state.cosmHand]
+			if hCfg and hCfg.IsCSKnife then
+				C.HeavySwingTimer = 0.44
+				C.SwingTimer = 0
+				C.InspectTimer = 0
+			end
 		end
 		if input.KeyCode == Enum.KeyCode.M then
 			setMenuOpen(not menuOpen)
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.F and state.cosmHand ~= "none" then
-			C.InspectTimer = 1.30
+			C.InspectTimer = 1.60
+			C.SwingTimer = 0
+			C.HeavySwingTimer = 0
 		end
 		if state.macroEnabled and input.KeyCode == state.macroTriggerKey then
 			if state.macroMode == "toggle" then
@@ -2545,6 +2724,7 @@ do
 			local cCol = C.resolveColor(elapsed)
 			if C.LastAccent ~= cCol then
 				C.LastAccent = cCol
+				local softSeq = ColorSequence.new(cCol:Lerp(Color3.new(1, 1, 1), 0.35), cCol)
 				for _, slot in pairs(C.Slots) do
 					if slot.Highlight then
 						slot.Highlight.FillColor = cCol
@@ -2553,17 +2733,36 @@ do
 					if slot.Trail then
 						slot.Trail.Color = ColorSequence.new(Color3.new(1, 1, 1), cCol)
 					end
+					if slot.WingEmitter then
+						slot.WingEmitter.Color = softSeq
+					end
+					if slot.WingTrails then
+						for _, wtr in ipairs(slot.WingTrails) do
+							if wtr then wtr.Color = softSeq end
+						end
+					end
 				end
 			end
 
 			local wSlot = C.Slots.Wings
 			if wSlot and wSlot.Motor and wSlot.Motor.Parent then
-				local inAir = hum and (hum.FloorMaterial == Enum.Material.Air)
-				local freq = inAir and 6.0 or 3.0
-				local phase = elapsed * freq
-				local flapX = math.sin(phase) * math.rad(inAir and 16 or 9)
-				local inertiaZ = math.sin(phase - 0.35) * math.rad(inAir and 9 or 4)
-				wSlot.Motor.Transform = CFrame.new(0, math.sin(phase) * 0.05, 0) * CFrame.Angles(flapX, 0, inertiaZ)
+				local inAir = (hum and hum.FloorMaterial == Enum.Material.Air) and 1 or 0
+				C.WingAirBlend = (C.WingAirBlend or 0) + (inAir - (C.WingAirBlend or 0)) * (1 - math.exp(-7 * safeDt))
+				C.WingPhase = (C.WingPhase or 0) + safeDt * (1.8 + C.WingAirBlend * 2.4)
+				if wSlot.WingMode == "dual" and wSlot.WingMotors and wSlot.WingMotors.L and wSlot.WingMotors.R then
+					local flapY = math.sin(C.WingPhase) * math.rad(14 + C.WingAirBlend * 14)
+					local lagZ = math.sin(C.WingPhase - 0.35) * math.rad(4 + C.WingAirBlend * 5)
+					local bobY = math.sin(C.WingPhase) * (0.04 + C.WingAirBlend * 0.04)
+					wSlot.WingMotors.L.Transform = CFrame.new(0, bobY, 0) * CFrame.Angles(0, flapY, lagZ)
+					wSlot.WingMotors.R.Transform = CFrame.new(0, bobY, 0) * CFrame.Angles(0, -flapY, -lagZ)
+				else
+					local pitchX = math.sin(C.WingPhase) * math.rad(3.5 + C.WingAirBlend * 4.5)
+					local bobY = math.sin(C.WingPhase - 0.4) * (0.06 + C.WingAirBlend * 0.05)
+					local swayZ = math.sin(C.WingPhase * 0.5) * math.rad(1.2)
+					local goalW = CFrame.new(0, bobY, 0) * CFrame.Angles(pitchX, 0, swayZ)
+					C.CurWingCF = (C.CurWingCF or CFrame.new()):Lerp(goalW, 1 - math.exp(-10 * safeDt))
+					wSlot.Motor.Transform = C.CurWingCF
+				end
 			end
 
 			local hSlot = C.Slots.Hats
@@ -2594,6 +2793,7 @@ do
 			if handSlot and handSlot.Motor and handSlot.Motor.Parent then
 				if C.InspectTimer > 0 then C.InspectTimer = math.max(0, C.InspectTimer - safeDt) end
 				if C.SwingTimer > 0 then C.SwingTimer = math.max(0, C.SwingTimer - safeDt) end
+				if C.HeavySwingTimer > 0 then C.HeavySwingTimer = math.max(0, C.HeavySwingTimer - safeDt) end
 				if C.DrawTimer > 0 then C.DrawTimer = math.max(0, C.DrawTimer - safeDt) end
 
 				local spinOn = state.cosmAutoSpin
@@ -2603,61 +2803,142 @@ do
 					C.SpinAngle *= math.max(0, 1 - safeDt * 12)
 				end
 
-				local animCF = CFrame.new()
-				local armPose = nil
+				local cfg = handSlot.Config
+				local isCS = cfg and cfg.IsCSKnife
+				local kStyle = cfg and cfg.KnifeStyle
+				local breath = math.sin(elapsed * 2.2)
+				local walkBob = (hum and hum.MoveDirection.Magnitude > 0.1) and math.sin(elapsed * 9.5) or 0
 
-				if C.InspectTimer > 0 then
-					-- 1.30s CS-осмотр с CFrame:Lerp
-					local t = 1.30 - C.InspectTimer
-					local p = math.clamp(t / 1.30, 0, 1)
-					local env = (p < 0.18) and (1 - (1 - p / 0.18) ^ 2)
-						or ((p > 0.80) and (1 - ((p - 0.80) / 0.20) ^ 2) or 1)
-
-					if state.cosmHand == "karambit" then
-						-- Прокрутка керамбита на 360° по оси Z на кольце + разворот кисти/руки к камере
-						local ringTurns = p * math.pi * 2 * math.max(1, math.floor(state.cosmSpinSpeed + 0.5))
-						animCF = CFrame.new(0, 0.14 * env, -0.14 * env) * CFrame.Angles(math.rad(-22 * env), math.rad(18 * env), ringTurns)
-						armPose = {
-							Alpha = env,
-							RS = CFrame.Angles(math.rad(38 * env), math.rad(-18 * env), math.rad(12 * env)),
-							RE = CFrame.Angles(math.rad(46 * env), 0, 0),
-							RW = CFrame.Angles(math.rad(-14 * env), math.rad(28 * env), math.rad(-16 * env)),
-						}
-					elseif state.cosmHand == "butterfly" then
-						-- Резкий переброс ножа-бабочки с подбросом +0.35 по Y, переворотом на 180° и вращением по X
-						local tossArc = math.sin(math.clamp((p - 0.1) / 0.72, 0, 1) * math.pi)
-						local xSpin = p * math.pi * 4 * state.cosmSpinSpeed
-						local flipY = (p < 0.5) and (p * 2 * math.pi) or math.pi * (1 - (p - 0.5) * 2)
-						animCF = CFrame.new(0, tossArc * 0.35, -0.12 * env) * CFrame.Angles(xSpin, flipY, math.rad(24 * env))
+				local goalRS = CFrame.new()
+				local goalRE = CFrame.new()
+				local goalRW = CFrame.new()
+				if isCS then
+					if kStyle == "karambit" then
+						goalRS = CFrame.Angles(math.rad(44 + breath * 2 + walkBob * 4), math.rad(-14), math.rad(10))
+						goalRE = CFrame.Angles(math.rad(48 + breath * 1.5), 0, 0)
+						goalRW = CFrame.Angles(math.rad(-8), math.rad(14), math.rad(-12))
 					else
-						-- M9 Bayonet / оружие: подброс вверх и прокрутка лезвия для демонстрации
+						goalRS = CFrame.Angles(math.rad(40 + breath * 2 + walkBob * 4), math.rad(-12), math.rad(8))
+						goalRE = CFrame.Angles(math.rad(44 + breath * 1.5), 0, 0)
+						goalRW = CFrame.Angles(math.rad(-6), math.rad(8), math.rad(-6))
+					end
+				end
+
+				local animCF = CFrame.new()
+				if C.InspectTimer > 0 then
+					local t = 1.60 - C.InspectTimer
+					local p = math.clamp(t / 1.60, 0, 1)
+					local env = (p < 0.15) and (1 - (1 - p / 0.15) ^ 2)
+						or ((p > 0.82) and (1 - ((p - 0.82) / 0.18) ^ 2) or 1)
+
+					if kStyle == "karambit" then
+						local ringTurns = p * math.pi * 4 * math.max(1, math.floor(state.cosmSpinSpeed + 0.5))
+						animCF = CFrame.new(0, 0.12 * env, -0.14 * env) * CFrame.Angles(math.rad(-18 * env), math.rad(16 * env), ringTurns)
+						goalRS = goalRS * CFrame.Angles(math.rad(18 * env), math.rad(-12 * env), math.rad(8 * env))
+						goalRE = goalRE * CFrame.Angles(math.rad(24 * env), 0, 0)
+						goalRW = goalRW * CFrame.Angles(math.rad(-12 * env), math.rad(24 * env), math.rad(-18 * env))
+					elseif kStyle == "butterfly" then
+						local tossArc = math.sin(math.clamp((p - 0.08) / 0.76, 0, 1) * math.pi)
+						local xSpin = p * math.pi * 3 * state.cosmSpinSpeed
+						local flipY = (p < 0.5) and (p * 2 * math.pi) or math.pi * (1 - (p - 0.5) * 2)
+						animCF = CFrame.new(0, tossArc * 0.34, -0.12 * env) * CFrame.Angles(xSpin, flipY, math.rad(26 * env))
+						goalRS = goalRS * CFrame.Angles(math.rad(14 * env), math.rad(-10 * env), 0)
+						goalRE = goalRE * CFrame.Angles(math.rad(20 * env + math.sin(p * math.pi * 3) * 14 * env), 0, 0)
+					elseif kStyle == "m9" then
+						local wristRoll, flipLift, flipSpin = 0, 0, 0
+						if p < 0.45 then
+							wristRoll = (p / 0.45) * math.rad(135)
+						elseif p < 0.72 then
+							local sp = (p - 0.45) / 0.27
+							wristRoll = math.rad(135) - sp * math.rad(250)
+							flipLift = math.sin(sp * math.pi) * 0.24
+							flipSpin = sp * math.pi * 2
+						else
+							local sp = (p - 0.72) / 0.28
+							wristRoll = math.rad(-115) * (1 - sp)
+						end
+						animCF = CFrame.new(0, flipLift, -0.10 * env) * CFrame.Angles(math.rad(-18 * env) + flipSpin, math.rad(22 * env), wristRoll)
+						goalRS = goalRS * CFrame.Angles(math.rad(16 * env), math.rad(-18 * env), math.rad(6 * env))
+						goalRE = goalRE * CFrame.Angles(math.rad(28 * env), 0, 0)
+						goalRW = goalRW * CFrame.Angles(math.rad(-10 * env), math.rad(20 * env), math.rad(-14 * env))
+					else
 						local tossArc = math.sin(p * math.pi)
 						local rollZ = p * math.pi * 2 * state.cosmSpinSpeed
-						animCF = CFrame.new(0, tossArc * 0.32, -0.12 * env) * CFrame.Angles(math.rad(-26 * tossArc), math.rad(42 * math.sin(p * math.pi * 2)), rollZ)
+						animCF = CFrame.new(0, tossArc * 0.30, -0.12 * env) * CFrame.Angles(math.rad(-24 * tossArc), math.rad(42 * math.sin(p * math.pi * 2)), rollZ)
 					end
 				elseif C.DrawTimer > 0 then
-					local p = 1 - (C.DrawTimer / 0.45)
-					local k = 1 - p
-					animCF = CFrame.Angles(math.sin(p * math.pi) * 0.9, k * math.pi * 2, k * 1.2)
+					local p = 1 - (C.DrawTimer / 0.65)
+					local e = 1 - (1 - p) ^ 3
+					if kStyle == "karambit" then
+						goalRS = goalRS * CFrame.Angles(math.rad(-72 * (1 - e)), 0, 0)
+						animCF = CFrame.Angles(0, 0, (1 - e) * math.pi * 2)
+					elseif kStyle == "butterfly" then
+						goalRE = goalRE * CFrame.Angles(math.rad(math.sin(p * math.pi) * 24), 0, 0)
+						if p < 0.55 then
+							local fp = p / 0.55
+							animCF = CFrame.new(0, math.sin(fp * math.pi) * 0.14, 0) * CFrame.Angles(fp * math.pi * 2, math.sin(fp * math.pi) * 1.1, 0)
+						else
+							local sp = (p - 0.55) / 0.45
+							local k = 1 - sp
+							animCF = CFrame.Angles(k * math.rad(32), k * math.pi, k * math.rad(-25))
+						end
+					elseif kStyle == "m9" then
+						goalRS = goalRS * CFrame.Angles(math.rad(-32 * (1 - e)), 0, 0)
+						animCF = CFrame.new(0, math.sin(p * math.pi) * 0.16, 0) * CFrame.Angles((1 - e) * math.pi * 2, 0, math.rad(18 * (1 - e)))
+					else
+						local k = 1 - p
+						animCF = CFrame.Angles(math.sin(p * math.pi) * 0.9, k * math.pi * 2, k * 1.2)
+					end
+				elseif C.HeavySwingTimer > 0 then
+					local p = 1 - (C.HeavySwingTimer / 0.44)
+					local wind = (p < 0.24) and (p / 0.24) or 0
+					local thrust = (p >= 0.24) and ((p < 0.56) and ((p - 0.24) / 0.32) or (1 - ((p - 0.56) / 0.44) ^ 3)) or 0
+					if kStyle == "karambit" then
+						goalRS = goalRS * CFrame.Angles(math.rad(-24 * wind + 46 * thrust), math.rad(-12 * thrust), 0)
+						goalRE = goalRE * CFrame.Angles(math.rad(22 * wind - 28 * thrust), 0, 0)
+						goalRW = goalRW * CFrame.Angles(math.rad(-42 * thrust), 0, math.rad(20 * wind))
+						animCF = CFrame.new(0, 0.06 * wind - 0.12 * thrust, -0.26 * thrust) * CFrame.Angles(math.rad(20 * wind - 48 * thrust), 0, 0)
+					else
+						goalRS = goalRS * CFrame.Angles(math.rad(-18 * wind + 44 * thrust), math.rad(-8 * thrust), 0)
+						goalRE = goalRE * CFrame.Angles(math.rad(18 * wind - 38 * thrust), 0, 0)
+						goalRW = goalRW * CFrame.Angles(math.rad(-22 * thrust), math.rad(12 * wind), 0)
+						animCF = CFrame.new(0, 0, -0.28 * thrust) * CFrame.Angles(math.rad(-22 * thrust), 0, math.rad(90 * thrust))
+					end
 				elseif C.SwingTimer > 0 then
-					local p = 1 - (C.SwingTimer / 0.28)
+					local p = 1 - (C.SwingTimer / 0.34)
 					local arc = (p < 0.32) and (p / 0.32) or (1 - ((p - 0.32) / 0.68) ^ 3)
-					animCF = CFrame.Angles(math.rad(-68 * arc), 0, math.rad(-28 * arc))
+					local side = C.SwingSide or 1
+					if isCS then
+						goalRS = goalRS * CFrame.Angles(math.rad(26 * arc), math.rad(side * 38 * arc), math.rad(side * 16 * arc))
+						goalRE = goalRE * CFrame.Angles(math.rad(-18 * arc), 0, 0)
+						goalRW = goalRW * CFrame.Angles(math.rad(-28 * arc), math.rad(side * 22 * arc), math.rad(side * 34 * arc))
+						animCF = CFrame.new(0, 0, -0.10 * arc) * CFrame.Angles(math.rad(-34 * arc), math.rad(side * 24 * arc), math.rad(side * 36 * arc))
+					else
+						animCF = CFrame.Angles(math.rad(-68 * arc), 0, math.rad(-28 * arc))
+					end
 				elseif spinOn then
-					if state.cosmHand == "karambit" then
+					if kStyle == "karambit" then
 						animCF = CFrame.Angles(0, 0, C.SpinAngle)
-					elseif state.cosmHand == "butterfly" then
+					elseif kStyle == "butterfly" then
 						animCF = CFrame.Angles(C.SpinAngle, math.sin(C.SpinAngle * 2) * 0.7, C.SpinAngle * 0.6)
 					else
 						animCF = CFrame.Angles(C.SpinAngle, 0, math.sin(C.SpinAngle) * 0.35)
 					end
 				end
 
-				nvExtra.KnifeArmPose = armPose
-				C.CurHandCF = (C.CurHandCF or CFrame.new()):Lerp(animCF, 1 - math.exp(-18 * safeDt))
+				local armSmooth = 1 - math.exp(-16 * safeDt)
+				C.CurHandCF = (C.CurHandCF or CFrame.new()):Lerp(animCF, armSmooth)
 				handSlot.Motor.Transform = C.CurHandCF
+				if isCS then
+					C.CurArmRS = (C.CurArmRS or CFrame.new()):Lerp(goalRS, armSmooth)
+					C.CurArmRE = (C.CurArmRE or CFrame.new()):Lerp(goalRE, armSmooth)
+					C.CurArmRW = (C.CurArmRW or CFrame.new()):Lerp(goalRW, armSmooth)
+					nvExtra.KnifeArmPose = { RS = C.CurArmRS, RE = C.CurArmRE, RW = C.CurArmRW }
+				else
+					nvExtra.KnifeArmPose = nil
+				end
 				if handSlot.Trail then
-					handSlot.Trail.Enabled = spinOn or (C.InspectTimer > 0) or (C.SwingTimer > 0) or (C.DrawTimer > 0)
+					handSlot.Trail.Enabled = spinOn or (C.InspectTimer > 0) or (C.SwingTimer > 0) or (C.HeavySwingTimer > 0) or (C.DrawTimer > 0)
 				end
 			else
 				nvExtra.KnifeArmPose = nil
