@@ -1,4 +1,4 @@
--- Null visual | Full Build (Visuals, ESP, Cosmetics, Emotes, Combat, Movement + Bypass, FPS, Misc)
+-- Null visual | Full Build (Weather, Visuals, ESP, Cosmetics, Emotes, FPS, Misc)
 
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
@@ -13,6 +13,8 @@ local playerGui = player:WaitForChild("PlayerGui")
 local camera = Workspace.CurrentCamera
 local terrain = Workspace.Terrain
 
+local NV = { Orig = {}, Presets = {}, FX = {}, Cosm = {}, FPS = {}, ESP = {}, UI = {}, Macro = {} }
+
 -- Очистка старых копий
 for _, name in ipairs({ "NullVisualsUI", "AtmosphereAndMusicUI" }) do
 	local oldUi = playerGui:FindFirstChild(name)
@@ -23,7 +25,7 @@ for _, name in ipairs({ "NullVisualsEffects", "ClientVisualEffects" }) do
 	if oldEffects then oldEffects:Destroy() end
 end
 
-local ORIG_LIGHTING = {
+NV.Orig.Lighting = {
 	ClockTime = Lighting.ClockTime,
 	Brightness = Lighting.Brightness,
 	Ambient = Lighting.Ambient,
@@ -37,7 +39,7 @@ local ORIG_LIGHTING = {
 	GlobalShadows = Lighting.GlobalShadows,
 }
 
-local ORIG_WATER = {
+NV.Orig.Water = {
 	WaterWaveSize = terrain.WaterWaveSize,
 	WaterWaveSpeed = terrain.WaterWaveSpeed,
 	WaterReflectance = terrain.WaterReflectance,
@@ -101,36 +103,36 @@ local DEFAULT_CONFIG = {
 	fpsNetFlags = false,
 	cosmWings = "none",       -- "none", "angel", "demon", "cyber", "eclipse", "astralis", "spider"
 	cosmHat = "none",         -- "none", "halo", "blackhole_halo", "crown", "horns", "tophat"
-	cosmBack = "none",        -- "none", "scythe", "katana", "greatsword", "rifle"
-	cosmHand = "none",        -- "none", "karambit", "butterfly", "m9", "scythe", "katana", "rifle"
+	cosmBack = "none",        -- "none", "scythe", "angelscythe", "katana", "greatsword"
+	cosmHand = "none",        -- "none", "karambit", "butterfly", "m9", "scythe", "angelscythe", "katana"
 	cosmShoulder = "none",    -- "none", "demon"
 	cosmColor = "purple",     -- "purple", "cyan", "rose", "gold", "emerald", "white", "rainbow"
 	cosmAutoSpin = false,
 	cosmSpinSpeed = 1.0,      -- 0.4 .. 3.0
 	cosmScale = 1.0,          -- 0.6 .. 1.6
-	-- HappyVisual v2.1.0
-	hvKeyStrokes = false,
-	hvTabList = false,
-	hvBabyLol = false,
-	hvBlink = false,
-	hvTrails = false,
-	hvBlocks = false,
-	hvBlockRelief = 50,       -- 0 .. 100
-	hvBlockGloss = 60,        -- 0 .. 100
-	hvTaksa = false,
-	hvAmbience = false,
-	hvWorldLyrics = false,
-	hvLyricsText = "Null visual • Neon Dreams • Night Drive • No Limits",
-	hvHitColor = false,
-	hvTargetEsp = false,
-	hvDmgNumbers = false,
-	hvHitParticles = false,
-	hvParticleStyle = "stars", -- "stars", "hearts", "cross"
-	hvJumpCircle = false,
-	hvProjTrails = false,
-	hvKillEffects = false,
-	hvHitSound = false,
-	hvVignette = false,
+	-- Доп. визуалы Null visual
+	purpleAmbience = false,
+	worldShaders = false,
+	shaderRelief = 50,        -- 0 .. 100
+	shaderGloss = 60,         -- 0 .. 100
+	ribbonTrail = false,
+	jumpGhosts = false,
+	jumpCircle = false,
+	worldText = false,
+	worldTextLines = "Null visual • Neon Dreams • Night Drive • No Limits",
+	screenVignette = false,
+	targetRing = false,
+	hitFlash = false,
+	dmgNumbers = false,
+	hitParticles = false,
+	hitParticleStyle = "stars", -- "stars", "hearts", "cross"
+	projTrails = false,
+	killFx = false,
+	hitSound = false,
+	miniChar = false,
+	petDog = false,
+	hudKeys = false,
+	smoothTab = false,
 }
 
 local state = {}
@@ -139,7 +141,7 @@ for k, v in pairs(DEFAULT_CONFIG) do state[k] = v end
 local BRAND_PURPLE = Color3.fromRGB(168, 85, 247)
 local BRAND_PURPLE_DARK = Color3.fromRGB(48, 26, 76)
 
-local FONT_STYLES = {
+NV.Presets.Fonts = {
 	modern = { Name = "Modern", Bold = Enum.Font.GothamBold, Regular = Enum.Font.GothamMedium },
 	cosmic = { Name = "Cosmic", Bold = Enum.Font.SciFi, Regular = Enum.Font.SciFi },
 	cyber = { Name = "Cyber", Bold = Enum.Font.Jura, Regular = Enum.Font.Jura },
@@ -147,7 +149,7 @@ local FONT_STYLES = {
 	soft = { Name = "Soft", Bold = Enum.Font.Nunito, Regular = Enum.Font.Nunito },
 }
 
-local ESP_COLOR_PRESETS = {
+NV.Presets.EspColors = {
 	purple = { Key = "ecPurple", Dot = Color3.fromRGB(168, 85, 247), Color = Color3.fromRGB(168, 85, 247) },
 	cyan = { Key = "ecCyan", Dot = Color3.fromRGB(56, 189, 248), Color = Color3.fromRGB(56, 189, 248) },
 	rose = { Key = "ecRose", Dot = Color3.fromRGB(244, 63, 94), Color = Color3.fromRGB(244, 63, 94) },
@@ -157,7 +159,7 @@ local ESP_COLOR_PRESETS = {
 	team = { Key = "ecTeam", Dot = Color3.fromRGB(226, 232, 240), Color = nil },
 }
 
-local COSM_COLOR_PRESETS = {
+NV.Presets.CosmColors = {
 	purple = { Key = "ecPurple", Dot = Color3.fromRGB(168, 85, 247), Color = Color3.fromRGB(168, 85, 247) },
 	cyan = { Key = "ecCyan", Dot = Color3.fromRGB(56, 189, 248), Color = Color3.fromRGB(56, 189, 248) },
 	rose = { Key = "ecRose", Dot = Color3.fromRGB(244, 63, 94), Color = Color3.fromRGB(244, 63, 94) },
@@ -167,7 +169,7 @@ local COSM_COLOR_PRESETS = {
 	rainbow = { Key = "ecRainbow", Dot = Color3.fromRGB(236, 72, 153), Color = nil },
 }
 
-local FPS_FFLAGS = {
+NV.Presets.FpsFlags = {
 	{ "DFIntTaskSchedulerTargetFps", "999" },
 	{ "FFlagDebugGraphicsPreferD3D11", "True" },
 	{ "DFFlagDisableDPIScale", "True" },
@@ -179,30 +181,70 @@ local FPS_FFLAGS = {
 	{ "DFFlagDebugRenderForceTechnologyVoxel", "True" },
 }
 
-local NET_FFLAGS = {
+NV.Presets.NetFlags = {
 	{ "DFIntConnectionMTUSize", "1392" },
 	{ "DFIntMaxProcessPacketsJobScaling", "10000" },
 	{ "DFIntMaxProcessPacketsStepsAccumulated", "0" },
 	{ "DFIntS2PhysicsSenderRate", "30" },
 }
 
+-- ==========================================
+-- КОНФИГ РЕАЛЬНЫХ 3D UGC АССЕТОВ (rbxassetid://)
+-- ==========================================
+local CosmeticAssets = {
+	Wings = {
+		angel    = { Id = 107745618362320, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.25, 0.65), Scale = 1.0 },
+		demon    = { Id = 72470443560312,  Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.25, 0.65), Scale = 1.0 },
+		cyber    = { Id = 132283991604541, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.25, 0.65), Scale = 1.0 },
+		eclipse  = { Id = 18790395773,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.25, 0.65), Scale = 1.0 },
+		astralis = { Id = 134917790080695, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.25, 0.65), Scale = 1.0 },
+		spider   = { Id = 6741244059,      Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.15, 0.55), Scale = 1.0 },
+	},
+	Hats = {
+		halo           = { Id = 124173946474858, Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.95, 0), Scale = 1.0, Spin = 1.1 },
+		blackhole_halo = { Id = 125297087736168, Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.95, 0), Scale = 1.0, Spin = 2.2 },
+		crown          = { Id = 128190249657146, Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.62, 0), Scale = 1.0 },
+		horns          = { Id = 18181093613,     Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.55, -0.1), Scale = 1.0 },
+		tophat         = { Id = 133328020172360, Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.65, 0), Scale = 1.0 },
+	},
+	Shoulder = {
+		demon = { Id = 136268802848586, Bone = "LeftUpperArm", R6Bone = "Left Arm", Offset = CFrame.new(-0.35, 0.85, 0), Scale = 0.9 },
+	},
+	Pets = {
+		dog = { Id = 139873216588067, Scale = 1.15 },
+	},
+	Back = {
+		scythe      = { Id = 15589171958,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.1, 0.15, 0.62) * CFrame.Angles(0, 0, math.rad(-35)), Scale = 1.0 },
+		angelscythe = { Id = 73313313433295,  Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.1, 0.15, 0.62) * CFrame.Angles(0, 0, math.rad(-35)), Scale = 1.0 },
+		katana      = { Id = 16524907739,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.05, 0.1, 0.62) * CFrame.Angles(0, 0, math.rad(-42)), Scale = 1.0 },
+		greatsword  = { Id = 18219062830,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.05, 0.1, 0.62) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
+		rifle       = { Id = 127237945887338, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.15, 0.68) * CFrame.Angles(0, 0, math.rad(-35)), Scale = 1.0 },
+	},
+	Hand = {
+		karambit    = { Id = 113965694376526, Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.35) * CFrame.Angles(math.rad(-90), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.35) * CFrame.Angles(math.rad(-90), 0, 0), Scale = 1.0 },
+		butterfly   = { Id = 74868690845752,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.38) * CFrame.Angles(math.rad(-90), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.38) * CFrame.Angles(math.rad(-90), 0, 0), Scale = 1.0, Balisong = true },
+		m9          = { Id = 13937231284,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.45) * CFrame.Angles(math.rad(-90), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.45) * CFrame.Angles(math.rad(-90), 0, 0), Scale = 1.0 },
+		scythe      = { Id = 15589171958,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), Scale = 1.0 },
+		angelscythe = { Id = 73313313433295,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.4) * CFrame.Angles(math.rad(-80), 0, 0), Scale = 1.0 },
+		katana      = { Id = 16524907739,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0, -0.15, -0.45) * CFrame.Angles(math.rad(-80), 0, 0), R6Offset = CFrame.new(0, -1.0, -0.45) * CFrame.Angles(math.rad(-80), 0, 0), Scale = 1.0 },
+	},
+}
+
 local LOC = {
 	RU = {
-		sub = "Погода, космос, аура, ESP, аим, мувмент и FPS",
+		sub = "Погода, космос, аура, ESP, косметика и FPS",
 		reset = "Сброс", close = "Закрыть",
 		sections = "РАЗДЕЛЫ",
 		navAll = "Все", navAllSub = "Полная панель",
 		navWeather = "Погода", navWeatherSub = "Снег, небо, ветер",
 		navVisual = "Визуал", navVisualSub = "Аура, космос, blur",
 		navEsp = "ESP", navEspSub = "Чамсы, контур, ауры",
-		navCosm = "Косметика", navCosmSub = "Крылья, шляпы, эмоции",
-		navCombat = "Аим", navCombatSub = "Silent Aim + Aimbot",
-		navMove = "Мувмент", navMoveSub = "BHop, Speed, Fly",
+		navCosm = "Косметика", navCosmSub = "Крылья, ножи, эмоции",
 		navFps = "FPS", navFpsSub = "Буст, FastFlags, cap",
-		navMisc = "Misc", navMiscSub = "Язык, макросы, AFK",
+		navMisc = "Misc", navMiscSub = "Язык, HUD, AFK",
 		ultraSubOff = "Сочность + Отражения", ultraSubOn = "ВКЛ • Максимум RTX",
 		hint = "Скрыть / открыть",
-		colWeather = "Погода и небо", colVisual = "Визуал, Космос и Аура", colEsp = "ESP • Чамсы, Контур и Эффекты", colCosm = "Косметика • Крылья, Шляпы, Ножи и Эмоции", colCombat = "Combat • Aimbot и Silent Aim", colMove = "Movement • Скорость (Обход), Прыжок, BHop", colFps = "FPS • Оптимизация и FastFlags", colMisc = "Misc, Макросы и Anti-AFK",
+		colWeather = "Погода и небо", colVisual = "Визуал, Космос и Аура", colEsp = "ESP • Чамсы, Контур и Эффекты", colCosm = "Косметика • UGC Ассеты и Эмоции", colFps = "FPS • Оптимизация и FastFlags", colMisc = "Misc, HUD, Макросы и Anti-AFK",
 		weatherMode = "Режим погоды", skyMode = "Небо и облака",
 		density = "Плотность осадков", wind = "Сила ветра", gusts = "● Живые порывы",
 		timeTitle = "Время суток (отдельно от погоды)",
@@ -214,6 +256,15 @@ local LOC = {
 		auroraTitle = "Северное сияние (Aurora)", auroraSub = "Переливающиеся волны сияния в небе",
 		bhTitle = "Чёрная дыра (Black Hole)", bhSub = "3D чёрная дыра с вращающимся диском в небе",
 		starsTitle = "Звёздное небо (Stars)", starsSub = "Плотные яркие звёзды по всему небу",
+		purpleAmbienceTitle = "Фиолетовое небо и туман", purpleAmbienceSub = "Пурпурный скайбокс и мягкий атмосферный туман",
+		worldShadersTitle = "Рельеф и блики мира", worldShadersSub = "Усиление спекуляра и диффузных отражений",
+		shaderReliefTitle = "Сила рельефа", shaderGlossTitle = "Блеск блоков",
+		ribbonTrailTitle = "Неоновый шлейф", ribbonTrailSub = "Плавная 3D-лента за персонажем",
+		jumpGhostsTitle = "Фантомы прыжка", jumpGhostsSub = "Полупрозрачный силуэт в точке отрыва (700мс)",
+		jumpCircleTitle = "Круг при прыжке", jumpCircleSub = "Расширяющееся неоновое кольцо под ногами",
+		worldTextTitle = "3D-текст в мире", worldTextSub = "Парящие строки вдоль пути и взгляда",
+		worldTextPh = "Строки через • (например: Line 1 • Line 2)",
+		screenVignetteTitle = "Виньетка экрана", screenVignetteSub = "Пульсирующая неоновая рамка по краям",
 		langTitle = "Язык интерфейса", uiScaleTitle = "Размер UI (Масштаб)", fontTitle = "Размер шрифта",
 		fontStyleTitle = "Стиль шрифта",
 		fSmall = "Мелкий", fMed = "Средний", fLarge = "Крупный",
@@ -222,6 +273,8 @@ local LOC = {
 		tKeep = "Карта", tDay = "День", tSunset = "Закат", tNight = "Ночь",
 		pAuto = "Авто", pWarm = "Тёплая", pCold = "Холод", pCinema = "Кино", pVibrant = "Сочная",
 		afkTitle = "Анти-АФК (Anti-AFK)", afkSub = "Сброс таймера бездействия • Сбросов: %d",
+		hudKeysTitle = "Виджет клавиш (WASD + мышь)", hudKeysSub = "Перетаскиваемая плашка нажатий со вспышкой",
+		smoothTabTitle = "Плавный список игроков (Tab)", smoothTabSub = "Выезд списка сверху по Tab или переключателю",
 		macroTitle = "Макросы",
 		macroToggle = "Тогл", macroHold = "Удержание",
 		macroJump = "Прыжок", macroClick = "ЛКМ", macroKey = "Клавиша",
@@ -237,6 +290,14 @@ local LOC = {
 		espSparkTitle = "Искры вокруг игроков", espSparkSub = "Светлячки в цвет ESP вокруг каждого игрока",
 		espLightTitle = "Свечение игроков (Light)", espLightSub = "Мягкий неоновый свет вокруг персонажей",
 		espOrbitTitle = "Неоновые ленты на игроках", espOrbitSub = "Вращающиеся энергетические полосы как у тебя",
+		targetRingTitle = "Орбитальная цель", targetRingSub = "Светящиеся маркеры вокруг ближайшего игрока",
+		hitFlashTitle = "Вспышка при ударе", hitFlashSub = "Мгновенная неоновая подсветка при потере HP",
+		dmgNumbersTitle = "Цифры урона", dmgNumbersSub = "Всплывающий урон с плавным затуханием",
+		hitParticlesTitle = "Частицы при ударе", hitParticlesSub = "Разлёт звёзд/сердец с гравитацией",
+		hitParticleStyle = "Стиль частиц удара", partStars = "Звёзды", partHearts = "Сердца", partCross = "Кресты",
+		projTrailsTitle = "След снарядов", projTrailsSub = "Фиолетовый шлейф за летящими объектами",
+		killFxTitle = "Эффект убийства", killFxSub = "Вспышка частиц при смерти игрока рядом",
+		hitSoundTitle = "Звук удара и фрага", hitSoundSub = "Чистый звуковой отклик при попадании",
 		ecPurple = "Неон", ecCyan = "Циан", ecRose = "Роза", ecEmerald = "Изумр.", ecGold = "Золото", ecRainbow = "Радуга", ecTeam = "Команда", ccWhite = "Белый",
 		fpsStatTitle = "Телеметрия производительности",
 		fpsCapTitle = "Лимит FPS (setfpscap)",
@@ -251,80 +312,34 @@ local LOC = {
 		fpsNetTitle = "FastFlags • Сеть и пинг", fpsNetSub = "MTU 1392, оптимизация пакетов и физики",
 		ffCustomTitle = "Свой FastFlag (setfflag)", ffApply = "Применить",
 		ffStatusOk = "Применено: %d", ffStatusNo = "setfflag недоступен",
-		cWingsTitle = "Крылья (с анимацией взмахов)", cHatTitle = "Шляпы и головные уборы",
-		cBackTitle = "Оружие за спиной", cHandTitle = "В руках (кручение как в CS — клавиша F)",
-		cColorTitle = "ЦВЕТ КОСМЕТИКИ (7 РЕЖИМОВ)", cScaleTitle = "Размер косметики", cSpinSpeedTitle = "Скорость кручения",
+		cWingsTitle = "Крылья UGC (Motor6D взмахи)", cHatTitle = "Шляпы и головные уборы UGC",
+		cShoulderTitle = "Питомец на плече (левитация)", cShoulderDemon = "Демон",
+		cBackTitle = "Оружие за спиной UGC", cHandTitle = "Ножи CS и косы в руке (Осмотр [F])",
+		cColorTitle = "ЦВЕТ ПОДСВЕТКИ (7 РЕЖИМОВ)", cScaleTitle = "Размер косметики", cSpinSpeedTitle = "Скорость кручения",
 		cAutoSpinTitle = "Постоянное кручение в руке", cAutoSpinSub = "Непрерывный спин ножа / оружия со шлейфом",
 		cInspectBtn = "Крутануть / Осмотр [F]", cClearBtn = "Снять всю косметику",
+		miniCharTitle = "Мини-персонаж (0.5x)", miniCharSub = "Уменьшение тела 0.5x и головы 0.75x + ассеты",
+		petDogTitle = "Компаньон (Пёс)", petDogSub = "UGC питомец следует за персонажем",
 		cNone = "Нет", cAngel = "Ангел", cDemon = "Демон", cCyber = "Кибер",
-		cHalo = "Нимб", cCrown = "Корона", cHorns = "Рога", cTophat = "Цилиндр",
-		cScythe = "Коса", cKatana = "Катана", cGreatsword = "Меч", cRifle = "Ружьё",
+		cEclipse = "Затмение", cAstralis = "Астралис", cSpider = "Паук",
+		cHalo = "Нимб", cBhHalo = "Ч.Дыра", cCrown = "Корона", cHorns = "Рога", cTophat = "Цилиндр",
+		cScythe = "Тёмная коса", cAngelScythe = "Ангел. коса", cKatana = "Катана", cGreatsword = "Меч", cRifle = "Ружьё",
 		cKarambit = "Керамбит", cButterfly = "Бабочка", cM9 = "M9 Штык",
-		aimMasterTitle = "Обычный Аим (Camera Aim)", aimMasterSub = "Плавная наводка камеры на цель в FOV",
-		aimModeTitle = "Режим активации аима", aimRmb = "ПКМ (Удерж.)", aimAlways = "Всегда",
-		aimPartTitle = "Кость для обычного аима", pHead = "Голова", pTorso = "Торс", pRoot = "Тело",
-		aimSmoothTitle = "Плавность аима (1.0 = мгновенно)", aimFovTitle = "Радиус FOV (общий)", aimPredTitle = "Предикшен (упреждение)",
-		aimShowFovTitle = "Показывать круг FOV", aimShowFovSub = "Тонкий неоновый круг в центре экрана",
-		aimTeamTitle = "Проверка команды (TeamCheck)", aimTeamSub = "Не наводиться на союзников",
-		aimWallTitle = "Проверка стен (WallCheck)", aimWallSub = "Игнорировать цели за препятствиями",
-		silentMasterTitle = "Silent Aim (Сайлент Аим)", silentMasterSub = "Перенаправление выстрелов и Raycast в цель без доводки камеры",
-		silentHookOk = "hookmetamethod активен", silentHookNo = "hookmetamethod недоступен в экзекуторе",
-		silentPartTitle = "Кость для Silent Aim", silentChanceTitle = "Шанс попадания (Hit Chance)",
-		mvSpeedTitle = "Скорость игрока (Bypass)", mvSpeedSub = "CFrame/Velocity не трогает WalkSpeed (в мм2 ставь 22-30)",
-		mvModeTitle = "Метод обхода скорости", mvModeCframe = "CFrame (Обход)", mvModeVel = "Velocity", mvModeClassic = "Classic",
-		mvSpeedVal = "Скорость (22-30 для MM2)",
-		mvJumpTitle = "Сила прыжка (JumpPower)", mvJumpSub = "Увеличенная высота прыжка", mvJumpVal = "Значение JumpPower",
-		mvBhopTitle = "BHop (Авто-распрыжка)", mvBhopSub = "Автопрыжок при зажатом Пробеле + ускорение", mvBhopVal = "Буст скорости в BHop",
-		mvInfJumpTitle = "Бесконечный прыжок (Inf Jump)", mvInfJumpSub = "Прыжок в воздухе по нажатию Пробела",
-		mvFlyTitle = "Полёт (Fly) • клавиша X", mvFlySub = "Свободный полёт по направлению камеры", mvFlyVal = "Скорость полёта",
-		mvNoclipTitle = "Noclip (Сквозь стены)", mvNoclipSub = "Отключает коллизию персонажа с объектами",
-		mvGravTitle = "Своя гравитация (Gravity)", mvGravSub = "Уменьшение гравитации для длинных прыжков", mvGravVal = "Гравитация мира",
-		mvSpinTitle = "SpinBot (Вращение персонажа)", mvSpinSub = "Быстрое вращение хитбокса вокруг оси", mvSpinVal = "Скорость вращения",
-		navHv = "HappyVisual", navHvSub = "HUD, Такса, PvP, Lyrics",
-		colHv = "HappyVisual v2.1.0 • Эффекты",
-		cEclipse = "Затмение", cAstralis = "Астралис", cSpider = "Паук", cBhHalo = "Ч.Дыра",
-		cShoulderTitle = "Питомец на плече (левитация)", cShoulderDemon = "Демон",
-		hvHudHdr = "HUD И ИНТЕРФЕЙС",
-		hvKeyTitle = "HUDKeyStrokes (WASD + ЛКМ/ПКМ)", hvKeySub = "Плавающий виджет нажатий со вспышкой 80мс",
-		hvTabTitle = "SmoothTabList (Список игроков)", hvTabSub = "Плавный выезд списка игроков (клавиша Tab)",
-		hvWorldHdr = "МИРОВЫЕ ЭФФЕКТЫ И ШЕЙДЕРЫ",
-		hvBabyTitle = "BabyLol (Мини-модель 0.5x)", hvBabySub = "Уменьшение тела 0.5x и головы 0.75x + косметика",
-		hvBlinkTitle = "Blink (Фантомы прыжка)", hvBlinkSub = "Силуэты в точке прыжка с затуханием 700мс",
-		hvTrailsTitle = "Trails (3D-лента за игроком)", hvTrailsSub = "Неоновый пурпурно-розовый шлейф 500мс",
-		hvBlocksTitle = "Blocks (Рельеф и блики)", hvBlocksSub = "Усиление спекуляра и отражений мира",
-		hvReliefTitle = "Сила рельефа", hvGlossTitle = "Блеск блоков",
-		hvTaksaTitle = "Taksa (Компаньон-такса)", hvTaksaSub = "3D такса с вращающимся пропеллером (300мс)",
-		hvAmbTitle = "Ambience (Фиолетовое небо и туман)", hvAmbSub = "Пурпурный вихревой скайбокс и CustomFog",
-		hvLyricsTitle = "WorldLyrics (3D-текст в мире)", hvLyricsSub = "Всплывающие неоновые строки вдоль пути",
-		hvLyricsPh = "Строки через • (например: Track 1 • Line 2)",
-		hvPvpHdr = "PVP ЭФФЕКТЫ, ПАРТИКЛЫ И ЗВУК",
-		hvHitColTitle = "HitColor (#FF00FF при ударе)", hvHitColSub = "Розово-фиолетовая вспышка по модели цели",
-		hvTargTitle = "TargetESP (Орбитальное кольцо)", hvTargSub = "Вращающиеся маркеры вокруг ближайшей цели",
-		hvDmgTitle = "DamageNumbers (Цифры урона)", hvDmgSub = "Всплывающий урон с EaseOutQuad затуханием",
-		hvPartTitle = "HitParticles (Партиклы удара)", hvPartSub = "Разлёт звёздочек/сердечек с гравитацией",
-		hvPartStyle = "Стиль партиклов удара", hvPartStars = "Звёзды", hvPartHearts = "Сердца", hvPartCross = "Кресты",
-		hvJumpTitle = "JumpCircle (Круг при прыжке)", hvJumpSub = "Расширяющееся неоновое кольцо под ногами",
-		hvProjTitle = "Projectile Trails (След снарядов)", hvProjSub = "Фиолетовый шлейф за летящими объектами",
-		hvKillTitle = "KillEffects (Взрыв при убийстве)", hvKillSub = "Вспышка частиц в позиции поверженного игрока",
-		hvSfxTitle = "HitSounds (Звуки удара и убийства)", hvSfxSub = "Чистый звуковой отклик при попадании/фраге",
-		hvVigTitle = "Screen Vignette (Рамка урона/льда)", hvVigSub = "Пульсирующая неоновая виньетка по краям экрана",
 	},
 	EN = {
-		sub = "Weather, cosmos, aura, ESP, aim, movement & FPS",
+		sub = "Weather, cosmos, aura, ESP, cosmetics & FPS",
 		reset = "Reset", close = "Close",
 		sections = "SECTIONS",
 		navAll = "All", navAllSub = "Full dashboard",
 		navWeather = "Weather", navWeatherSub = "Snow, sky, wind",
 		navVisual = "Visuals", navVisualSub = "Aura, cosmos, blur",
 		navEsp = "ESP", navEspSub = "Chams, outline, auras",
-		navCosm = "Cosmetics", navCosmSub = "Wings, hats, emotes",
-		navCombat = "Combat", navCombatSub = "Silent Aim + Aimbot",
-		navMove = "Movement", navMoveSub = "BHop, Speed, Fly",
+		navCosm = "Cosmetics", navCosmSub = "Wings, knives, emotes",
 		navFps = "FPS", navFpsSub = "Boost, FastFlags, cap",
-		navMisc = "Misc", navMiscSub = "Language, macros, AFK",
+		navMisc = "Misc", navMiscSub = "Language, HUD, AFK",
 		ultraSubOff = "Vivid + Reflections", ultraSubOn = "ON • Max Reflections",
 		hint = "Toggle menu",
-		colWeather = "Weather & Sky", colVisual = "Visuals, Cosmos & Aura", colEsp = "ESP • Chams, Outline & FX", colCosm = "Cosmetics • Wings, Hats, Knives & Emotes", colCombat = "Combat • Aimbot & Silent Aim", colMove = "Movement • Speed (Bypass), Jump, BHop", colFps = "FPS • Optimization & FastFlags", colMisc = "Misc, Macros & Anti-AFK",
+		colWeather = "Weather & Sky", colVisual = "Visuals, Cosmos & Aura", colEsp = "ESP • Chams, Outline & FX", colCosm = "Cosmetics • UGC Assets & Emotes", colFps = "FPS • Optimization & FastFlags", colMisc = "Misc, HUD, Macros & Anti-AFK",
 		weatherMode = "Weather Mode", skyMode = "Sky & Clouds",
 		density = "Precipitation Density", wind = "Wind Strength", gusts = "● Live Gusts",
 		timeTitle = "Time of Day (independent)",
@@ -336,6 +351,15 @@ local LOC = {
 		auroraTitle = "Aurora Borealis", auroraSub = "Shimmering northern lights across the sky",
 		bhTitle = "Black Hole", bhSub = "3D black hole with spinning accretion disk",
 		starsTitle = "Starry Sky", starsSub = "Dense bright stars across the sky",
+		purpleAmbienceTitle = "Purple Sky & Fog", purpleAmbienceSub = "Purple nebula skybox & soft atmospheric fog",
+		worldShadersTitle = "World Relief & Gloss", worldShadersSub = "Enhanced specular and diffuse reflections",
+		shaderReliefTitle = "Relief Strength", shaderGlossTitle = "Block Gloss",
+		ribbonTrailTitle = "Neon Ribbon Trail", ribbonTrailSub = "Smooth 3D ribbon trail behind character",
+		jumpGhostsTitle = "Jump Phantoms", jumpGhostsSub = "Translucent jump silhouette fading over 700ms",
+		jumpCircleTitle = "Jump Ring", jumpCircleSub = "Expanding neon ring under feet on jump",
+		worldTextTitle = "3D World Text", worldTextSub = "Floating neon phrases along path and gaze",
+		worldTextPh = "Lines separated by • (e.g. Line 1 • Line 2)",
+		screenVignetteTitle = "Screen Vignette", screenVignetteSub = "Pulsing neon frame around screen edges",
 		langTitle = "Interface Language", uiScaleTitle = "UI Scale", fontTitle = "Font Size",
 		fontStyleTitle = "Font Style",
 		fSmall = "Small", fMed = "Medium", fLarge = "Large",
@@ -344,6 +368,8 @@ local LOC = {
 		tKeep = "Map", tDay = "Day", tSunset = "Sunset", tNight = "Night",
 		pAuto = "Auto", pWarm = "Warm", pCold = "Cold", pCinema = "Cinema", pVibrant = "Vibrant",
 		afkTitle = "Anti-AFK", afkSub = "Prevents idle kick • Resets: %d",
+		hudKeysTitle = "Keystrokes HUD (WASD + Mouse)", hudKeysSub = "Draggable keystroke bar with 80ms flash",
+		smoothTabTitle = "Smooth Player List (Tab)", smoothTabSub = "Smooth slide-down list via Tab or toggle",
 		macroTitle = "Macros",
 		macroToggle = "Toggle", macroHold = "Hold",
 		macroJump = "Jump", macroClick = "LMB", macroKey = "Key",
@@ -359,6 +385,14 @@ local LOC = {
 		espSparkTitle = "Player Sparkles", espSparkSub = "Glowing sparkles in ESP color around players",
 		espLightTitle = "Player Glow Light", espLightSub = "Soft neon point light around characters",
 		espOrbitTitle = "Orbiting Ribbons", espOrbitSub = "Swirling neon energy trails like local player",
+		targetRingTitle = "Target Ring", targetRingSub = "Orbiting markers around nearest player",
+		hitFlashTitle = "Hit Flash", hitFlashSub = "Instant neon highlight flash on damage",
+		dmgNumbersTitle = "Damage Numbers", dmgNumbersSub = "Floating damage pop-ups with smooth fade",
+		hitParticlesTitle = "Hit Particles", hitParticlesSub = "Radial stars/hearts burst with gravity",
+		hitParticleStyle = "Hit Particle Style", partStars = "Stars", partHearts = "Hearts", partCross = "Cross",
+		projTrailsTitle = "Projectile Trails", projTrailsSub = "Purple ribbon trail on flying objects",
+		killFxTitle = "Kill Burst", killFxSub = "Neon particle burst on nearby player death",
+		hitSoundTitle = "Hit & Kill SFX", hitSoundSub = "Crisp audio feedback on hit/kill",
 		ecPurple = "Neon", ecCyan = "Cyan", ecRose = "Rose", ecEmerald = "Emerald", ecGold = "Gold", ecRainbow = "Rainbow", ecTeam = "Team", ccWhite = "White",
 		fpsStatTitle = "Performance Telemetry",
 		fpsCapTitle = "FPS Limit (setfpscap)",
@@ -373,1180 +407,1176 @@ local LOC = {
 		fpsNetTitle = "FastFlags • Network", fpsNetSub = "MTU 1392, packet & physics sender tuning",
 		ffCustomTitle = "Custom FastFlag (setfflag)", ffApply = "Apply",
 		ffStatusOk = "Applied: %d", ffStatusNo = "setfflag unavailable",
-		cWingsTitle = "Wings (animated flap)", cHatTitle = "Hats & Headwear",
-		cBackTitle = "Back Weapons", cHandTitle = "Hand Weapons / CS Knives (Inspect: F)",
-		cColorTitle = "COSMETIC COLOR (7 MODES)", cScaleTitle = "Cosmetic Scale", cSpinSpeedTitle = "Spin Speed",
+		cWingsTitle = "UGC Wings (Motor6D flap)", cHatTitle = "UGC Hats & Headwear",
+		cShoulderTitle = "Shoulder Pet (levitation)", cShoulderDemon = "Demon",
+		cBackTitle = "UGC Back Weapons", cHandTitle = "CS Knives & Scythes (Inspect [F])",
+		cColorTitle = "OUTLINE COLOR (7 MODES)", cScaleTitle = "Cosmetic Scale", cSpinSpeedTitle = "Spin Speed",
 		cAutoSpinTitle = "Auto-Spin in Hand", cAutoSpinSub = "Continuous CS-style spin with glowing trail",
 		cInspectBtn = "Spin / Inspect [F]", cClearBtn = "Unequip All Cosmetics",
+		miniCharTitle = "Mini Character (0.5x)", miniCharSub = "0.5x body & 0.75x head scale + assets",
+		petDogTitle = "Companion Dog", petDogSub = "UGC dog companion follows your character",
 		cNone = "None", cAngel = "Angel", cDemon = "Demon", cCyber = "Cyber",
-		cHalo = "Halo", cCrown = "Crown", cHorns = "Horns", cTophat = "Top Hat",
-		cScythe = "Scythe", cKatana = "Katana", cGreatsword = "Sword", cRifle = "Rifle",
+		cEclipse = "Eclipse", cAstralis = "Astralis", cSpider = "Spider",
+		cHalo = "Halo", cBhHalo = "BlackHole", cCrown = "Crown", cHorns = "Horns", cTophat = "Top Hat",
+		cScythe = "Shadow Scythe", cAngelScythe = "Angelic Scythe", cKatana = "Katana", cGreatsword = "Greatsword", cRifle = "Rifle",
 		cKarambit = "Karambit", cButterfly = "Butterfly", cM9 = "M9 Bayonet",
-		aimMasterTitle = "Camera Aimbot", aimMasterSub = "Smoothly locks camera onto target inside FOV",
-		aimModeTitle = "Aim Activation Mode", aimRmb = "RMB (Hold)", aimAlways = "Always",
-		aimPartTitle = "Aimbot Target Bone", pHead = "Head", pTorso = "Torso", pRoot = "Root",
-		aimSmoothTitle = "Aim Smoothness (1.0 = snap)", aimFovTitle = "FOV Radius (Shared)", aimPredTitle = "Velocity Prediction",
-		aimShowFovTitle = "Draw FOV Circle", aimShowFovSub = "Thin neon circle centered on screen",
-		aimTeamTitle = "Team Check", aimTeamSub = "Ignore players on your team",
-		aimWallTitle = "Wall Check", aimWallSub = "Skip targets behind solid walls",
-		silentMasterTitle = "Silent Aim", silentMasterSub = "Redirects Raycast & Mouse.Hit to target without moving camera",
-		silentHookOk = "hookmetamethod active", silentHookNo = "hookmetamethod unavailable",
-		silentPartTitle = "Silent Aim Target Bone", silentChanceTitle = "Hit Chance",
-		mvSpeedTitle = "Player Speed (Bypass)", mvSpeedSub = "CFrame/Velocity keeps WalkSpeed at 16 (use 22-30 in MM2)",
-		mvModeTitle = "Speed Bypass Method", mvModeCframe = "CFrame (Bypass)", mvModeVel = "Velocity", mvModeClassic = "Classic",
-		mvSpeedVal = "Speed (22-30 for MM2)",
-		mvJumpTitle = "Jump Power", mvJumpSub = "Override character jump height", mvJumpVal = "JumpPower Value",
-		mvBhopTitle = "BHop (Auto Bunny Hop)", mvBhopSub = "Auto-jump while holding Space + air boost", mvBhopVal = "BHop Speed Boost",
-		mvInfJumpTitle = "Infinite Jump", mvInfJumpSub = "Jump again mid-air on Space press",
-		mvFlyTitle = "Fly • Key X", mvFlySub = "Free flight in camera direction", mvFlyVal = "Fly Speed",
-		mvNoclipTitle = "Noclip", mvNoclipSub = "Disable character collision with walls",
-		mvGravTitle = "Custom Gravity", mvGravSub = "Lower world gravity for floaty jumps", mvGravVal = "World Gravity",
-		mvSpinTitle = "SpinBot", mvSpinSub = "Fast continuous yaw rotation", mvSpinVal = "Spin Speed",
-		navHv = "HappyVisual", navHvSub = "HUD, Taksa, PvP, Lyrics",
-		colHv = "HappyVisual v2.1.0 • Effects",
-		cEclipse = "Eclipse", cAstralis = "Astralis", cSpider = "Spider", cBhHalo = "BlackHole",
-		cShoulderTitle = "Shoulder Pet (levitation)", cShoulderDemon = "Demon",
-		hvHudHdr = "HUD & INTERFACE",
-		hvKeyTitle = "HUDKeyStrokes (WASD + LMB/RMB)", hvKeySub = "Draggable keystroke widget with 80ms flash",
-		hvTabTitle = "SmoothTabList (Player List)", hvTabSub = "Smooth slide-down player list (Tab key)",
-		hvWorldHdr = "WORLD EFFECTS & SHADERS",
-		hvBabyTitle = "BabyLol (Mini Model 0.5x)", hvBabySub = "0.5x body & 0.75x head scale + cosmetics",
-		hvBlinkTitle = "Blink (Jump Phantoms)", hvBlinkSub = "Translucent silhouette ghosts fading in 700ms",
-		hvTrailsTitle = "Trails (3D Ribbon Trail)", hvTrailsSub = "Neon purple-pink ribbon behind player (500ms)",
-		hvBlocksTitle = "Blocks (Relief & Gloss)", hvBlocksSub = "Enhanced specular & world reflectance",
-		hvReliefTitle = "Relief Strength", hvGlossTitle = "Block Gloss",
-		hvTaksaTitle = "Taksa (Dachshund Pet)", hvTaksaSub = "3D dachshund with spinning head propeller",
-		hvAmbTitle = "Ambience (Purple Sky & Fog)", hvAmbSub = "Purple nebula skybox & CustomFog tint",
-		hvLyricsTitle = "WorldLyrics (3D World Text)", hvLyricsSub = "Floating glowing lyric billboards along path",
-		hvLyricsPh = "Lines separated by • (e.g. Line 1 • Line 2)",
-		hvPvpHdr = "PVP EFFECTS, PARTICLES & AUDIO",
-		hvHitColTitle = "HitColor (#FF00FF Flash)", hvHitColSub = "Instant neon magenta flash on damaged players",
-		hvTargTitle = "TargetESP (Orbital Ring)", hvTargSub = "Rotating markers oscillating around nearest target",
-		hvDmgTitle = "DamageNumbers (Floating HP)", hvDmgSub = "Pop-up damage text with EaseOutQuad fade",
-		hvPartTitle = "HitParticles (Impact Burst)", hvPartSub = "Radial stars/hearts/crosses with gravity",
-		hvPartStyle = "Hit Particle Style", hvPartStars = "Stars", hvPartHearts = "Hearts", hvPartCross = "Cross",
-		hvJumpTitle = "JumpCircle (Jump Ring)", hvJumpSub = "Expanding neon ring under feet on jump",
-		hvProjTitle = "Projectile Trails", hvProjSub = "Purple ribbon trail on flying projectiles",
-		hvKillTitle = "KillEffects (Kill Burst)", hvKillSub = "Neon particle burst on nearby player death",
-		hvSfxTitle = "HitSounds (Impact & Kill SFX)", hvSfxSub = "Crisp audio feedback on hit/kill",
-		hvVigTitle = "Screen Vignette (Edge Frame)", hvVigSub = "Pulsing neon vignette around screen edges",
 	},
 }
 
 local function L(key) return LOC[state.lang][key] or key end
 
 -- ==========================================
--- 1. ОСВЕЩЕНИЕ, ОБЛАКА, ЗВЁЗДЫ
+-- 1 & 2. ОСВЕЩЕНИЕ, ПОГОДА, АУРА
 -- ==========================================
-local function getOrCreateEffect(className, name, parent)
-	parent = parent or Lighting
-	local existing = parent:FindFirstChild(name)
-	if existing and existing:IsA(className) then return existing end
-	local obj = Instance.new(className)
-	obj.Name = name
-	obj.Parent = parent
-	return obj
-end
-
-local atmosphere = getOrCreateEffect("Atmosphere", "NullVisuals_Atmosphere", Lighting)
-local bloom = getOrCreateEffect("BloomEffect", "NullVisuals_Bloom", Lighting)
-local colorCorrection = getOrCreateEffect("ColorCorrectionEffect", "NullVisuals_ColorCorrection", Lighting)
-local sunRays = getOrCreateEffect("SunRaysEffect", "NullVisuals_SunRays", Lighting)
-local depthOfField = getOrCreateEffect("DepthOfFieldEffect", "NullVisuals_DOF", Lighting)
-local motionBlur = getOrCreateEffect("BlurEffect", "NullVisuals_MotionBlur", Lighting)
-local clouds = getOrCreateEffect("Clouds", "NullVisuals_Clouds", terrain)
-local starSky = nil
-
-motionBlur.Size = 0
-depthOfField.Enabled = false
-depthOfField.NearIntensity = 0
-depthOfField.FocusDistance = 65
-depthOfField.InFocusRadius = 55
-depthOfField.FarIntensity = 0.16
-
-local WEATHER_META = {
-	Clear = { Key = "wClear", Accent = BRAND_PURPLE, AccentBg = BRAND_PURPLE_DARK, AmbientColor = ColorSequence.new(Color3.fromRGB(190, 130, 255), Color3.fromRGB(120, 200, 255)) },
-	Snow = { Key = "wSnow", Accent = Color3.fromRGB(103, 232, 249), AccentBg = Color3.fromRGB(18, 52, 62), AmbientColor = ColorSequence.new(Color3.fromRGB(215, 248, 255), Color3.fromRGB(125, 205, 255)) },
-	Leaves = { Key = "wLeaves", Accent = Color3.fromRGB(251, 146, 60), AccentBg = Color3.fromRGB(62, 34, 16), AmbientColor = ColorSequence.new(Color3.fromRGB(255, 200, 110), Color3.fromRGB(255, 140, 75)) },
-	Fog = { Key = "wFog", Accent = Color3.fromRGB(165, 180, 215), AccentBg = Color3.fromRGB(36, 44, 62), AmbientColor = ColorSequence.new(Color3.fromRGB(200, 215, 235), Color3.fromRGB(150, 170, 200)) },
-}
-
-local SKY_PRESETS = {
-	clear = { Key = "sClear", Cover = 0.22, Density = 0.35, Color = Color3.fromRGB(245, 248, 255), AtmoDens = 0.18, AtmoHaze = 0.8 },
-	clouds = { Key = "sClouds", Cover = 0.76, Density = 0.72, Color = Color3.fromRGB(195, 205, 220), AtmoDens = 0.3, AtmoHaze = 1.6 },
-	overcast = { Key = "sOvercast", Cover = 0.94, Density = 0.9, Color = Color3.fromRGB(130, 140, 160), AtmoDens = 0.42, AtmoHaze = 2.8 },
-	storm = { Key = "sStorm", Cover = 1.0, Density = 1.0, Color = Color3.fromRGB(72, 78, 98), AtmoDens = 0.5, AtmoHaze = 3.8 },
-}
-
-local TIME_PRESETS = {
-	keep = { Key = "tKeep", ClockTime = nil },
-	day = { Key = "tDay", ClockTime = 13.5, Brightness = 2.6, Ambient = Color3.fromRGB(120, 128, 145), Outdoor = Color3.fromRGB(145, 152, 168) },
-	sunset = { Key = "tSunset", ClockTime = 17.7, Brightness = 2.1, Ambient = Color3.fromRGB(125, 92, 85), Outdoor = Color3.fromRGB(155, 115, 98) },
-	night = { Key = "tNight", ClockTime = 23.0, Brightness = 0.9, Ambient = Color3.fromRGB(48, 56, 82), Outdoor = Color3.fromRGB(62, 72, 102) },
-}
-
-local PALETTE_PRESETS = {
-	auto = { Key = "pAuto", Dot = Color3.fromRGB(168, 85, 247), Tint = Color3.fromRGB(255, 255, 255), Sat = 0.04, Con = 0.04 },
-	warm = { Key = "pWarm", Dot = Color3.fromRGB(251, 191, 36), Tint = Color3.fromRGB(255, 232, 205), Sat = 0.2, Con = 0.12 },
-	cold = { Key = "pCold", Dot = Color3.fromRGB(56, 189, 248), Tint = Color3.fromRGB(208, 230, 255), Sat = -0.08, Con = 0.14 },
-	cinema = { Key = "pCinema", Dot = Color3.fromRGB(100, 116, 139), Tint = Color3.fromRGB(235, 240, 232), Sat = -0.15, Con = 0.25 },
-	vibrant = { Key = "pVibrant", Dot = Color3.fromRGB(217, 70, 239), Tint = Color3.fromRGB(255, 248, 252), Sat = 0.38, Con = 0.18 },
-}
-
--- ==========================================
--- 2. ЭФФЕКТЫ: ПОГОДА, АУРА, КОСМЕТИКА, ESP, FPS
--- ==========================================
-local visualFolder = Instance.new("Folder")
-visualFolder.Name = "NullVisualsEffects"
-visualFolder.Parent = Workspace
-
-local function makeVolumePart(name, size, parent)
-	local p = Instance.new("Part")
-	p.Name = name; p.Size = size; p.Anchored = true; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false; p.Transparency = 1
-	p.Parent = parent or visualFolder
-	return p
-end
-
-local nearVol = makeVolumePart("WeatherNearVol", Vector3.new(70, 34, 70))
-local farVol = makeVolumePart("WeatherFarVol", Vector3.new(190, 48, 190))
-
-local snowEmitters, leafEmitters, fogEmitters = {}, {}, {}
-
-local function createSnow(parent, baseRate, sizeSeq, speedMin, speedMax)
-	local e = Instance.new("ParticleEmitter")
-	e.Enabled = false; e.Rate = baseRate; e.Lifetime = NumberRange.new(4.5, 7.5); e.Speed = NumberRange.new(speedMin, speedMax)
-	e.EmissionDirection = Enum.NormalId.Bottom; e.SpreadAngle = Vector2.new(28, 28); e.Drag = 0.25; e.RotSpeed = NumberRange.new(-80, 80); e.Rotation = NumberRange.new(0, 360)
-	e.LightEmission = 0.45; e.Size = sizeSeq
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.08), NumberSequenceKeypoint.new(0.85, 0.15), NumberSequenceKeypoint.new(1, 1) })
-	e.Color = ColorSequence.new(Color3.fromRGB(245, 252, 255), Color3.fromRGB(210, 236, 255))
-	e.Parent = parent
-	table.insert(snowEmitters, { Emitter = e, BaseRate = baseRate, BaseMin = speedMin, BaseMax = speedMax })
-end
-
-local function createLeaves(parent, baseRate)
-	local e = Instance.new("ParticleEmitter")
-	e.Enabled = false; e.Rate = baseRate; e.Lifetime = NumberRange.new(4.5, 7.5); e.Speed = NumberRange.new(4, 8)
-	e.EmissionDirection = Enum.NormalId.Bottom; e.SpreadAngle = Vector2.new(35, 35); e.Drag = 0.35; e.Rotation = NumberRange.new(0, 360); e.Squash = NumberSequence.new(0.6)
-	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.28), NumberSequenceKeypoint.new(0.5, 0.52), NumberSequenceKeypoint.new(1, 0.22) })
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.05), NumberSequenceKeypoint.new(0.85, 0.1), NumberSequenceKeypoint.new(1, 1) })
-	e.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(240, 145, 45)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(215, 75, 40)), ColorSequenceKeypoint.new(1, Color3.fromRGB(250, 195, 65)) })
-	e.Parent = parent
-	table.insert(leafEmitters, { Emitter = e, BaseRate = baseRate })
-end
-
-local function createFogMist(parent, baseRate)
-	local e = Instance.new("ParticleEmitter")
-	e.Enabled = false; e.Rate = baseRate; e.Lifetime = NumberRange.new(5.0, 8.0); e.Speed = NumberRange.new(1.5, 3.5)
-	e.SpreadAngle = Vector2.new(180, 20); e.Drag = 0.4; e.RotSpeed = NumberRange.new(-15, 15); e.Rotation = NumberRange.new(0, 360)
-	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 6), NumberSequenceKeypoint.new(0.5, 14), NumberSequenceKeypoint.new(1, 10) })
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.84), NumberSequenceKeypoint.new(0.7, 0.86), NumberSequenceKeypoint.new(1, 1) })
-	e.Color = ColorSequence.new(Color3.fromRGB(205, 218, 235))
-	e.Parent = parent
-	table.insert(fogEmitters, { Emitter = e, BaseRate = baseRate })
-end
-
-local snowSeq = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.18, 0.32), NumberSequenceKeypoint.new(0.82, 0.24), NumberSequenceKeypoint.new(1, 0) })
-createSnow(nearVol, 170, snowSeq, 4.5, 8.5)
-createSnow(nearVol, 150, NumberSequence.new(0.14), 7.5, 12.0)
-createSnow(farVol, 320, snowSeq, 5.0, 9.0)
-createLeaves(nearVol, 50)
-createLeaves(farVol, 90)
-createFogMist(nearVol, 22)
-
-local ambientPart = makeVolumePart("PlayerAuraEmitter", Vector3.new(6.5, 6.5, 6.5))
-local ambientEmitter = Instance.new("ParticleEmitter")
-ambientEmitter.Enabled = state.particles; ambientEmitter.Rate = 24; ambientEmitter.Lifetime = NumberRange.new(1.6, 3.0); ambientEmitter.Speed = NumberRange.new(0.4, 1.4)
-ambientEmitter.SpreadAngle = Vector2.new(180, 180); ambientEmitter.LightEmission = 1; ambientEmitter.Drag = 2.0
-ambientEmitter.RotSpeed = NumberRange.new(-90, 90); ambientEmitter.Rotation = NumberRange.new(0, 360)
-ambientEmitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 0.24), NumberSequenceKeypoint.new(0.75, 0.18), NumberSequenceKeypoint.new(1, 0) })
-ambientEmitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.05), NumberSequenceKeypoint.new(0.8, 0.1), NumberSequenceKeypoint.new(1, 1) })
-ambientEmitter.Parent = ambientPart
-
-local playerHighlight = Instance.new("Highlight")
-playerHighlight.DepthMode = Enum.HighlightDepthMode.Occluded
-playerHighlight.FillColor = BRAND_PURPLE; playerHighlight.FillTransparency = 0.88
-playerHighlight.OutlineColor = Color3.fromRGB(220, 185, 255); playerHighlight.OutlineTransparency = 0
-playerHighlight.Enabled = state.playerGlow; playerHighlight.Parent = visualFolder
-
-local playerLightPart = makeVolumePart("PlayerGlowLight", Vector3.new(1, 1, 1))
-local playerLight = Instance.new("PointLight")
-playerLight.Color = Color3.fromRGB(185, 135, 255); playerLight.Brightness = 1.6; playerLight.Range = 14
-playerLight.Enabled = state.playerGlow; playerLight.Parent = playerLightPart
-
-local function bindCharacterGlow(char) if char then playerHighlight.Adornee = char end end
-bindCharacterGlow(player.Character)
-player.CharacterAdded:Connect(bindCharacterGlow)
-
-local orbitNodes = {}
-local ORBIT_CONFIGS = {
-	{ fx = 2.1, fy = 1.6, fz = 2.4, rx = 3.2, ry = 2.4, rz = 3.2, phase = 0.0, col1 = Color3.fromRGB(235, 225, 255), col2 = BRAND_PURPLE },
-	{ fx = -2.5, fy = 1.9, fz = 1.8, rx = 2.8, ry = 2.2, rz = 3.4, phase = 1.5, col1 = Color3.fromRGB(180, 235, 255), col2 = Color3.fromRGB(99, 102, 241) },
-	{ fx = 1.7, fy = -2.3, fz = -2.1, rx = 3.5, ry = 1.9, rz = 2.9, phase = 3.1, col1 = Color3.fromRGB(255, 210, 255), col2 = Color3.fromRGB(192, 132, 252) },
-	{ fx = -1.9, fy = -1.7, fz = 2.7, rx = 2.6, ry = 2.6, rz = 2.8, phase = 4.6, col1 = Color3.fromRGB(140, 240, 255), col2 = Color3.fromRGB(139, 92, 246) },
-	{ fx = 2.8, fy = 1.3, fz = -1.9, rx = 3.1, ry = 2.1, rz = 3.1, phase = 5.4, col1 = Color3.fromRGB(255, 255, 255), col2 = BRAND_PURPLE },
-}
-for i, cfg in ipairs(ORBIT_CONFIGS) do
-	local node = makeVolumePart("OrbitRibbon_" .. i, Vector3.new(0.2, 0.2, 0.2))
-	local a0 = Instance.new("Attachment"); a0.Position = Vector3.new(0, 0.18, 0); a0.Parent = node
-	local a1 = Instance.new("Attachment"); a1.Position = Vector3.new(0, -0.18, 0); a1.Parent = node
-	local trail = Instance.new("Trail")
-	trail.Attachment0 = a0; trail.Attachment1 = a1; trail.FaceCamera = true; trail.LightEmission = 1; trail.Lifetime = 0.55; trail.MinLength = 0.05
-	trail.Color = ColorSequence.new(cfg.col1, cfg.col2)
-	trail.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.25, 1.0), NumberSequenceKeypoint.new(1, 0) })
-	trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.6, 0.3), NumberSequenceKeypoint.new(1, 1) })
-	trail.Enabled = state.orbitTrails; trail.Parent = node
-	table.insert(orbitNodes, { Part = node, Trail = trail, Cfg = cfg })
-end
-
--- === 3D КОСМЕТИКА ===
-local cosmFolder = Instance.new("Folder")
-cosmFolder.Name = "NullVisuals_Cosmetics"
-cosmFolder.Parent = visualFolder
-
-local cosmData = {
-	WingsL = {},
-	WingsR = {},
-	Hat = {},
-	Back = {},
-	Hand = {},
-	Shoulder = {},
-	AccentParts = {},
-	HandTrail = nil,
-}
-local cosmInspectTimer = 0
-local cosmSwingTimer = 0
-local cosmSpinAngle = 0
-local cosmLastAccent = nil
-
-local function resolveCosmColor(t)
-	if state.cosmColor == "rainbow" then
-		return Color3.fromHSV((t * 0.25) % 1, 0.85, 1)
-	end
-	local pr = COSM_COLOR_PRESETS[state.cosmColor]
-	return (pr and pr.Color) or BRAND_PURPLE
-end
-
-local function makeCosmPart(group, size, localCF, color, mat, tr, shape, isAccent)
-	local s = state.cosmScale * (state.hvBabyLol and 0.58 or 1.0)
-	local p = Instance.new("Part")
-	p.Size = size * s
-	p.Anchored = true; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false
-	p.Material = mat or Enum.Material.SmoothPlastic
-	p.Color = color
-	p.Transparency = tr or 0
-	if shape then p.Shape = shape end
-	p.Parent = cosmFolder
-	local scaledCF = CFrame.new(localCF.Position * s) * (localCF - localCF.Position)
-	table.insert(group, { Part = p, LocalCF = scaledCF })
-	if isAccent then table.insert(cosmData.AccentParts, p) end
-	return p
-end
-
-local function buildWeaponInto(group, kind, accent, addTrail)
-	local dark = Color3.fromRGB(22, 24, 34)
-	local metal = Color3.fromRGB(58, 64, 80)
-	local gripCol = Color3.fromRGB(16, 18, 25)
-	local tipPart = nil
-
-	if kind == "scythe" then
-		makeCosmPart(group, Vector3.new(0.14, 4.4, 0.14), CFrame.new(0, 0.6, 0), dark, Enum.Material.Metal, 0, Enum.PartType.Cylinder)
-		makeCosmPart(group, Vector3.new(0.22, 0.35, 0.22), CFrame.new(0, -1.55, 0), accent, Enum.Material.Neon, 0, Enum.PartType.Ball, true)
-		makeCosmPart(group, Vector3.new(0.28, 0.32, 0.28), CFrame.new(0, 2.75, 0), metal, Enum.Material.Metal)
-		makeCosmPart(group, Vector3.new(0.1, 0.42, 1.55), CFrame.new(0, 2.65, -0.78) * CFrame.Angles(math.rad(-14), 0, 0), dark, Enum.Material.Metal)
-		tipPart = makeCosmPart(group, Vector3.new(0.06, 0.22, 1.75), CFrame.new(0, 2.52, -0.92) * CFrame.Angles(math.rad(-22), 0, 0), accent, Enum.Material.Neon, 0, nil, true)
-		makeCosmPart(group, Vector3.new(0.07, 0.18, 1.0), CFrame.new(0, 2.02, -1.72) * CFrame.Angles(math.rad(-54), 0, 0), accent, Enum.Material.Neon, 0, nil, true)
-	elseif kind == "katana" then
-		makeCosmPart(group, Vector3.new(0.13, 0.95, 0.16), CFrame.new(0, -0.45, 0), gripCol, Enum.Material.Fabric)
-		makeCosmPart(group, Vector3.new(0.38, 0.08, 0.38), CFrame.new(0, 0.05, 0), accent, Enum.Material.Neon, 0, Enum.PartType.Cylinder, true)
-		makeCosmPart(group, Vector3.new(0.08, 2.75, 0.18), CFrame.new(0, 1.48, 0), metal, Enum.Material.Metal)
-		tipPart = makeCosmPart(group, Vector3.new(0.05, 2.82, 0.06), CFrame.new(0, 1.5, -0.1), accent, Enum.Material.Neon, 0, nil, true)
-	elseif kind == "greatsword" then
-		makeCosmPart(group, Vector3.new(0.18, 1.1, 0.18), CFrame.new(0, -0.6, 0), gripCol, Enum.Material.Metal)
-		makeCosmPart(group, Vector3.new(0.28, 0.28, 0.28), CFrame.new(0, -1.2, 0), accent, Enum.Material.Neon, 0, Enum.PartType.Ball, true)
-		makeCosmPart(group, Vector3.new(1.15, 0.18, 0.26), CFrame.new(0, 0.02, 0), dark, Enum.Material.Metal)
-		makeCosmPart(group, Vector3.new(0.46, 3.1, 0.14), CFrame.new(0, 1.65, 0), dark, Enum.Material.Metal)
-		tipPart = makeCosmPart(group, Vector3.new(0.14, 3.25, 0.17), CFrame.new(0, 1.72, 0), accent, Enum.Material.Neon, 0, nil, true)
-	elseif kind == "rifle" then
-		makeCosmPart(group, Vector3.new(0.22, 0.34, 1.45), CFrame.new(0, 0.12, -0.35), dark, Enum.Material.Metal)
-		makeCosmPart(group, Vector3.new(0.16, 0.26, 0.85), CFrame.new(0, 0.06, 0.72), gripCol, Enum.Material.SmoothPlastic)
-		tipPart = makeCosmPart(group, Vector3.new(0.1, 0.1, 1.35), CFrame.new(0, 0.18, -1.55), metal, Enum.Material.Metal)
-		makeCosmPart(group, Vector3.new(0.24, 0.06, 1.3), CFrame.new(0, 0.24, -0.55), accent, Enum.Material.Neon, 0, nil, true)
-		makeCosmPart(group, Vector3.new(0.14, 0.48, 0.22), CFrame.new(0, -0.22, -0.45) * CFrame.Angles(math.rad(12), 0, 0), gripCol, Enum.Material.Metal)
-		makeCosmPart(group, Vector3.new(0.16, 0.16, 0.65), CFrame.new(0, 0.4, -0.25), dark, Enum.Material.Metal)
-		makeCosmPart(group, Vector3.new(0.12, 0.12, 0.08), CFrame.new(0, 0.4, -0.58), accent, Enum.Material.Neon, 0, nil, true)
-	elseif kind == "karambit" then
-		makeCosmPart(group, Vector3.new(0.12, 0.28, 0.28), CFrame.new(0, 0, 0.42), accent, Enum.Material.Neon, 0, Enum.PartType.Cylinder, true)
-		makeCosmPart(group, Vector3.new(0.11, 0.16, 0.62), CFrame.new(0, 0.02, 0.05) * CFrame.Angles(math.rad(-10), 0, 0), gripCol, Enum.Material.SmoothPlastic)
-		makeCosmPart(group, Vector3.new(0.06, 0.16, 0.52), CFrame.new(0, -0.06, -0.42) * CFrame.Angles(math.rad(-28), 0, 0), dark, Enum.Material.Metal)
-		tipPart = makeCosmPart(group, Vector3.new(0.05, 0.12, 0.56), CFrame.new(0, -0.32, -0.74) * CFrame.Angles(math.rad(-62), 0, 0), accent, Enum.Material.Neon, 0, nil, true)
-	elseif kind == "butterfly" then
-		makeCosmPart(group, Vector3.new(0.07, 0.1, 0.72), CFrame.new(0.07, 0, 0.34) * CFrame.Angles(0, math.rad(8), 0), gripCol, Enum.Material.Metal)
-		makeCosmPart(group, Vector3.new(0.07, 0.1, 0.72), CFrame.new(-0.07, 0, 0.34) * CFrame.Angles(0, math.rad(-8), 0), gripCol, Enum.Material.Metal)
-		makeCosmPart(group, Vector3.new(0.04, 0.12, 0.72), CFrame.new(0.08, 0, 0.34) * CFrame.Angles(0, math.rad(8), 0), accent, Enum.Material.Neon, 0, nil, true)
-		makeCosmPart(group, Vector3.new(0.05, 0.14, 0.88), CFrame.new(0, 0, -0.42), metal, Enum.Material.Metal)
-		tipPart = makeCosmPart(group, Vector3.new(0.03, 0.07, 0.92), CFrame.new(0, -0.05, -0.45), accent, Enum.Material.Neon, 0, nil, true)
-	elseif kind == "m9" then
-		makeCosmPart(group, Vector3.new(0.13, 0.15, 0.65), CFrame.new(0, 0, 0.32), gripCol, Enum.Material.SmoothPlastic)
-		makeCosmPart(group, Vector3.new(0.16, 0.36, 0.09), CFrame.new(0, 0.02, -0.02), metal, Enum.Material.Metal)
-		makeCosmPart(group, Vector3.new(0.06, 0.22, 1.05), CFrame.new(0, 0.02, -0.58), dark, Enum.Material.Metal)
-		tipPart = makeCosmPart(group, Vector3.new(0.04, 0.07, 1.08), CFrame.new(0, -0.08, -0.6), accent, Enum.Material.Neon, 0, nil, true)
+do
+	local function getOrCreateEffect(className, name, parent)
+		parent = parent or Lighting
+		local existing = parent:FindFirstChild(name)
+		if existing and existing:IsA(className) then return existing end
+		local obj = Instance.new(className)
+		obj.Name = name
+		obj.Parent = parent
+		return obj
 	end
 
-	if addTrail and tipPart then
-		local a0 = Instance.new("Attachment"); a0.Position = Vector3.new(0, 0.14, 0); a0.Parent = tipPart
-		local a1 = Instance.new("Attachment"); a1.Position = Vector3.new(0, -0.14, 0); a1.Parent = tipPart
-		local tr = Instance.new("Trail")
-		tr.Attachment0 = a0; tr.Attachment1 = a1; tr.FaceCamera = true; tr.LightEmission = 1; tr.Lifetime = 0.28; tr.MinLength = 0.04
-		tr.Color = ColorSequence.new(Color3.new(1, 1, 1), accent)
-		tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
-		tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
-		tr.Enabled = false
-		tr.Parent = tipPart
-		cosmData.HandTrail = tr
+	local FX = NV.FX
+	FX.atmosphere = getOrCreateEffect("Atmosphere", "NullVisuals_Atmosphere", Lighting)
+	FX.bloom = getOrCreateEffect("BloomEffect", "NullVisuals_Bloom", Lighting)
+	FX.colorCorrection = getOrCreateEffect("ColorCorrectionEffect", "NullVisuals_ColorCorrection", Lighting)
+	FX.sunRays = getOrCreateEffect("SunRaysEffect", "NullVisuals_SunRays", Lighting)
+	FX.depthOfField = getOrCreateEffect("DepthOfFieldEffect", "NullVisuals_DOF", Lighting)
+	FX.motionBlur = getOrCreateEffect("BlurEffect", "NullVisuals_MotionBlur", Lighting)
+	FX.clouds = getOrCreateEffect("Clouds", "NullVisuals_Clouds", terrain)
+	FX.starSky = nil
+
+	FX.motionBlur.Size = 0
+	FX.depthOfField.Enabled = false
+	FX.depthOfField.NearIntensity = 0
+	FX.depthOfField.FocusDistance = 65
+	FX.depthOfField.InFocusRadius = 55
+	FX.depthOfField.FarIntensity = 0.16
+
+	NV.Presets.Weather = {
+		Clear = { Key = "wClear", Accent = BRAND_PURPLE, AccentBg = BRAND_PURPLE_DARK, AmbientColor = ColorSequence.new(Color3.fromRGB(190, 130, 255), Color3.fromRGB(120, 200, 255)) },
+		Snow = { Key = "wSnow", Accent = Color3.fromRGB(103, 232, 249), AccentBg = Color3.fromRGB(18, 52, 62), AmbientColor = ColorSequence.new(Color3.fromRGB(215, 248, 255), Color3.fromRGB(125, 205, 255)) },
+		Leaves = { Key = "wLeaves", Accent = Color3.fromRGB(251, 146, 60), AccentBg = Color3.fromRGB(62, 34, 16), AmbientColor = ColorSequence.new(Color3.fromRGB(255, 200, 110), Color3.fromRGB(255, 140, 75)) },
+		Fog = { Key = "wFog", Accent = Color3.fromRGB(165, 180, 215), AccentBg = Color3.fromRGB(36, 44, 62), AmbientColor = ColorSequence.new(Color3.fromRGB(200, 215, 235), Color3.fromRGB(150, 170, 200)) },
+	}
+
+	NV.Presets.Sky = {
+		clear = { Key = "sClear", Cover = 0.22, Density = 0.35, Color = Color3.fromRGB(245, 248, 255), AtmoDens = 0.18, AtmoHaze = 0.8 },
+		clouds = { Key = "sClouds", Cover = 0.76, Density = 0.72, Color = Color3.fromRGB(195, 205, 220), AtmoDens = 0.3, AtmoHaze = 1.6 },
+		overcast = { Key = "sOvercast", Cover = 0.94, Density = 0.9, Color = Color3.fromRGB(130, 140, 160), AtmoDens = 0.42, AtmoHaze = 2.8 },
+		storm = { Key = "sStorm", Cover = 1.0, Density = 1.0, Color = Color3.fromRGB(72, 78, 98), AtmoDens = 0.5, AtmoHaze = 3.8 },
+	}
+
+	NV.Presets.Time = {
+		keep = { Key = "tKeep", ClockTime = nil },
+		day = { Key = "tDay", ClockTime = 13.5, Brightness = 2.6, Ambient = Color3.fromRGB(120, 128, 145), Outdoor = Color3.fromRGB(145, 152, 168) },
+		sunset = { Key = "tSunset", ClockTime = 17.7, Brightness = 2.1, Ambient = Color3.fromRGB(125, 92, 85), Outdoor = Color3.fromRGB(155, 115, 98) },
+		night = { Key = "tNight", ClockTime = 23.0, Brightness = 0.9, Ambient = Color3.fromRGB(48, 56, 82), Outdoor = Color3.fromRGB(62, 72, 102) },
+	}
+
+	NV.Presets.Palette = {
+		auto = { Key = "pAuto", Dot = Color3.fromRGB(168, 85, 247), Tint = Color3.fromRGB(255, 255, 255), Sat = 0.04, Con = 0.04 },
+		warm = { Key = "pWarm", Dot = Color3.fromRGB(251, 191, 36), Tint = Color3.fromRGB(255, 232, 205), Sat = 0.2, Con = 0.12 },
+		cold = { Key = "pCold", Dot = Color3.fromRGB(56, 189, 248), Tint = Color3.fromRGB(208, 230, 255), Sat = -0.08, Con = 0.14 },
+		cinema = { Key = "pCinema", Dot = Color3.fromRGB(100, 116, 139), Tint = Color3.fromRGB(235, 240, 232), Sat = -0.15, Con = 0.25 },
+		vibrant = { Key = "pVibrant", Dot = Color3.fromRGB(217, 70, 239), Tint = Color3.fromRGB(255, 248, 252), Sat = 0.38, Con = 0.18 },
+	}
+
+	local visualFolder = Instance.new("Folder")
+	visualFolder.Name = "NullVisualsEffects"
+	visualFolder.Parent = Workspace
+	FX.visualFolder = visualFolder
+
+	local function makeVolumePart(name, size, parent)
+		local p = Instance.new("Part")
+		p.Name = name; p.Size = size; p.Anchored = true; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false; p.Transparency = 1
+		p.Parent = parent or visualFolder
+		return p
+	end
+	FX.makeVolumePart = makeVolumePart
+
+	FX.nearVol = makeVolumePart("WeatherNearVol", Vector3.new(70, 34, 70))
+	FX.farVol = makeVolumePart("WeatherFarVol", Vector3.new(190, 48, 190))
+	FX.snowEmitters, FX.leafEmitters, FX.fogEmitters = {}, {}, {}
+
+	local function createSnow(parent, baseRate, sizeSeq, speedMin, speedMax)
+		local e = Instance.new("ParticleEmitter")
+		e.Enabled = false; e.Rate = baseRate; e.Lifetime = NumberRange.new(4.5, 7.5); e.Speed = NumberRange.new(speedMin, speedMax)
+		e.EmissionDirection = Enum.NormalId.Bottom; e.SpreadAngle = Vector2.new(28, 28); e.Drag = 0.25; e.RotSpeed = NumberRange.new(-80, 80); e.Rotation = NumberRange.new(0, 360)
+		e.LightEmission = 0.45; e.Size = sizeSeq
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.08), NumberSequenceKeypoint.new(0.85, 0.15), NumberSequenceKeypoint.new(1, 1) })
+		e.Color = ColorSequence.new(Color3.fromRGB(245, 252, 255), Color3.fromRGB(210, 236, 255))
+		e.Parent = parent
+		table.insert(FX.snowEmitters, { Emitter = e, BaseRate = baseRate, BaseMin = speedMin, BaseMax = speedMax })
+	end
+
+	local function createLeaves(parent, baseRate)
+		local e = Instance.new("ParticleEmitter")
+		e.Enabled = false; e.Rate = baseRate; e.Lifetime = NumberRange.new(4.5, 7.5); e.Speed = NumberRange.new(4, 8)
+		e.EmissionDirection = Enum.NormalId.Bottom; e.SpreadAngle = Vector2.new(35, 35); e.Drag = 0.35; e.Rotation = NumberRange.new(0, 360); e.Squash = NumberSequence.new(0.6)
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.28), NumberSequenceKeypoint.new(0.5, 0.52), NumberSequenceKeypoint.new(1, 0.22) })
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.05), NumberSequenceKeypoint.new(0.85, 0.1), NumberSequenceKeypoint.new(1, 1) })
+		e.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(240, 145, 45)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(215, 75, 40)), ColorSequenceKeypoint.new(1, Color3.fromRGB(250, 195, 65)) })
+		e.Parent = parent
+		table.insert(FX.leafEmitters, { Emitter = e, BaseRate = baseRate })
+	end
+
+	local function createFogMist(parent, baseRate)
+		local e = Instance.new("ParticleEmitter")
+		e.Enabled = false; e.Rate = baseRate; e.Lifetime = NumberRange.new(5.0, 8.0); e.Speed = NumberRange.new(1.5, 3.5)
+		e.SpreadAngle = Vector2.new(180, 20); e.Drag = 0.4; e.RotSpeed = NumberRange.new(-15, 15); e.Rotation = NumberRange.new(0, 360)
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 6), NumberSequenceKeypoint.new(0.5, 14), NumberSequenceKeypoint.new(1, 10) })
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.84), NumberSequenceKeypoint.new(0.7, 0.86), NumberSequenceKeypoint.new(1, 1) })
+		e.Color = ColorSequence.new(Color3.fromRGB(205, 218, 235))
+		e.Parent = parent
+		table.insert(FX.fogEmitters, { Emitter = e, BaseRate = baseRate })
+	end
+
+	local snowSeq = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.18, 0.32), NumberSequenceKeypoint.new(0.82, 0.24), NumberSequenceKeypoint.new(1, 0) })
+	createSnow(FX.nearVol, 170, snowSeq, 4.5, 8.5)
+	createSnow(FX.nearVol, 150, NumberSequence.new(0.14), 7.5, 12.0)
+	createSnow(FX.farVol, 320, snowSeq, 5.0, 9.0)
+	createLeaves(FX.nearVol, 50)
+	createLeaves(FX.farVol, 90)
+	createFogMist(FX.nearVol, 22)
+
+	FX.ambientPart = makeVolumePart("PlayerAuraEmitter", Vector3.new(6.5, 6.5, 6.5))
+	FX.ambientEmitter = Instance.new("ParticleEmitter")
+	FX.ambientEmitter.Enabled = state.particles; FX.ambientEmitter.Rate = 24; FX.ambientEmitter.Lifetime = NumberRange.new(1.6, 3.0); FX.ambientEmitter.Speed = NumberRange.new(0.4, 1.4)
+	FX.ambientEmitter.SpreadAngle = Vector2.new(180, 180); FX.ambientEmitter.LightEmission = 1; FX.ambientEmitter.Drag = 2.0
+	FX.ambientEmitter.RotSpeed = NumberRange.new(-90, 90); FX.ambientEmitter.Rotation = NumberRange.new(0, 360)
+	FX.ambientEmitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 0.24), NumberSequenceKeypoint.new(0.75, 0.18), NumberSequenceKeypoint.new(1, 0) })
+	FX.ambientEmitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.05), NumberSequenceKeypoint.new(0.8, 0.1), NumberSequenceKeypoint.new(1, 1) })
+	FX.ambientEmitter.Parent = FX.ambientPart
+
+	FX.playerHighlight = Instance.new("Highlight")
+	FX.playerHighlight.DepthMode = Enum.HighlightDepthMode.Occluded
+	FX.playerHighlight.FillColor = BRAND_PURPLE; FX.playerHighlight.FillTransparency = 0.88
+	FX.playerHighlight.OutlineColor = Color3.fromRGB(220, 185, 255); FX.playerHighlight.OutlineTransparency = 0
+	FX.playerHighlight.Enabled = state.playerGlow; FX.playerHighlight.Parent = visualFolder
+
+	FX.playerLightPart = makeVolumePart("PlayerGlowLight", Vector3.new(1, 1, 1))
+	FX.playerLight = Instance.new("PointLight")
+	FX.playerLight.Color = Color3.fromRGB(185, 135, 255); FX.playerLight.Brightness = 1.6; FX.playerLight.Range = 14
+	FX.playerLight.Enabled = state.playerGlow; FX.playerLight.Parent = FX.playerLightPart
+
+	local function bindCharacterGlow(char) if char then FX.playerHighlight.Adornee = char end end
+	bindCharacterGlow(player.Character)
+	player.CharacterAdded:Connect(bindCharacterGlow)
+
+	FX.orbitNodes = {}
+	local ORBIT_CONFIGS = {
+		{ fx = 2.1, fy = 1.6, fz = 2.4, rx = 3.2, ry = 2.4, rz = 3.2, phase = 0.0, col1 = Color3.fromRGB(235, 225, 255), col2 = BRAND_PURPLE },
+		{ fx = -2.5, fy = 1.9, fz = 1.8, rx = 2.8, ry = 2.2, rz = 3.4, phase = 1.5, col1 = Color3.fromRGB(180, 235, 255), col2 = Color3.fromRGB(99, 102, 241) },
+		{ fx = 1.7, fy = -2.3, fz = -2.1, rx = 3.5, ry = 1.9, rz = 2.9, phase = 3.1, col1 = Color3.fromRGB(255, 210, 255), col2 = Color3.fromRGB(192, 132, 252) },
+		{ fx = -1.9, fy = -1.7, fz = 2.7, rx = 2.6, ry = 2.6, rz = 2.8, phase = 4.6, col1 = Color3.fromRGB(140, 240, 255), col2 = Color3.fromRGB(139, 92, 246) },
+		{ fx = 2.8, fy = 1.3, fz = -1.9, rx = 3.1, ry = 2.1, rz = 3.1, phase = 5.4, col1 = Color3.fromRGB(255, 255, 255), col2 = BRAND_PURPLE },
+	}
+	for i, cfg in ipairs(ORBIT_CONFIGS) do
+		local node = makeVolumePart("OrbitRibbon_" .. i, Vector3.new(0.2, 0.2, 0.2))
+		local a0 = Instance.new("Attachment"); a0.Position = Vector3.new(0, 0.18, 0); a0.Parent = node
+		local a1 = Instance.new("Attachment"); a1.Position = Vector3.new(0, -0.18, 0); a1.Parent = node
+		local trail = Instance.new("Trail")
+		trail.Attachment0 = a0; trail.Attachment1 = a1; trail.FaceCamera = true; trail.LightEmission = 1; trail.Lifetime = 0.55; trail.MinLength = 0.05
+		trail.Color = ColorSequence.new(cfg.col1, cfg.col2)
+		trail.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.25, 1.0), NumberSequenceKeypoint.new(1, 0) })
+		trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.6, 0.3), NumberSequenceKeypoint.new(1, 1) })
+		trail.Enabled = state.orbitTrails; trail.Parent = node
+		table.insert(FX.orbitNodes, { Part = node, Trail = trail, Cfg = cfg })
 	end
 end
 
-local function rebuildCosmetics()
-	cosmFolder:ClearAllChildren()
-	cosmData.WingsL = {}
-	cosmData.WingsR = {}
-	cosmData.Hat = {}
-	cosmData.Back = {}
-	cosmData.Hand = {}
-	cosmData.Shoulder = {}
-	cosmData.AccentParts = {}
-	cosmData.HandTrail = nil
-	cosmLastAccent = nil
+-- === КЭШ РИГА ПЕРСОНАЖА + ASSETLOADER + 3D КОСМЕТИКА (UGC) ===
+local localRig = {
+	Char = nil,
+	Hum = nil,
+	Root = nil,
+	Torso = nil,
+	Head = nil,
+	RHand = nil,
+	LArm = nil,
+	Motors = {},
+	IsR6 = false,
+}
 
-	local accent = resolveCosmColor(0)
-	local dark = Color3.fromRGB(20, 22, 32)
-	local white = Color3.fromRGB(245, 248, 255)
+local nvExtra = {}
+local AssetLoader = { Cache = {} }
 
-	if state.cosmWings == "angel" then
-		for side = -1, 1, 2 do
-			local grp = (side == -1) and cosmData.WingsL or cosmData.WingsR
-			makeCosmPart(grp, Vector3.new(1.5, 0.24, 0.18), CFrame.new(side * 0.85, 0.55, 0.12) * CFrame.Angles(0, 0, math.rad(side * 24)), white, Enum.Material.Neon)
-			makeCosmPart(grp, Vector3.new(2.2, 0.34, 0.14), CFrame.new(side * 1.45, 0.72, 0.18) * CFrame.Angles(0, 0, math.rad(side * 16)), accent, Enum.Material.Neon, 0.08, nil, true)
-			makeCosmPart(grp, Vector3.new(1.9, 0.3, 0.12), CFrame.new(side * 1.35, 0.25, 0.22) * CFrame.Angles(0, 0, math.rad(side * -4)), white, Enum.Material.Neon, 0.12)
-			makeCosmPart(grp, Vector3.new(1.4, 0.26, 0.12), CFrame.new(side * 1.05, -0.22, 0.24) * CFrame.Angles(0, 0, math.rad(side * -22)), accent, Enum.Material.Neon, 0.18, nil, true)
+do
+	local Cosm = NV.Cosm
+	Cosm.Slots = {}
+	Cosm.InspectTimer = 0
+	Cosm.SwingTimer = 0
+	Cosm.DrawTimer = 0
+	Cosm.InspectBlend = 0
+	Cosm.LastAccent = nil
+	Cosm.SpinAngle = 0
+	local cosmBuildGen = 0
+
+	local cosmFolder = Instance.new("Folder")
+	cosmFolder.Name = "NullVisuals_Cosmetics"
+	cosmFolder.Parent = NV.FX.visualFolder
+	Cosm.Folder = cosmFolder
+
+	function localRig.refresh(char)
+		localRig.Char = char
+		table.clear(localRig.Motors)
+		if not char then
+			localRig.Hum = nil; localRig.Root = nil; localRig.Torso = nil
+			localRig.Head = nil; localRig.RHand = nil; localRig.LArm = nil
+			return
 		end
-	elseif state.cosmWings == "demon" then
-		for side = -1, 1, 2 do
-			local grp = (side == -1) and cosmData.WingsL or cosmData.WingsR
-			makeCosmPart(grp, Vector3.new(2.3, 0.16, 0.16), CFrame.new(side * 1.15, 0.75, 0.14) * CFrame.Angles(0, 0, math.rad(side * 26)), dark, Enum.Material.Metal)
-			makeCosmPart(grp, Vector3.new(2.1, 1.35, 0.06), CFrame.new(side * 1.28, 0.15, 0.2) * CFrame.Angles(0, 0, math.rad(side * 10)), accent, Enum.Material.Neon, 0.32, nil, true)
-			makeCosmPart(grp, Vector3.new(1.5, 0.12, 0.12), CFrame.new(side * 1.85, 0.1, 0.18) * CFrame.Angles(0, 0, math.rad(side * -38)), dark, Enum.Material.Metal)
-		end
-	elseif state.cosmWings == "cyber" then
-		for side = -1, 1, 2 do
-			local grp = (side == -1) and cosmData.WingsL or cosmData.WingsR
-			for k = 1, 3 do
-				local y = 0.85 - (k - 1) * 0.52
-				local len = 2.35 - (k - 1) * 0.38
-				makeCosmPart(grp, Vector3.new(len, 0.18, 0.08), CFrame.new(side * (0.75 + len * 0.45), y, 0.25 + k * 0.05) * CFrame.Angles(0, 0, math.rad(side * (20 - k * 12))), accent, Enum.Material.Neon, 0.05, nil, true)
-				makeCosmPart(grp, Vector3.new(0.42, 0.24, 0.12), CFrame.new(side * 0.7, y, 0.2), dark, Enum.Material.Metal)
-			end
-		end
-	elseif state.cosmWings == "eclipse" then
-		-- Крылья Затмения: тёмный каркас + острые неоновые перья
-		for side = -1, 1, 2 do
-			local grp = (side == -1) and cosmData.WingsL or cosmData.WingsR
-			makeCosmPart(grp, Vector3.new(2.5, 0.18, 0.14), CFrame.new(side * 1.25, 0.8, 0.14) * CFrame.Angles(0, 0, math.rad(side * 24)), dark, Enum.Material.Metal)
-			for k = 1, 4 do
-				local y = 0.72 - (k - 1) * 0.42
-				local len = 2.45 - (k - 1) * 0.32
-				makeCosmPart(grp, Vector3.new(len, 0.22, 0.07), CFrame.new(side * (0.7 + len * 0.42), y, 0.2 + k * 0.04) * CFrame.Angles(0, 0, math.rad(side * (16 - k * 11))), dark, Enum.Material.SmoothPlastic)
-				makeCosmPart(grp, Vector3.new(len * 0.96, 0.08, 0.09), CFrame.new(side * (0.72 + len * 0.42), y + 0.11, 0.2 + k * 0.04) * CFrame.Angles(0, 0, math.rad(side * (16 - k * 11))), accent, Enum.Material.Neon, 0.05, nil, true)
-			end
-		end
-	elseif state.cosmWings == "astralis" then
-		-- Астралис: парящие звёздно-неоновые сегменты
-		for side = -1, 1, 2 do
-			local grp = (side == -1) and cosmData.WingsL or cosmData.WingsR
-			for k = 1, 5 do
-				local ang = math.rad(side * (28 - k * 11))
-				local dist = 0.85 + k * 0.35
-				makeCosmPart(grp, Vector3.new(1.5 - k * 0.14, 0.16, 0.08), CFrame.new(side * dist, 0.95 - k * 0.34, 0.24) * CFrame.Angles(0, 0, ang), accent, Enum.Material.Neon, 0.08, nil, true)
-				makeCosmPart(grp, Vector3.new(0.18, 0.18, 0.18), CFrame.new(side * (dist + 0.65), 1.05 - k * 0.34, 0.24), white, Enum.Material.Neon, 0, Enum.PartType.Ball)
-			end
-		end
-	elseif state.cosmWings == "spider" then
-		-- Крылья Паука: 4 хитиновые суставчатые лапы с каждой стороны
-		for side = -1, 1, 2 do
-			local grp = (side == -1) and cosmData.WingsL or cosmData.WingsR
-			for k = 1, 4 do
-				local y = 0.65 - (k - 1) * 0.38
-				local seg1 = CFrame.new(side * 0.95, y + 0.25, 0.25) * CFrame.Angles(0, 0, math.rad(side * (32 - k * 12)))
-				makeCosmPart(grp, Vector3.new(1.45, 0.12, 0.12), seg1, dark, Enum.Material.Metal)
-				local seg2 = CFrame.new(side * 1.95, y - 0.15, 0.35) * CFrame.Angles(0, 0, math.rad(side * (-38 - k * 6)))
-				makeCosmPart(grp, Vector3.new(1.35, 0.09, 0.09), seg2, dark, Enum.Material.Metal)
-				makeCosmPart(grp, Vector3.new(0.28, 0.11, 0.11), CFrame.new(side * 2.38, y - 0.62, 0.38) * CFrame.Angles(0, 0, math.rad(side * -52)), accent, Enum.Material.Neon, 0, nil, true)
+		local hum = char:FindFirstChildOfClass("Humanoid") or char:WaitForChild("Humanoid", 5)
+		localRig.Hum = hum
+		localRig.IsR6 = hum and (hum.RigType == Enum.HumanoidRigType.R6) or false
+		localRig.Root = char:FindFirstChild("HumanoidRootPart") or char:WaitForChild("HumanoidRootPart", 5)
+		localRig.Torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or localRig.Root
+		localRig.Head = char:FindFirstChild("Head")
+		localRig.RHand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm") or localRig.Torso
+		localRig.LArm = char:FindFirstChild("LeftUpperArm") or char:FindFirstChild("Left Arm") or localRig.Torso
+		for _, d in ipairs(char:GetDescendants()) do
+			if d:IsA("Motor6D") and not d.Name:match("^NullCosm_") then
+				localRig.Motors[d.Name] = d
 			end
 		end
 	end
 
-	if state.cosmHat == "halo" then
-		for i = 0, 11 do
-			local ang = math.rad(i * 30)
-			makeCosmPart(cosmData.Hat, Vector3.new(0.14, 0.12, 0.42), CFrame.new(math.cos(ang) * 0.82, 1.15, math.sin(ang) * 0.82) * CFrame.Angles(0, -ang, 0), accent, Enum.Material.Neon, 0, nil, true)
+	local function resolveCosmColor(t)
+		if state.cosmColor == "rainbow" then
+			return Color3.fromHSV((t * 0.25) % 1, 0.85, 1)
 		end
-	elseif state.cosmHat == "blackhole_halo" then
-		makeCosmPart(cosmData.Hat, Vector3.new(0.55, 0.55, 0.55), CFrame.new(0, 1.35, 0), Color3.new(0, 0, 0), Enum.Material.SmoothPlastic, 0, Enum.PartType.Ball)
-		for i = 0, 15 do
-			local ang = math.rad(i * 22.5)
-			makeCosmPart(cosmData.Hat, Vector3.new(0.12, 0.07, 0.34), CFrame.new(math.cos(ang) * 0.72, 1.35, math.sin(ang) * 0.72) * CFrame.Angles(0, -ang, math.rad(14)), accent, Enum.Material.Neon, 0.08, nil, true)
+		local pr = NV.Presets.CosmColors[state.cosmColor]
+		return (pr and pr.Color) or BRAND_PURPLE
+	end
+	Cosm.resolveColor = resolveCosmColor
+
+	function AssetLoader.Load(assetId)
+		local key = tostring(assetId)
+		local cached = AssetLoader.Cache[key]
+		if cached then
+			return cached:Clone()
 		end
-	elseif state.cosmHat == "crown" then
-		local gold = Color3.fromRGB(251, 191, 36)
-		makeCosmPart(cosmData.Hat, Vector3.new(1.32, 0.26, 1.32), CFrame.new(0, 0.65, 0), gold, Enum.Material.Metal)
-		for i = 0, 4 do
-			local ang = math.rad(i * 72)
-			local x, z = math.cos(ang) * 0.56, math.sin(ang) * 0.56
-			makeCosmPart(cosmData.Hat, Vector3.new(0.18, 0.45, 0.18), CFrame.new(x, 0.92, z), gold, Enum.Material.Metal)
-			makeCosmPart(cosmData.Hat, Vector3.new(0.16, 0.16, 0.16), CFrame.new(x, 1.18, z), accent, Enum.Material.Neon, 0, Enum.PartType.Ball, true)
+		local obj = nil
+		local ok, objs = pcall(function()
+			return game:GetObjects("rbxassetid://" .. key)
+		end)
+		if ok and type(objs) == "table" and objs[1] then
+			obj = objs[1]
+		else
+			local numId = tonumber(assetId)
+			if numId then
+				local ok2, model = pcall(function()
+					return game:GetService("InsertService"):LoadAsset(numId)
+				end)
+				if ok2 and model then
+					obj = model:GetChildren()[1] or model
+				end
+			end
 		end
-	elseif state.cosmHat == "horns" then
-		for side = -1, 1, 2 do
-			makeCosmPart(cosmData.Hat, Vector3.new(0.22, 0.62, 0.22), CFrame.new(side * 0.46, 0.72, -0.25) * CFrame.Angles(math.rad(-22), 0, math.rad(side * -24)), dark, Enum.Material.Metal)
-			makeCosmPart(cosmData.Hat, Vector3.new(0.16, 0.56, 0.16), CFrame.new(side * 0.66, 1.16, -0.35) * CFrame.Angles(math.rad(-8), 0, math.rad(side * -10)), accent, Enum.Material.Neon, 0, nil, true)
-		end
-	elseif state.cosmHat == "tophat" then
-		makeCosmPart(cosmData.Hat, Vector3.new(0.14, 1.85, 1.85), CFrame.new(0, 0.62, 0) * CFrame.Angles(0, 0, math.rad(90)), dark, Enum.Material.SmoothPlastic, 0, Enum.PartType.Cylinder)
-		makeCosmPart(cosmData.Hat, Vector3.new(1.05, 1.18, 1.18), CFrame.new(0, 1.15, 0) * CFrame.Angles(0, 0, math.rad(90)), dark, Enum.Material.SmoothPlastic, 0, Enum.PartType.Cylinder)
-		makeCosmPart(cosmData.Hat, Vector3.new(0.18, 1.23, 1.23), CFrame.new(0, 0.78, 0) * CFrame.Angles(0, 0, math.rad(90)), accent, Enum.Material.Neon, 0, Enum.PartType.Cylinder, true)
+		if not obj then return nil end
+		AssetLoader.Cache[key] = obj:Clone()
+		return obj
 	end
 
-	if state.cosmBack ~= "none" then
-		buildWeaponInto(cosmData.Back, state.cosmBack, accent, false)
+	function AssetLoader.ExtractModel(obj, scaleFactor)
+		if not obj then return nil end
+		local model = Instance.new("Model")
+		model.Name = "NullCosm_Model"
+		local parts = {}
+		local handle = nil
+
+		if obj:IsA("Accessory") then
+			local h = obj:FindFirstChild("Handle")
+			if h and h:IsA("BasePart") then
+				h.Parent = model
+				handle = h
+				table.insert(parts, h)
+			end
+			obj:Destroy()
+		else
+			for _, d in ipairs(obj:GetDescendants()) do
+				if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("JointInstance") or d:IsA("WeldConstraint") then
+					d:Destroy()
+				end
+			end
+			if obj:IsA("BasePart") then
+				obj.Parent = model
+				handle = obj
+				table.insert(parts, obj)
+			else
+				for _, d in ipairs(obj:GetDescendants()) do
+					if d:IsA("BasePart") then
+						d.Parent = model
+						table.insert(parts, d)
+						if d.Name == "Handle" then handle = d end
+					end
+				end
+				obj:Destroy()
+			end
+		end
+
+		if #parts == 0 then
+			model:Destroy()
+			return nil
+		end
+		if not handle then
+			local maxVol = -1
+			for _, p in ipairs(parts) do
+				local v = p.Size.X * p.Size.Y * p.Size.Z
+				if v > maxVol then maxVol = v; handle = p end
+			end
+		end
+
+		local sc = scaleFactor or 1
+		local origin = handle.CFrame
+		for _, p in ipairs(parts) do
+			for _, ch in ipairs(p:GetChildren()) do
+				if ch:IsA("JointInstance") or ch:IsA("WeldConstraint") or ch:IsA("Attachment") or ch:IsA("Script") or ch:IsA("LocalScript") then
+					ch:Destroy()
+				elseif ch:IsA("SpecialMesh") then
+					ch.Scale *= sc
+				end
+			end
+			local rel = origin:ToObjectSpace(p.CFrame)
+			p.Size *= sc
+			p.CFrame = origin * CFrame.new(rel.Position * sc) * (rel - rel.Position)
+			p.Anchored = false
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.Massless = true
+			p.CastShadow = false
+			if p.Material == Enum.Material.Neon then
+				p.Material = Enum.Material.Metal
+			elseif p.Material == Enum.Material.Plastic then
+				p.Material = Enum.Material.SmoothPlastic
+			end
+		end
+
+		model.PrimaryPart = handle
+		return model
 	end
-	if state.cosmHand ~= "none" then
-		buildWeaponInto(cosmData.Hand, state.cosmHand, accent, true)
+
+	function AssetLoader.StyleOutline(model, accent)
+		local hl = Instance.new("Highlight")
+		hl.DepthMode = Enum.HighlightDepthMode.Occluded
+		hl.FillColor = accent
+		hl.FillTransparency = 0.85
+		hl.OutlineColor = accent
+		hl.OutlineTransparency = 0.25
+		hl.Adornee = model
+		hl.Parent = model
+		return hl
 	end
-	if state.cosmShoulder == "demon" then
-		-- Питомец Демон над левым плечом
-		makeCosmPart(cosmData.Shoulder, Vector3.new(0.45, 0.5, 0.45), CFrame.new(0, 0, 0), dark, Enum.Material.SmoothPlastic, 0, Enum.PartType.Ball)
-		makeCosmPart(cosmData.Shoulder, Vector3.new(0.1, 0.25, 0.1), CFrame.new(-0.14, 0.28, -0.05) * CFrame.Angles(0, 0, math.rad(18)), accent, Enum.Material.Neon, 0, nil, true)
-		makeCosmPart(cosmData.Shoulder, Vector3.new(0.1, 0.25, 0.1), CFrame.new(0.14, 0.28, -0.05) * CFrame.Angles(0, 0, math.rad(-18)), accent, Enum.Material.Neon, 0, nil, true)
-		makeCosmPart(cosmData.Shoulder, Vector3.new(0.08, 0.08, 0.08), CFrame.new(-0.1, 0.05, -0.22), accent, Enum.Material.Neon, 0, Enum.PartType.Ball, true)
-		makeCosmPart(cosmData.Shoulder, Vector3.new(0.08, 0.08, 0.08), CFrame.new(0.1, 0.05, -0.22), accent, Enum.Material.Neon, 0, Enum.PartType.Ball, true)
-		makeCosmPart(cosmData.Shoulder, Vector3.new(0.42, 0.26, 0.05), CFrame.new(-0.34, 0.08, 0.14) * CFrame.Angles(0, math.rad(25), math.rad(-14)), accent, Enum.Material.Neon, 0.25, nil, true)
-		makeCosmPart(cosmData.Shoulder, Vector3.new(0.42, 0.26, 0.05), CFrame.new(0.34, 0.08, 0.14) * CFrame.Angles(0, math.rad(-25), math.rad(14)), accent, Enum.Material.Neon, 0.25, nil, true)
+
+	function AssetLoader.AttachMotor(model, targetBone, offsetCF, accent, addTrail, isDualWing, nameTag)
+		local primary = model.PrimaryPart
+		if not primary or not targetBone or not targetBone.Parent then
+			model:Destroy()
+			return nil
+		end
+		for _, p in ipairs(model:GetChildren()) do
+			if p:IsA("BasePart") and p ~= primary then
+				local wc = Instance.new("WeldConstraint")
+				wc.Part0 = primary; wc.Part1 = p; wc.Parent = primary
+			end
+		end
+		primary.CFrame = targetBone.CFrame * offsetCF
+		model.Parent = cosmFolder
+
+		local m = Instance.new("Motor6D")
+		m.Name = "NullCosm_" .. (nameTag or "Joint")
+		m.Part0 = targetBone; m.Part1 = primary; m.C0 = offsetCF; m.C1 = CFrame.new()
+		m.Parent = primary
+
+		local extraMotors = nil
+		if isDualWing then
+			local mR = Instance.new("Motor6D")
+			mR.Name = "NullCosm_WingLag"; mR.Part0 = primary; mR.Part1 = primary; mR.Parent = primary
+			extraMotors = { L = m, R = mR }
+		end
+
+		local tr = nil
+		if addTrail then
+			local sz = math.max(primary.Size.Y, primary.Size.Z, 1.2)
+			local a0 = Instance.new("Attachment"); a0.Position = Vector3.new(0, sz * 0.4, 0); a0.Parent = primary
+			local a1 = Instance.new("Attachment"); a1.Position = Vector3.new(0, -sz * 0.4, 0); a1.Parent = primary
+			tr = Instance.new("Trail")
+			tr.Attachment0 = a0; tr.Attachment1 = a1; tr.FaceCamera = true; tr.LightEmission = 0.9; tr.Lifetime = 0.28; tr.MinLength = 0.04
+			tr.Color = ColorSequence.new(Color3.fromRGB(168, 85, 247), Color3.fromRGB(236, 72, 153))
+			tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.85), NumberSequenceKeypoint.new(1, 0) })
+			tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.22), NumberSequenceKeypoint.new(1, 1) })
+			tr.Enabled = false; tr.Parent = primary
+		end
+
+		local hl = AssetLoader.StyleOutline(model, accent)
+		return {
+			Model = model,
+			Motor = m,
+			BaseC0 = offsetCF,
+			Highlight = hl,
+			Trail = tr,
+			ExtraMotors = extraMotors,
+		}
+	end
+
+	local function clearCosmSlot(slotName)
+		local s = Cosm.Slots[slotName]
+		if s then
+			if s.Motor then s.Motor:Destroy() end
+			if s.Model then s.Model:Destroy() end
+			Cosm.Slots[slotName] = nil
+		end
+	end
+	Cosm.clearSlot = clearCosmSlot
+
+	function Cosm.rebuild()
+		cosmBuildGen += 1
+		local myGen = cosmBuildGen
+		for k in pairs(Cosm.Slots) do clearCosmSlot(k) end
+		cosmFolder:ClearAllChildren()
+		Cosm.LastAccent = nil
+
+		local char = localRig.Char
+		if not char then return end
+		local baseScale = state.cosmScale * (state.miniChar and 0.58 or 1.0)
+		local isR6 = localRig.IsR6
+
+		local function spawnSlot(slotKey, cfg, addTrail, isWing, isBlackHole)
+			if not cfg then return end
+			task.spawn(function()
+				local raw = AssetLoader.Load(cfg.Id)
+				if myGen ~= cosmBuildGen or not localRig.Char or localRig.Char ~= char then
+					if raw then raw:Destroy() end
+					return
+				end
+				local boneName = isR6 and (cfg.R6Bone or cfg.Bone) or cfg.Bone
+				local targetBone = char:FindFirstChild(boneName) or localRig.Torso
+				if not targetBone then
+					if raw then raw:Destroy() end
+					return
+				end
+				local model = AssetLoader.ExtractModel(raw, baseScale * (cfg.Scale or 1.0))
+				if not model then return end
+				if myGen ~= cosmBuildGen or not targetBone.Parent then
+					model:Destroy(); return
+				end
+				local off = (isR6 and cfg.R6Offset) and cfg.R6Offset or cfg.Offset
+				local scaledOff = CFrame.new(off.Position * baseScale) * (off - off.Position)
+				local slot = AssetLoader.AttachMotor(model, targetBone, scaledOff, resolveCosmColor(os.clock()), addTrail, isWing, slotKey)
+				if slot then
+					slot.Config = cfg
+					Cosm.Slots[slotKey] = slot
+					if cfg.Balisong then Cosm.DrawTimer = 0.45 end
+					if isBlackHole and model.PrimaryPart then
+						local pe = Instance.new("ParticleEmitter")
+						pe.Rate = 16; pe.Lifetime = NumberRange.new(0.8, 1.5); pe.Speed = NumberRange.new(0.3, 1.0)
+						pe.SpreadAngle = Vector2.new(180, 180); pe.LightEmission = 0.9; pe.Drag = 1.8
+						pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.14), NumberSequenceKeypoint.new(1, 0) })
+						pe.Color = ColorSequence.new(Color3.fromRGB(168, 85, 247), Color3.fromRGB(76, 29, 149))
+						pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) })
+						pe.Parent = model.PrimaryPart
+					end
+				end
+			end)
+		end
+
+		if state.cosmWings ~= "none" then spawnSlot("Wings", CosmeticAssets.Wings[state.cosmWings], false, true, false) end
+		if state.cosmHat ~= "none" then spawnSlot("Hats", CosmeticAssets.Hats[state.cosmHat], false, false, state.cosmHat == "blackhole_halo") end
+		if state.cosmShoulder ~= "none" then spawnSlot("Shoulder", CosmeticAssets.Shoulder[state.cosmShoulder], false, false, false) end
+		if state.cosmBack ~= "none" then spawnSlot("Back", CosmeticAssets.Back[state.cosmBack], false, false, false) end
+		if state.cosmHand ~= "none" then spawnSlot("Hand", CosmeticAssets.Hand[state.cosmHand], true, false, false) end
 	end
 end
 
 -- === ОПТИМИЗАЦИЯ МИРА И FASTFLAGS ===
-local savedMaterials = setmetatable({}, { __mode = "k" })
-local savedTextures = setmetatable({}, { __mode = "k" })
-local savedWorldFx = setmetatable({}, { __mode = "k" })
-local origQualityLevel = nil
-local appliedFFlagCount = 0
+do
+	local FPS = NV.FPS
+	local savedMaterials = setmetatable({}, { __mode = "k" })
+	local savedTextures = setmetatable({}, { __mode = "k" })
+	local savedWorldFx = setmetatable({}, { __mode = "k" })
+	local origQualityLevel = nil
+	local appliedFFlagCount = 0
 
-local function hasSetFFlag()
-	return type(setfflag) == "function"
-end
+	function FPS.hasSetFFlag() return type(setfflag) == "function" end
+	function FPS.getAppliedCount() return appliedFFlagCount end
 
-local function applyFFlag(name, val)
-	if not hasSetFFlag() then return false end
-	local ok = pcall(setfflag, name, tostring(val))
-	if ok then appliedFFlagCount += 1 end
-	return ok
-end
+	function FPS.applyFFlag(name, val)
+		if not FPS.hasSetFFlag() then return false end
+		local ok = pcall(setfflag, name, tostring(val))
+		if ok then appliedFFlagCount += 1 end
+		return ok
+	end
 
-local function applyFFlagList(list)
-	if not hasSetFFlag() then return 0 end
-	local okCount = 0
-	for _, pair in ipairs(list) do
-		if pcall(setfflag, pair[1], tostring(pair[2])) then
-			okCount += 1
+	function FPS.applyFFlagList(list)
+		if not FPS.hasSetFFlag() then return 0 end
+		local okCount = 0
+		for _, pair in ipairs(list) do
+			if pcall(setfflag, pair[1], tostring(pair[2])) then okCount += 1 end
 		end
+		appliedFFlagCount += okCount
+		return okCount
 	end
-	appliedFFlagCount += okCount
-	return okCount
-end
 
-local function applyFpsCap(cap)
-	if type(setfpscap) == "function" then
-		pcall(setfpscap, cap)
+	function FPS.applyFpsCap(cap)
+		if type(setfpscap) == "function" then pcall(setfpscap, cap) end
+		if FPS.hasSetFFlag() and cap > 0 then pcall(setfflag, "DFIntTaskSchedulerTargetFps", tostring(cap)) end
 	end
-	if hasSetFFlag() and cap > 0 then
-		pcall(setfflag, "DFIntTaskSchedulerTargetFps", tostring(cap))
-	end
-end
 
-local function applyLowTextures(enable)
-	if enable then
-		for _, inst in ipairs(Workspace:GetDescendants()) do
-			if not inst:IsDescendantOf(visualFolder) then
-				if inst:IsA("BasePart") and not inst:IsA("Terrain") then
-					if savedMaterials[inst] == nil then savedMaterials[inst] = inst.Material end
-					inst.Material = Enum.Material.SmoothPlastic
-				elseif inst:IsA("Decal") or inst:IsA("Texture") then
-					if savedTextures[inst] == nil then savedTextures[inst] = inst.Transparency end
-					inst.Transparency = 1
+	function FPS.applyLowTextures(enable)
+		local vf = NV.FX.visualFolder
+		if enable then
+			for _, inst in ipairs(Workspace:GetDescendants()) do
+				if not inst:IsDescendantOf(vf) then
+					if inst:IsA("BasePart") and not inst:IsA("Terrain") then
+						if savedMaterials[inst] == nil then savedMaterials[inst] = inst.Material end
+						inst.Material = Enum.Material.SmoothPlastic
+					elseif inst:IsA("Decal") or inst:IsA("Texture") then
+						if savedTextures[inst] == nil then savedTextures[inst] = inst.Transparency end
+						inst.Transparency = 1
+					end
 				end
 			end
+		else
+			for inst, mat in pairs(savedMaterials) do if inst and inst.Parent then inst.Material = mat end end
+			table.clear(savedMaterials)
+			for inst, tr in pairs(savedTextures) do if inst and inst.Parent then inst.Transparency = tr end end
+			table.clear(savedTextures)
 		end
-	else
-		for inst, mat in pairs(savedMaterials) do
-			if inst and inst.Parent then inst.Material = mat end
-		end
-		table.clear(savedMaterials)
-		for inst, tr in pairs(savedTextures) do
-			if inst and inst.Parent then inst.Transparency = tr end
-		end
-		table.clear(savedTextures)
 	end
-end
 
-local function applyNoWorldFx(enable)
-	if enable then
-		for _, inst in ipairs(Workspace:GetDescendants()) do
-			if not inst:IsDescendantOf(visualFolder) then
-				if inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Beam") or inst:IsA("Fire") or inst:IsA("Smoke") or inst:IsA("Sparkles") then
-					if savedWorldFx[inst] == nil then savedWorldFx[inst] = inst.Enabled end
-					inst.Enabled = false
+	function FPS.applyNoWorldFx(enable)
+		local vf = NV.FX.visualFolder
+		if enable then
+			for _, inst in ipairs(Workspace:GetDescendants()) do
+				if not inst:IsDescendantOf(vf) then
+					if inst:IsA("ParticleEmitter") or inst:IsA("Trail") or inst:IsA("Beam") or inst:IsA("Fire") or inst:IsA("Smoke") or inst:IsA("Sparkles") then
+						if savedWorldFx[inst] == nil then savedWorldFx[inst] = inst.Enabled end
+						inst.Enabled = false
+					end
 				end
 			end
+		else
+			for inst, en in pairs(savedWorldFx) do if inst and inst.Parent then inst.Enabled = en end end
+			table.clear(savedWorldFx)
 		end
-	else
-		for inst, en in pairs(savedWorldFx) do
-			if inst and inst.Parent then inst.Enabled = en end
+	end
+
+	function FPS.applyOptimizations()
+		Lighting.GlobalShadows = state.fpsNoShadows and false or NV.Orig.Lighting.GlobalShadows
+		local ow = NV.Orig.Water
+		if state.fpsLowWater then
+			terrain.WaterWaveSize = 0; terrain.WaterWaveSpeed = 0; terrain.WaterReflectance = 0; terrain.WaterTransparency = 1
+		else
+			terrain.WaterWaveSize = ow.WaterWaveSize; terrain.WaterWaveSpeed = ow.WaterWaveSpeed; terrain.WaterReflectance = ow.WaterReflectance; terrain.WaterTransparency = ow.WaterTransparency
 		end
-		table.clear(savedWorldFx)
+		pcall(function()
+			local rSettings = settings().Rendering
+			if state.fpsMinQuality then
+				if origQualityLevel == nil then origQualityLevel = rSettings.QualityLevel end
+				rSettings.QualityLevel = Enum.QualityLevel.Level01
+			elseif origQualityLevel ~= nil then
+				rSettings.QualityLevel = origQualityLevel; origQualityLevel = nil
+			end
+		end)
+		pcall(function() RunService:Set3dRenderingEnabled(not state.fpsDisable3D) end)
+		if state.fpsCap > 0 then FPS.applyFpsCap(state.fpsCap) end
 	end
 end
 
-local function applyFpsOptimizations()
-	Lighting.GlobalShadows = state.fpsNoShadows and false or ORIG_LIGHTING.GlobalShadows
+-- === ESP КОНТЕЙНЕР, АВРОРА, ЧЁРНАЯ ДЫРА И applyAllVisuals ===
+do
+	local FX = NV.FX
+	local ESP = NV.ESP
+	local espFolder = Instance.new("Folder")
+	espFolder.Name = "NullVisuals_ESP"; espFolder.Parent = FX.visualFolder
+	ESP.Folder = espFolder
+	ESP.Entries = {}
+	ESP.WasEnabled = false
 
-	if state.fpsLowWater then
-		terrain.WaterWaveSize = 0
-		terrain.WaterWaveSpeed = 0
-		terrain.WaterReflectance = 0
-		terrain.WaterTransparency = 1
-	else
-		terrain.WaterWaveSize = ORIG_WATER.WaterWaveSize
-		terrain.WaterWaveSpeed = ORIG_WATER.WaterWaveSpeed
-		terrain.WaterReflectance = ORIG_WATER.WaterReflectance
-		terrain.WaterTransparency = ORIG_WATER.WaterTransparency
-	end
-
-	pcall(function()
-		local rSettings = settings().Rendering
-		if state.fpsMinQuality then
-			if origQualityLevel == nil then origQualityLevel = rSettings.QualityLevel end
-			rSettings.QualityLevel = Enum.QualityLevel.Level01
-		elseif origQualityLevel ~= nil then
-			rSettings.QualityLevel = origQualityLevel
-			origQualityLevel = nil
-		end
-	end)
-
-	pcall(function()
-		RunService:Set3dRenderingEnabled(not state.fpsDisable3D)
-	end)
-
-	if state.fpsCap > 0 then applyFpsCap(state.fpsCap) end
-end
-
--- === ESP КОНТЕЙНЕР И СИСТЕМА ИГРОКОВ ===
-local espFolder = Instance.new("Folder")
-espFolder.Name = "NullVisuals_ESP"
-espFolder.Parent = visualFolder
-
-local espEntries = {}
-local espWasEnabled = false
-local ESP_ORBIT_CFG = {
-	{ fx = 2.2, fy = 1.7, fz = 2.3, rx = 2.7, ry = 2.0, rz = 2.7, phase = 0.0 },
-	{ fx = -2.4, fy = -1.6, fz = 2.1, rx = 2.5, ry = 1.8, rz = 2.9, phase = 3.14 },
-}
-
-local function destroyEspEntry(other)
-	local e = espEntries[other]
-	if not e then return end
-	if e.Folder then e.Folder:Destroy() end
-	espEntries[other] = nil
-end
-
-local function hideEspEntry(entry)
-	if not entry.Active then return end
-	entry.Active = false
-	entry.Highlight.Enabled = false
-	entry.Billboard.Enabled = false
-	entry.SparkEmit.Enabled = false
-	entry.PointLight.Enabled = false
-	for _, orb in ipairs(entry.Orbits) do
-		orb.Trail.Enabled = false
-	end
-end
-
-local function createEspEntry(other)
-	if other == player or espEntries[other] then return end
-	local f = Instance.new("Folder")
-	f.Name = "ESP_" .. other.Name
-	f.Parent = espFolder
-
-	local hl = Instance.new("Highlight")
-	hl.Enabled = false
-	hl.Parent = f
-
-	local bb = Instance.new("BillboardGui")
-	bb.Name = "InfoTag"
-	bb.Size = UDim2.fromOffset(170, 38)
-	bb.StudsOffset = Vector3.new(0, 3.1, 0)
-	bb.AlwaysOnTop = true
-	bb.Enabled = false
-	bb.Parent = f
-
-	local bg = Instance.new("Frame")
-	bg.Size = UDim2.fromScale(1, 1)
-	bg.BackgroundColor3 = Color3.fromRGB(11, 13, 22)
-	bg.BackgroundTransparency = 0.22
-	bg.BorderSizePixel = 0
-	bg.Parent = bb
-	local bgCorner = Instance.new("UICorner"); bgCorner.CornerRadius = UDim.new(0, 8); bgCorner.Parent = bg
-	local bgStroke = Instance.new("UIStroke"); bgStroke.Thickness = 1.2; bgStroke.Transparency = 0.25; bgStroke.Color = BRAND_PURPLE; bgStroke.Parent = bg
-
-	local nameLbl = Instance.new("TextLabel")
-	nameLbl.Size = UDim2.new(1, -10, 0, 17)
-	nameLbl.Position = UDim2.fromOffset(5, 2)
-	nameLbl.BackgroundTransparency = 1
-	nameLbl.Font = Enum.Font.GothamBold
-	nameLbl.TextSize = 12
-	nameLbl.TextColor3 = Color3.fromRGB(244, 246, 252)
-	nameLbl.TextStrokeTransparency = 0.6
-	nameLbl.Text = other.DisplayName
-	nameLbl.Parent = bg
-
-	local metaLbl = Instance.new("TextLabel")
-	metaLbl.Size = UDim2.new(1, -10, 0, 14)
-	metaLbl.Position = UDim2.fromOffset(5, 20)
-	metaLbl.BackgroundTransparency = 1
-	metaLbl.Font = Enum.Font.Code
-	metaLbl.TextSize = 10
-	metaLbl.TextColor3 = Color3.fromRGB(168, 180, 205)
-	metaLbl.Text = "100 HP • 0m"
-	metaLbl.Parent = bg
-
-	local sparkPart = makeVolumePart("ESPSpark_" .. other.Name, Vector3.new(5.5, 5.5, 5.5), f)
-	local sparkEmit = Instance.new("ParticleEmitter")
-	sparkEmit.Enabled = false; sparkEmit.Rate = 18; sparkEmit.Lifetime = NumberRange.new(1.3, 2.4); sparkEmit.Speed = NumberRange.new(0.4, 1.3)
-	sparkEmit.SpreadAngle = Vector2.new(180, 180); sparkEmit.LightEmission = 1; sparkEmit.Drag = 2.0
-	sparkEmit.RotSpeed = NumberRange.new(-90, 90); sparkEmit.Rotation = NumberRange.new(0, 360)
-	sparkEmit.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 0.22), NumberSequenceKeypoint.new(0.75, 0.16), NumberSequenceKeypoint.new(1, 0) })
-	sparkEmit.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.08), NumberSequenceKeypoint.new(0.8, 0.15), NumberSequenceKeypoint.new(1, 1) })
-	sparkEmit.Parent = sparkPart
-
-	local lightPart = makeVolumePart("ESPLight_" .. other.Name, Vector3.new(1, 1, 1), f)
-	local pLight = Instance.new("PointLight")
-	pLight.Brightness = 1.4; pLight.Range = 12; pLight.Enabled = false; pLight.Parent = lightPart
-
-	local orbits = {}
-	for i, cfg in ipairs(ESP_ORBIT_CFG) do
-		local node = makeVolumePart("ESPOrbit_" .. i, Vector3.new(0.2, 0.2, 0.2), f)
-		local a0 = Instance.new("Attachment"); a0.Position = Vector3.new(0, 0.15, 0); a0.Parent = node
-		local a1 = Instance.new("Attachment"); a1.Position = Vector3.new(0, -0.15, 0); a1.Parent = node
-		local tr = Instance.new("Trail")
-		tr.Attachment0 = a0; tr.Attachment1 = a1; tr.FaceCamera = true; tr.LightEmission = 1; tr.Lifetime = 0.45; tr.MinLength = 0.05
-		tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.25, 1.0), NumberSequenceKeypoint.new(1, 0) })
-		tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.08), NumberSequenceKeypoint.new(0.6, 0.35), NumberSequenceKeypoint.new(1, 1) })
-		tr.Enabled = false; tr.Parent = node
-		table.insert(orbits, { Part = node, Trail = tr, Cfg = cfg })
-	end
-
-	espEntries[other] = {
-		Folder = f,
-		Highlight = hl,
-		Billboard = bb,
-		Stroke = bgStroke,
-		NameLbl = nameLbl,
-		MetaLbl = metaLbl,
-		SparkPart = sparkPart,
-		SparkEmit = sparkEmit,
-		LightPart = lightPart,
-		PointLight = pLight,
-		Orbits = orbits,
-		Active = false,
-		LastColor = nil,
-		LastMeta = "",
+	local ESP_ORBIT_CFG = {
+		{ fx = 2.2, fy = 1.7, fz = 2.3, rx = 2.7, ry = 2.0, rz = 2.7, phase = 0.0 },
+		{ fx = -2.4, fy = -1.6, fz = 2.1, rx = 2.5, ry = 1.8, rz = 2.9, phase = 3.14 },
 	}
-end
 
-for _, p in ipairs(Players:GetPlayers()) do createEspEntry(p) end
-Players.PlayerAdded:Connect(createEspEntry)
-Players.PlayerRemoving:Connect(destroyEspEntry)
-
-local auroraFolder = Instance.new("Folder"); auroraFolder.Name = "AuroraBorealis"; auroraFolder.Parent = visualFolder
-local auroraBands = {}
-local AURORA_DEFS = {
-	{ Offset = Vector3.new(-90, 125, -160), Span = 260, Width = 46, Phase = 0.0, C1 = Color3.fromRGB(45, 255, 175), C2 = Color3.fromRGB(130, 85, 255) },
-	{ Offset = Vector3.new(40, 145, -210), Span = 300, Width = 55, Phase = 2.1, C1 = Color3.fromRGB(56, 220, 255), C2 = Color3.fromRGB(190, 75, 255) },
-	{ Offset = Vector3.new(-30, 135, 175), Span = 250, Width = 44, Phase = 4.2, C1 = Color3.fromRGB(80, 255, 160), C2 = Color3.fromRGB(99, 102, 241) },
-}
-for i, def in ipairs(AURORA_DEFS) do
-	local p0 = makeVolumePart("AuroraA_" .. i, Vector3.new(1, 1, 1), auroraFolder)
-	local p1 = makeVolumePart("AuroraB_" .. i, Vector3.new(1, 1, 1), auroraFolder)
-	local a0 = Instance.new("Attachment"); a0.Orientation = Vector3.new(0, 0, 90); a0.Parent = p0
-	local a1 = Instance.new("Attachment"); a1.Orientation = Vector3.new(0, 0, 90); a1.Parent = p1
-	local beam = Instance.new("Beam")
-	beam.Attachment0 = a0; beam.Attachment1 = a1; beam.Width0 = def.Width; beam.Width1 = def.Width * 1.15
-	beam.LightEmission = 1; beam.Segments = 28; beam.FaceCamera = false
-	beam.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, def.C1), ColorSequenceKeypoint.new(0.5, def.C2), ColorSequenceKeypoint.new(1, def.C1) })
-	beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.45), NumberSequenceKeypoint.new(0.5, 0.3), NumberSequenceKeypoint.new(0.75, 0.45), NumberSequenceKeypoint.new(1, 1) })
-	beam.Enabled = state.aurora; beam.Parent = p0
-	table.insert(auroraBands, { P0 = p0, P1 = p1, Beam = beam, Def = def })
-end
-
-local bhModel = Instance.new("Model"); bhModel.Name = "SkyBlackHole"; bhModel.Parent = visualFolder
-local bhCore = Instance.new("Part"); bhCore.Shape = Enum.PartType.Ball; bhCore.Size = Vector3.new(26, 26, 26); bhCore.Anchored = true; bhCore.CanCollide = false; bhCore.CanQuery = false; bhCore.CanTouch = false; bhCore.CastShadow = false; bhCore.Material = Enum.Material.SmoothPlastic; bhCore.Color = Color3.new(0, 0, 0); bhCore.Transparency = 1; bhCore.Parent = bhModel
-local bhHalo = Instance.new("Part"); bhHalo.Shape = Enum.PartType.Ball; bhHalo.Size = Vector3.new(28.2, 28.2, 28.2); bhHalo.Anchored = true; bhHalo.CanCollide = false; bhHalo.CanQuery = false; bhHalo.CanTouch = false; bhHalo.CastShadow = false; bhHalo.Material = Enum.Material.Neon; bhHalo.Color = BRAND_PURPLE; bhHalo.Transparency = 1; bhHalo.Parent = bhModel
-local bhDisk1 = Instance.new("Part"); bhDisk1.Size = Vector3.new(1, 1, 1); bhDisk1.Anchored = true; bhDisk1.CanCollide = false; bhDisk1.CanQuery = false; bhDisk1.CanTouch = false; bhDisk1.CastShadow = false; bhDisk1.Material = Enum.Material.Neon; bhDisk1.Color = Color3.fromRGB(195, 130, 255); bhDisk1.Transparency = 1
-local dMesh1 = Instance.new("SpecialMesh"); dMesh1.MeshType = Enum.MeshType.Sphere; dMesh1.Scale = Vector3.new(64, 0.8, 64); dMesh1.Parent = bhDisk1; bhDisk1.Parent = bhModel
-local bhDisk2 = Instance.new("Part"); bhDisk2.Size = Vector3.new(1, 1, 1); bhDisk2.Anchored = true; bhDisk2.CanCollide = false; bhDisk2.CanQuery = false; bhDisk2.CanTouch = false; bhDisk2.CastShadow = false; bhDisk2.Material = Enum.Material.Neon; bhDisk2.Color = Color3.fromRGB(95, 195, 255); bhDisk2.Transparency = 1
-local dMesh2 = Instance.new("SpecialMesh"); dMesh2.MeshType = Enum.MeshType.Sphere; dMesh2.Scale = Vector3.new(84, 0.35, 84); dMesh2.Parent = bhDisk2; bhDisk2.Parent = bhModel
-local bhSparks = Instance.new("ParticleEmitter"); bhSparks.Enabled = false; bhSparks.Rate = 45; bhSparks.Lifetime = NumberRange.new(1.5, 3.0); bhSparks.Speed = NumberRange.new(8, 18); bhSparks.SpreadAngle = Vector2.new(180, 25); bhSparks.LightEmission = 1; bhSparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4), NumberSequenceKeypoint.new(1, 0) }); bhSparks.Color = ColorSequence.new(Color3.fromRGB(230, 180, 255), Color3.fromRGB(90, 170, 255)); bhSparks.Parent = bhDisk1
-
-local function applyAllVisuals()
-	local meta = WEATHER_META[state.weather]
-	local sky = SKY_PRESETS[state.skyMode]
-	local tPreset = TIME_PRESETS[state.timeMode]
-	local pal = PALETTE_PRESETS[state.palette]
-	local ti = TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-
-	if state.timeMode == "keep" then
-		TweenService:Create(Lighting, ti, { ClockTime = ORIG_LIGHTING.ClockTime, Brightness = ORIG_LIGHTING.Brightness * (state.ultraMode and 1.15 or 1.0), Ambient = ORIG_LIGHTING.Ambient, OutdoorAmbient = ORIG_LIGHTING.OutdoorAmbient }):Play()
-	else
-		TweenService:Create(Lighting, ti, { ClockTime = tPreset.ClockTime, Brightness = tPreset.Brightness * (state.ultraMode and 1.15 or 1.0), Ambient = tPreset.Ambient, OutdoorAmbient = tPreset.Outdoor }):Play()
+	function ESP.destroyEntry(other)
+		local e = ESP.Entries[other]
+		if not e then return end
+		if e.Folder then e.Folder:Destroy() end
+		ESP.Entries[other] = nil
 	end
 
-	clouds.Enabled = true
-	TweenService:Create(clouds, ti, { Cover = sky.Cover, Density = sky.Density, Color = sky.Color }):Play()
+	function ESP.hideEntry(entry)
+		if not entry.Active then return end
+		entry.Active = false
+		entry.Highlight.Enabled = false
+		entry.Billboard.Enabled = false
+		entry.SparkEmit.Enabled = false
+		entry.PointLight.Enabled = false
+		for _, orb in ipairs(entry.Orbits) do orb.Trail.Enabled = false end
+	end
 
-	local isFog = (state.weather == "Fog")
-	TweenService:Create(atmosphere, ti, { Density = isFog and 0.68 or sky.AtmoDens, Haze = isFog and 6.5 or sky.AtmoHaze, Offset = isFog and 0.15 or 0.25, Color = isFog and Color3.fromRGB(195, 210, 230) or sky.Color, Glare = state.ultraMode and 0.45 or 0.08 }):Play()
-	Lighting.FogStart = isFog and 12 or ORIG_LIGHTING.FogStart
-	Lighting.FogEnd = isFog and 145 or ORIG_LIGHTING.FogEnd
-
-	Lighting.EnvironmentSpecularScale = state.ultraMode and 1.0 or ORIG_LIGHTING.EnvironmentSpecularScale
-	Lighting.EnvironmentDiffuseScale = state.ultraMode and 1.0 or ORIG_LIGHTING.EnvironmentDiffuseScale
-	Lighting.ShadowSoftness = state.ultraMode and 0.15 or ORIG_LIGHTING.ShadowSoftness
-	Lighting.ExposureCompensation = state.ultraMode and 0.16 or ORIG_LIGHTING.ExposureCompensation
-
-	TweenService:Create(colorCorrection, ti, { TintColor = pal.Tint, Saturation = pal.Sat + (state.ultraMode and 0.28 or 0), Contrast = pal.Con + (state.ultraMode and 0.14 or 0) }):Play()
-	colorCorrection.Brightness = state.gamma
-
-	bloom.Enabled = state.softBloom or state.ultraMode or state.playerGlow or state.orbitTrails or state.espEnabled or state.cosmWings ~= "none" or state.cosmHat ~= "none" or state.cosmBack ~= "none" or state.cosmHand ~= "none"
-	bloom.Intensity = state.ultraMode and 0.72 or (state.softBloom and 0.52 or 0.25)
-	bloom.Size = state.ultraMode and 30 or 24
-	bloom.Threshold = state.ultraMode and 0.92 or 1.05
-	sunRays.Intensity = state.ultraMode and 0.24 or 0.08
-	depthOfField.Enabled = state.ultraMode
-
-	if state.starrySky then
-		if not starSky or not starSky.Parent then
-			starSky = Instance.new("Sky"); starSky.Name = "NullVisuals_StarSky"; starSky.StarCount = 5000; starSky.CelestialBodiesShown = true; starSky.Parent = Lighting
+	function ESP.resolveColor(other, t)
+		if state.espColorPreset == "rainbow" then
+			return Color3.fromHSV((t * 0.22) % 1, 0.85, 1)
+		elseif state.espColorPreset == "team" then
+			return (other.Team and other.TeamColor and other.TeamColor.Color) or BRAND_PURPLE
 		end
-	elseif starSky then starSky:Destroy(); starSky = nil end
+		local pr = NV.Presets.EspColors[state.espColorPreset]
+		return (pr and pr.Color) or BRAND_PURPLE
+	end
 
-	for _, item in ipairs(snowEmitters) do item.Emitter.Enabled = (state.weather == "Snow"); item.Emitter.Rate = item.BaseRate * state.density end
-	for _, item in ipairs(leafEmitters) do item.Emitter.Enabled = (state.weather == "Leaves"); item.Emitter.Rate = item.BaseRate * state.density end
-	for _, item in ipairs(fogEmitters) do item.Emitter.Enabled = isFog; item.Emitter.Rate = item.BaseRate * state.density end
+	function ESP.createEntry(other)
+		if other == player or ESP.Entries[other] then return end
+		local f = Instance.new("Folder"); f.Name = "ESP_" .. other.Name; f.Parent = espFolder
+		local hl = Instance.new("Highlight"); hl.Enabled = false; hl.Parent = f
 
-	ambientEmitter.Enabled = state.particles; ambientEmitter.Color = meta.AmbientColor
-	playerHighlight.Enabled = state.playerGlow; playerHighlight.OutlineColor = meta.Accent
-	playerLight.Enabled = state.playerGlow; playerLight.Color = meta.Accent
-	for _, o in ipairs(orbitNodes) do o.Trail.Enabled = state.orbitTrails end
-	for _, b in ipairs(auroraBands) do b.Beam.Enabled = state.aurora end
+		local bb = Instance.new("BillboardGui")
+		bb.Name = "InfoTag"; bb.Size = UDim2.fromOffset(170, 38); bb.StudsOffset = Vector3.new(0, 3.1, 0); bb.AlwaysOnTop = true; bb.Enabled = false; bb.Parent = f
 
-	bhCore.Transparency = state.blackHole and 0 or 1
-	bhHalo.Transparency = state.blackHole and 0.35 or 1
-	bhDisk1.Transparency = state.blackHole and 0.22 or 1
-	bhDisk2.Transparency = state.blackHole and 0.55 or 1
-	bhSparks.Enabled = state.blackHole
+		local bg = Instance.new("Frame"); bg.Size = UDim2.fromScale(1, 1); bg.BackgroundColor3 = Color3.fromRGB(11, 13, 22); bg.BackgroundTransparency = 0.22; bg.BorderSizePixel = 0; bg.Parent = bb
+		local bgCorner = Instance.new("UICorner"); bgCorner.CornerRadius = UDim.new(0, 8); bgCorner.Parent = bg
+		local bgStroke = Instance.new("UIStroke"); bgStroke.Thickness = 1.2; bgStroke.Transparency = 0.25; bgStroke.Color = BRAND_PURPLE; bgStroke.Parent = bg
 
-	applyFpsOptimizations()
+		local nameLbl = Instance.new("TextLabel"); nameLbl.Size = UDim2.new(1, -10, 0, 17); nameLbl.Position = UDim2.fromOffset(5, 2); nameLbl.BackgroundTransparency = 1
+		nameLbl.Font = Enum.Font.GothamBold; nameLbl.TextSize = 12; nameLbl.TextColor3 = Color3.fromRGB(244, 246, 252); nameLbl.TextStrokeTransparency = 0.6; nameLbl.Text = other.DisplayName; nameLbl.Parent = bg
+
+		local metaLbl = Instance.new("TextLabel"); metaLbl.Size = UDim2.new(1, -10, 0, 14); metaLbl.Position = UDim2.fromOffset(5, 20); metaLbl.BackgroundTransparency = 1
+		metaLbl.Font = Enum.Font.Code; metaLbl.TextSize = 10; metaLbl.TextColor3 = Color3.fromRGB(168, 180, 205); metaLbl.Text = "100 HP • 0m"; metaLbl.Parent = bg
+
+		local sparkPart = FX.makeVolumePart("ESPSpark_" .. other.Name, Vector3.new(5.5, 5.5, 5.5), f)
+		local sparkEmit = Instance.new("ParticleEmitter")
+		sparkEmit.Enabled = false; sparkEmit.Rate = 18; sparkEmit.Lifetime = NumberRange.new(1.3, 2.4); sparkEmit.Speed = NumberRange.new(0.4, 1.3)
+		sparkEmit.SpreadAngle = Vector2.new(180, 180); sparkEmit.LightEmission = 1; sparkEmit.Drag = 2.0
+		sparkEmit.RotSpeed = NumberRange.new(-90, 90); sparkEmit.Rotation = NumberRange.new(0, 360)
+		sparkEmit.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 0.22), NumberSequenceKeypoint.new(0.75, 0.16), NumberSequenceKeypoint.new(1, 0) })
+		sparkEmit.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.08), NumberSequenceKeypoint.new(0.8, 0.15), NumberSequenceKeypoint.new(1, 1) })
+		sparkEmit.Parent = sparkPart
+
+		local lightPart = FX.makeVolumePart("ESPLight_" .. other.Name, Vector3.new(1, 1, 1), f)
+		local pLight = Instance.new("PointLight"); pLight.Brightness = 1.4; pLight.Range = 12; pLight.Enabled = false; pLight.Parent = lightPart
+
+		local orbits = {}
+		for i, cfg in ipairs(ESP_ORBIT_CFG) do
+			local node = FX.makeVolumePart("ESPOrbit_" .. i, Vector3.new(0.2, 0.2, 0.2), f)
+			local a0 = Instance.new("Attachment"); a0.Position = Vector3.new(0, 0.15, 0); a0.Parent = node
+			local a1 = Instance.new("Attachment"); a1.Position = Vector3.new(0, -0.15, 0); a1.Parent = node
+			local tr = Instance.new("Trail")
+			tr.Attachment0 = a0; tr.Attachment1 = a1; tr.FaceCamera = true; tr.LightEmission = 1; tr.Lifetime = 0.45; tr.MinLength = 0.05
+			tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.25, 1.0), NumberSequenceKeypoint.new(1, 0) })
+			tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.08), NumberSequenceKeypoint.new(0.6, 0.35), NumberSequenceKeypoint.new(1, 1) })
+			tr.Enabled = false; tr.Parent = node
+			table.insert(orbits, { Part = node, Trail = tr, Cfg = cfg })
+		end
+
+		ESP.Entries[other] = {
+			Folder = f, Highlight = hl, Billboard = bb, Stroke = bgStroke, NameLbl = nameLbl, MetaLbl = metaLbl,
+			SparkPart = sparkPart, SparkEmit = sparkEmit, LightPart = lightPart, PointLight = pLight, Orbits = orbits,
+			Active = false, LastColor = nil, LastMeta = "",
+		}
+	end
+
+	for _, p in ipairs(Players:GetPlayers()) do ESP.createEntry(p) end
+	Players.PlayerAdded:Connect(ESP.createEntry)
+	Players.PlayerRemoving:Connect(ESP.destroyEntry)
+
+	FX.auroraBands = {}
+	FX.bhCore = Instance.new("Part"); FX.bhHalo = Instance.new("Part"); FX.bhDisk1 = Instance.new("Part"); FX.bhDisk2 = Instance.new("Part")
+	FX.bhSparks = Instance.new("ParticleEmitter")
+
+	local auroraFolder = Instance.new("Folder"); auroraFolder.Name = "AuroraBorealis"; auroraFolder.Parent = FX.visualFolder
+	local AURORA_DEFS = {
+		{ Offset = Vector3.new(-90, 125, -160), Span = 260, Width = 46, Phase = 0.0, C1 = Color3.fromRGB(45, 255, 175), C2 = Color3.fromRGB(130, 85, 255) },
+		{ Offset = Vector3.new(40, 145, -210), Span = 300, Width = 55, Phase = 2.1, C1 = Color3.fromRGB(56, 220, 255), C2 = Color3.fromRGB(190, 75, 255) },
+		{ Offset = Vector3.new(-30, 135, 175), Span = 250, Width = 44, Phase = 4.2, C1 = Color3.fromRGB(80, 255, 160), C2 = Color3.fromRGB(99, 102, 241) },
+	}
+	for i, def in ipairs(AURORA_DEFS) do
+		local p0 = FX.makeVolumePart("AuroraA_" .. i, Vector3.new(1, 1, 1), auroraFolder)
+		local p1 = FX.makeVolumePart("AuroraB_" .. i, Vector3.new(1, 1, 1), auroraFolder)
+		local a0 = Instance.new("Attachment"); a0.Orientation = Vector3.new(0, 0, 90); a0.Parent = p0
+		local a1 = Instance.new("Attachment"); a1.Orientation = Vector3.new(0, 0, 90); a1.Parent = p1
+		local beam = Instance.new("Beam")
+		beam.Attachment0 = a0; beam.Attachment1 = a1; beam.Width0 = def.Width; beam.Width1 = def.Width * 1.15
+		beam.LightEmission = 1; beam.Segments = 28; beam.FaceCamera = false
+		beam.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, def.C1), ColorSequenceKeypoint.new(0.5, def.C2), ColorSequenceKeypoint.new(1, def.C1) })
+		beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.45), NumberSequenceKeypoint.new(0.5, 0.3), NumberSequenceKeypoint.new(0.75, 0.45), NumberSequenceKeypoint.new(1, 1) })
+		beam.Enabled = state.aurora; beam.Parent = p0
+		table.insert(FX.auroraBands, { P0 = p0, P1 = p1, Beam = beam, Def = def })
+	end
+
+	local bhModel = Instance.new("Model"); bhModel.Name = "SkyBlackHole"; bhModel.Parent = FX.visualFolder
+	FX.bhCore.Shape = Enum.PartType.Ball; FX.bhCore.Size = Vector3.new(26, 26, 26); FX.bhCore.Anchored = true; FX.bhCore.CanCollide = false; FX.bhCore.CanQuery = false; FX.bhCore.CanTouch = false; FX.bhCore.CastShadow = false; FX.bhCore.Material = Enum.Material.SmoothPlastic; FX.bhCore.Color = Color3.new(0, 0, 0); FX.bhCore.Transparency = 1; FX.bhCore.Parent = bhModel
+	FX.bhHalo.Shape = Enum.PartType.Ball; FX.bhHalo.Size = Vector3.new(28.2, 28.2, 28.2); FX.bhHalo.Anchored = true; FX.bhHalo.CanCollide = false; FX.bhHalo.CanQuery = false; FX.bhHalo.CanTouch = false; FX.bhHalo.CastShadow = false; FX.bhHalo.Material = Enum.Material.Neon; FX.bhHalo.Color = BRAND_PURPLE; FX.bhHalo.Transparency = 1; FX.bhHalo.Parent = bhModel
+	FX.bhDisk1.Size = Vector3.new(1, 1, 1); FX.bhDisk1.Anchored = true; FX.bhDisk1.CanCollide = false; FX.bhDisk1.CanQuery = false; FX.bhDisk1.CanTouch = false; FX.bhDisk1.CastShadow = false; FX.bhDisk1.Material = Enum.Material.Neon; FX.bhDisk1.Color = Color3.fromRGB(195, 130, 255); FX.bhDisk1.Transparency = 1
+	local dMesh1 = Instance.new("SpecialMesh"); dMesh1.MeshType = Enum.MeshType.Sphere; dMesh1.Scale = Vector3.new(64, 0.8, 64); dMesh1.Parent = FX.bhDisk1; FX.bhDisk1.Parent = bhModel
+	FX.bhDisk2.Size = Vector3.new(1, 1, 1); FX.bhDisk2.Anchored = true; FX.bhDisk2.CanCollide = false; FX.bhDisk2.CanQuery = false; FX.bhDisk2.CanTouch = false; FX.bhDisk2.CastShadow = false; FX.bhDisk2.Material = Enum.Material.Neon; FX.bhDisk2.Color = Color3.fromRGB(95, 195, 255); FX.bhDisk2.Transparency = 1
+	local dMesh2 = Instance.new("SpecialMesh"); dMesh2.MeshType = Enum.MeshType.Sphere; dMesh2.Scale = Vector3.new(84, 0.35, 84); dMesh2.Parent = FX.bhDisk2; FX.bhDisk2.Parent = bhModel
+	FX.bhSparks.Enabled = false; FX.bhSparks.Rate = 45; FX.bhSparks.Lifetime = NumberRange.new(1.5, 3.0); FX.bhSparks.Speed = NumberRange.new(8, 18); FX.bhSparks.SpreadAngle = Vector2.new(180, 25); FX.bhSparks.LightEmission = 1; FX.bhSparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4), NumberSequenceKeypoint.new(1, 0) }); FX.bhSparks.Color = ColorSequence.new(Color3.fromRGB(230, 180, 255), Color3.fromRGB(90, 170, 255)); FX.bhSparks.Parent = FX.bhDisk1
+
+	function FX.applyAllVisuals()
+		local ol = NV.Orig.Lighting
+		local meta = NV.Presets.Weather[state.weather]
+		local sky = NV.Presets.Sky[state.skyMode]
+		local tPreset = NV.Presets.Time[state.timeMode]
+		local pal = NV.Presets.Palette[state.palette]
+		local ti = TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+
+		if state.timeMode == "keep" then
+			TweenService:Create(Lighting, ti, { ClockTime = ol.ClockTime, Brightness = ol.Brightness * (state.ultraMode and 1.15 or 1.0), Ambient = ol.Ambient, OutdoorAmbient = ol.OutdoorAmbient }):Play()
+		else
+			TweenService:Create(Lighting, ti, { ClockTime = tPreset.ClockTime, Brightness = tPreset.Brightness * (state.ultraMode and 1.15 or 1.0), Ambient = tPreset.Ambient, OutdoorAmbient = tPreset.Outdoor }):Play()
+		end
+
+		FX.clouds.Enabled = true
+		TweenService:Create(FX.clouds, ti, { Cover = sky.Cover, Density = sky.Density, Color = sky.Color }):Play()
+
+		local isFog = (state.weather == "Fog")
+		TweenService:Create(FX.atmosphere, ti, { Density = isFog and 0.68 or sky.AtmoDens, Haze = isFog and 6.5 or sky.AtmoHaze, Offset = isFog and 0.15 or 0.25, Color = isFog and Color3.fromRGB(195, 210, 230) or sky.Color, Glare = state.ultraMode and 0.45 or 0.08 }):Play()
+		Lighting.FogStart = isFog and 12 or ol.FogStart
+		Lighting.FogEnd = isFog and 145 or ol.FogEnd
+
+		Lighting.EnvironmentSpecularScale = state.ultraMode and 1.0 or ol.EnvironmentSpecularScale
+		Lighting.EnvironmentDiffuseScale = state.ultraMode and 1.0 or ol.EnvironmentDiffuseScale
+		Lighting.ShadowSoftness = state.ultraMode and 0.15 or ol.ShadowSoftness
+		Lighting.ExposureCompensation = state.ultraMode and 0.16 or ol.ExposureCompensation
+
+		TweenService:Create(FX.colorCorrection, ti, { TintColor = pal.Tint, Saturation = pal.Sat + (state.ultraMode and 0.28 or 0), Contrast = pal.Con + (state.ultraMode and 0.14 or 0) }):Play()
+		FX.colorCorrection.Brightness = state.gamma
+
+		FX.bloom.Enabled = state.softBloom or state.ultraMode or state.playerGlow or state.orbitTrails or state.espEnabled or state.cosmWings ~= "none" or state.cosmHat ~= "none" or state.cosmBack ~= "none" or state.cosmHand ~= "none"
+		FX.bloom.Intensity = state.ultraMode and 0.72 or (state.softBloom and 0.52 or 0.25)
+		FX.bloom.Size = state.ultraMode and 30 or 24
+		FX.bloom.Threshold = state.ultraMode and 0.92 or 1.05
+		FX.sunRays.Intensity = state.ultraMode and 0.24 or 0.08
+		FX.depthOfField.Enabled = state.ultraMode
+
+		if state.starrySky then
+			if not FX.starSky or not FX.starSky.Parent then
+				FX.starSky = Instance.new("Sky"); FX.starSky.Name = "NullVisuals_StarSky"; FX.starSky.StarCount = 5000; FX.starSky.CelestialBodiesShown = true; FX.starSky.Parent = Lighting
+			end
+		elseif FX.starSky then FX.starSky:Destroy(); FX.starSky = nil end
+
+		for _, item in ipairs(FX.snowEmitters) do item.Emitter.Enabled = (state.weather == "Snow"); item.Emitter.Rate = item.BaseRate * state.density end
+		for _, item in ipairs(FX.leafEmitters) do item.Emitter.Enabled = (state.weather == "Leaves"); item.Emitter.Rate = item.BaseRate * state.density end
+		for _, item in ipairs(FX.fogEmitters) do item.Emitter.Enabled = isFog; item.Emitter.Rate = item.BaseRate * state.density end
+
+		FX.ambientEmitter.Enabled = state.particles; FX.ambientEmitter.Color = meta.AmbientColor
+		FX.playerHighlight.Enabled = state.playerGlow; FX.playerHighlight.OutlineColor = meta.Accent
+		FX.playerLight.Enabled = state.playerGlow; FX.playerLight.Color = meta.Accent
+		for _, o in ipairs(FX.orbitNodes) do o.Trail.Enabled = state.orbitTrails end
+		for _, b in ipairs(FX.auroraBands) do b.Beam.Enabled = state.aurora end
+
+		FX.bhCore.Transparency = state.blackHole and 0 or 1
+		FX.bhHalo.Transparency = state.blackHole and 0.35 or 1
+		FX.bhDisk1.Transparency = state.blackHole and 0.22 or 1
+		FX.bhDisk2.Transparency = state.blackHole and 0.55 or 1
+		FX.bhSparks.Enabled = state.blackHole
+
+		NV.FPS.applyOptimizations()
+	end
 end
 
 -- ==========================================
 -- 3. ЧИСТЫЙ БЕЗРАМОЧНЫЙ UI
 -- ==========================================
-local UI = {
-	ShellBg = Color3.fromRGB(11, 13, 22),
-	HeaderBg = Color3.fromRGB(8, 10, 17),
-	SidebarBg = Color3.fromRGB(9, 11, 19),
-	CardBg = Color3.fromRGB(22, 26, 40),
-	SubCardBg = Color3.fromRGB(13, 16, 26),
-	Track = Color3.fromRGB(38, 43, 60),
-	Text = Color3.fromRGB(244, 246, 252),
-	Muted = Color3.fromRGB(148, 160, 184),
-	Dim = Color3.fromRGB(100, 114, 138),
-	Border = Color3.fromRGB(255, 255, 255),
-}
+do
+	local U = NV.UI
+	local UI = {
+		ShellBg = Color3.fromRGB(11, 13, 22),
+		HeaderBg = Color3.fromRGB(8, 10, 17),
+		SidebarBg = Color3.fromRGB(9, 11, 19),
+		CardBg = Color3.fromRGB(22, 26, 40),
+		SubCardBg = Color3.fromRGB(13, 16, 26),
+		Track = Color3.fromRGB(38, 43, 60),
+		Text = Color3.fromRGB(244, 246, 252),
+		Muted = Color3.fromRGB(148, 160, 184),
+		Dim = Color3.fromRGB(100, 114, 138),
+		Border = Color3.fromRGB(255, 255, 255),
+	}
+	U.Colors = UI
 
-local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "NullVisualsUI"
-screenGui.DisplayOrder = 999
-screenGui.ResetOnSpawn = false
-screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-screenGui.Parent = playerGui
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "NullVisualsUI"
+	screenGui.DisplayOrder = 999
+	screenGui.ResetOnSpawn = false
+	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	screenGui.Parent = playerGui
+	U.ScreenGui = screenGui
 
-local function addCorner(inst, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r); c.Parent = inst; return c end
-local function addStroke(inst, tr, col, thick)
-	local s = Instance.new("UIStroke")
-	s.Color = col or UI.Border; s.Transparency = tr or 0.88; s.Thickness = thick or 1; s.Parent = inst
-	return s
-end
-
-local function addBounce(btn)
-	local sc = Instance.new("UIScale"); sc.Scale = 1; sc.Parent = btn
-	btn.MouseEnter:Connect(function() TweenService:Create(sc, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.03 }):Play() end)
-	btn.MouseLeave:Connect(function() TweenService:Create(sc, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1.0 }):Play() end)
-	btn.MouseButton1Down:Connect(function() TweenService:Create(sc, TweenInfo.new(0.08), { Scale = 0.94 }):Play() end)
-	btn.MouseButton1Up:Connect(function() TweenService:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.02 }):Play() end)
-end
-
-local fontItems, locItems = {}, {}
-local function regFont(inst, baseSize, isBold)
-	inst.TextSize = baseSize + state.fontSize
-	table.insert(fontItems, { Obj = inst, Base = baseSize, Bold = (isBold ~= false) })
-end
-local function regLoc(inst, locKey) inst.Text = L(locKey); table.insert(locItems, { Obj = inst, Key = locKey }) end
-
-local function makeDraggable(frame, handle, onClickIfNoDrag)
-	local dragging, moved = false, false
-	local dragStart, startPos
-	handle.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			dragging, moved = true, false; dragStart = input.Position; startPos = frame.Position
-		end
-	end)
-	UserInputService.InputChanged:Connect(function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-			local d = input.Position - dragStart
-			if d.Magnitude > 5 then moved = true end
-			frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
-		end
-	end)
-	UserInputService.InputEnded:Connect(function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
-			dragging = false
-			if not moved and onClickIfNoDrag then onClickIfNoDrag() end
-		end
-	end)
-end
-
--- Островок сверху справа
-local topHud = Instance.new("Frame")
-topHud.Name = "NullIsland"
-topHud.AnchorPoint = Vector2.new(1, 0)
-topHud.AutomaticSize = Enum.AutomaticSize.X
-topHud.Size = UDim2.fromOffset(0, 28)
-topHud.Position = UDim2.new(1, -14, 0, 8)
-topHud.BackgroundColor3 = UI.ShellBg
-topHud.BackgroundTransparency = 0.08
-topHud.BorderSizePixel = 0
-topHud.Visible = false
-topHud.ZIndex = 25
-topHud.Parent = screenGui
-addCorner(topHud, 8)
-
-local topHudPad = Instance.new("UIPadding"); topHudPad.PaddingLeft = UDim.new(0, 10); topHudPad.PaddingRight = UDim.new(0, 10); topHudPad.Parent = topHud
-local topHudStroke = addStroke(topHud, 0.25, BRAND_PURPLE, 1.3)
-local islandStrokeGrad = Instance.new("UIGradient")
-islandStrokeGrad.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, BRAND_PURPLE),
-	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(99, 102, 241)),
-	ColorSequenceKeypoint.new(1, BRAND_PURPLE),
-})
-islandStrokeGrad.Parent = topHudStroke
-
-local topHudScale = Instance.new("UIScale"); topHudScale.Scale = 1; topHudScale.Parent = topHud
-local topHudText = Instance.new("TextLabel")
-topHudText.AutomaticSize = Enum.AutomaticSize.X
-topHudText.Size = UDim2.fromOffset(0, 28)
-topHudText.BackgroundTransparency = 1
-topHudText.RichText = true
-topHudText.TextColor3 = UI.Text
-regFont(topHudText, 12, true)
-topHudText.Parent = topHud
-
-topHud.MouseEnter:Connect(function() TweenService:Create(topHudScale, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.04 }):Play() end)
-topHud.MouseLeave:Connect(function() TweenService:Create(topHudScale, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Scale = 1.0 }):Play() end)
-
--- Главное окно
-local mainContainer = Instance.new("Frame")
-mainContainer.Name = "MainMenuContainer"
-mainContainer.Size = UDim2.fromOffset(860, 535)
-mainContainer.Position = UDim2.new(0.5, -430, 0.5, -267)
-mainContainer.BackgroundTransparency = 1
-mainContainer.ZIndex = 5
-mainContainer.Parent = screenGui
-
-local mainScale = Instance.new("UIScale"); mainScale.Scale = state.uiScale; mainScale.Parent = mainContainer
-
-local grip = Instance.new("TextButton")
-grip.Size = UDim2.fromOffset(22, 22); grip.Position = UDim2.new(1, -24, 1, -24); grip.BackgroundTransparency = 1
-grip.Text = "◢"; grip.TextColor3 = UI.Muted; grip.TextTransparency = 0.35; grip.Font = Enum.Font.GothamBold; grip.TextSize = 11; grip.ZIndex = 30; grip.Parent = mainContainer
-
-local resizing, resStart, resBase = false, nil, 1
-grip.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then resizing, resStart, resBase = true, i.Position, state.uiScale end end)
-UserInputService.InputChanged:Connect(function(i)
-	if resizing and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
-		state.uiScale = math.clamp(resBase + ((i.Position.X - resStart.X) + (i.Position.Y - resStart.Y)) / 420, 0.6, 1.35)
-		mainScale.Scale = state.uiScale
+	local function addCorner(inst, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r); c.Parent = inst; return c end
+	local function addStroke(inst, tr, col, thick)
+		local s = Instance.new("UIStroke")
+		s.Color = col or UI.Border; s.Transparency = tr or 0.88; s.Thickness = thick or 1; s.Parent = inst
+		return s
 	end
-end)
-UserInputService.InputEnded:Connect(function(i) if resizing and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then resizing = false end end)
+	U.addCorner = addCorner
+	U.addStroke = addStroke
 
-local mainWin = Instance.new("Frame")
-mainWin.Size = UDim2.fromScale(1, 1)
-mainWin.BackgroundColor3 = UI.ShellBg
-mainWin.BackgroundTransparency = 0.06
-mainWin.BorderSizePixel = 0
-mainWin.ClipsDescendants = true
-mainWin.ZIndex = 5
-mainWin.Parent = mainContainer
-addCorner(mainWin, 20)
-
--- Шапка
-local header = Instance.new("Frame")
-header.Size = UDim2.new(1, 0, 0, 60)
-header.BackgroundColor3 = UI.HeaderBg
-header.BackgroundTransparency = 0.25
-header.BorderSizePixel = 0
-header.Parent = mainWin
-addCorner(header, 20)
-makeDraggable(mainContainer, header)
-
-local logoWrap = Instance.new("Frame")
-logoWrap.Size = UDim2.fromOffset(38, 38)
-logoWrap.Position = UDim2.fromOffset(16, 11)
-logoWrap.BackgroundTransparency = 1
-logoWrap.Parent = header
-
-local logoGlowOuter = Instance.new("Frame")
-logoGlowOuter.AnchorPoint = Vector2.new(0.5, 0.5)
-logoGlowOuter.Position = UDim2.fromScale(0.5, 0.5)
-logoGlowOuter.Size = UDim2.fromOffset(52, 52)
-logoGlowOuter.BackgroundColor3 = BRAND_PURPLE
-logoGlowOuter.BackgroundTransparency = 0.84
-logoGlowOuter.BorderSizePixel = 0
-logoGlowOuter.Parent = logoWrap
-addCorner(logoGlowOuter, 16)
-
-local logoGlowInner = Instance.new("Frame")
-logoGlowInner.AnchorPoint = Vector2.new(0.5, 0.5)
-logoGlowInner.Position = UDim2.fromScale(0.5, 0.5)
-logoGlowInner.Size = UDim2.fromOffset(44, 44)
-logoGlowInner.BackgroundColor3 = Color3.fromRGB(192, 132, 252)
-logoGlowInner.BackgroundTransparency = 0.72
-logoGlowInner.BorderSizePixel = 0
-logoGlowInner.Parent = logoWrap
-addCorner(logoGlowInner, 14)
-
-local badgeIcon = Instance.new("Frame")
-badgeIcon.Size = UDim2.fromScale(1, 1)
-badgeIcon.BackgroundColor3 = Color3.fromRGB(130, 60, 225)
-badgeIcon.BorderSizePixel = 0
-badgeIcon.ZIndex = 2
-badgeIcon.Parent = logoWrap
-addCorner(badgeIcon, 11)
-
-local badgeGrad = Instance.new("UIGradient")
-badgeGrad.Color = ColorSequence.new(Color3.fromRGB(192, 110, 255), Color3.fromRGB(98, 48, 210))
-badgeGrad.Rotation = 135
-badgeGrad.Parent = badgeIcon
-
-local nGlowText = Instance.new("TextLabel")
-nGlowText.Size = UDim2.fromScale(1, 1); nGlowText.BackgroundTransparency = 1; nGlowText.Text = "N"; nGlowText.TextColor3 = Color3.fromRGB(230, 195, 255); nGlowText.TextTransparency = 0.5; nGlowText.Font = Enum.Font.GothamBlack; nGlowText.TextSize = 23; nGlowText.ZIndex = 3; nGlowText.Parent = badgeIcon
-
-local badgeGlyph = Instance.new("TextLabel")
-badgeGlyph.Size = UDim2.fromScale(1, 1); badgeGlyph.BackgroundTransparency = 1; badgeGlyph.Text = "N"; badgeGlyph.TextColor3 = Color3.fromRGB(255, 255, 255); badgeGlyph.Font = Enum.Font.GothamBlack; badgeGlyph.TextSize = 19; badgeGlyph.ZIndex = 4; badgeGlyph.Parent = badgeIcon
-
-local headerTitle = Instance.new("TextLabel"); headerTitle.Size = UDim2.fromOffset(220, 20); headerTitle.Position = UDim2.fromOffset(66, 12); headerTitle.BackgroundTransparency = 1; headerTitle.Text = "Null visual"; headerTitle.TextXAlignment = Enum.TextXAlignment.Left; headerTitle.TextColor3 = BRAND_PURPLE; regFont(headerTitle, 16, true); headerTitle.Parent = header
-local headerSub = Instance.new("TextLabel"); headerSub.Size = UDim2.fromOffset(440, 16); headerSub.Position = UDim2.fromOffset(66, 33); headerSub.BackgroundTransparency = 1; headerSub.TextXAlignment = Enum.TextXAlignment.Left; headerSub.TextColor3 = UI.Muted; regFont(headerSub, 11, false); regLoc(headerSub, "sub"); headerSub.Parent = header
-
-local resetBtn = Instance.new("TextButton"); resetBtn.Size = UDim2.fromOffset(80, 30); resetBtn.Position = UDim2.new(1, -176, 0.5, -15); resetBtn.BackgroundColor3 = UI.CardBg; resetBtn.BackgroundTransparency = 0.25; resetBtn.TextColor3 = UI.Text; resetBtn.AutoButtonColor = false; resetBtn.BorderSizePixel = 0; regFont(resetBtn, 11, true); regLoc(resetBtn, "reset"); resetBtn.Parent = header; addCorner(resetBtn, 10); addBounce(resetBtn)
-local closeBtn = Instance.new("TextButton"); closeBtn.Size = UDim2.fromOffset(78, 30); closeBtn.Position = UDim2.new(1, -90, 0.5, -15); closeBtn.BackgroundColor3 = Color3.fromRGB(72, 22, 36); closeBtn.BackgroundTransparency = 0.15; closeBtn.TextColor3 = Color3.fromRGB(254, 205, 211); closeBtn.AutoButtonColor = false; closeBtn.BorderSizePixel = 0; regFont(closeBtn, 11, true); regLoc(closeBtn, "close"); closeBtn.Parent = header; addCorner(closeBtn, 10); addBounce(closeBtn)
-
--- Сайдбар (9 разделов + ULTRA RTX + подсказка)
-local sidebar = Instance.new("Frame"); sidebar.Size = UDim2.new(0, 192, 1, -72); sidebar.Position = UDim2.fromOffset(8, 64); sidebar.BackgroundColor3 = UI.SidebarBg; sidebar.BackgroundTransparency = 0.25; sidebar.BorderSizePixel = 0; sidebar.Parent = mainWin
-addCorner(sidebar, 16)
-
-local navHeader = Instance.new("TextLabel"); navHeader.Size = UDim2.new(1, -24, 0, 14); navHeader.Position = UDim2.fromOffset(14, 8); navHeader.BackgroundTransparency = 1; navHeader.TextXAlignment = Enum.TextXAlignment.Left; navHeader.TextColor3 = UI.Dim; regFont(navHeader, 10, true); regLoc(navHeader, "sections"); navHeader.Parent = sidebar
-
-local navSlider = Instance.new("Frame"); navSlider.Size = UDim2.fromOffset(3, 20); navSlider.Position = UDim2.fromOffset(4, 36); navSlider.BackgroundColor3 = BRAND_PURPLE; navSlider.BorderSizePixel = 0; navSlider.ZIndex = 12; navSlider.Parent = sidebar; addCorner(navSlider, 99)
-
-local navButtons = {}
-local function makeNavCard(yPos, key, titleKey, subKey, iconColor)
-	local b = Instance.new("TextButton"); b.Size = UDim2.new(1, -18, 0, 32); b.Position = UDim2.fromOffset(9, yPos); b.BackgroundColor3 = UI.CardBg; b.BackgroundTransparency = 1; b.Text = ""; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = sidebar
-	addCorner(b, 9); local st = addStroke(b, 1, UI.Border, 1); addBounce(b)
-
-	local ic = Instance.new("Frame"); ic.Size = UDim2.fromOffset(20, 20); ic.Position = UDim2.fromOffset(7, 6); ic.BackgroundColor3 = iconColor; ic.BackgroundTransparency = 0.82; ic.BorderSizePixel = 0; ic.Parent = b; addCorner(ic, 6)
-	local icDot = Instance.new("Frame"); icDot.Size = UDim2.fromOffset(7, 7); icDot.AnchorPoint = Vector2.new(0.5, 0.5); icDot.Position = UDim2.fromScale(0.5, 0.5); icDot.BackgroundColor3 = iconColor; icDot.BorderSizePixel = 0; icDot.Parent = ic; addCorner(icDot, 99)
-
-	local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -36, 0, 13); t.Position = UDim2.fromOffset(33, 3); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 11, true); regLoc(t, titleKey); t.Parent = b
-	local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -36, 0, 11); s.Position = UDim2.fromOffset(33, 17); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; regFont(s, 9, false); regLoc(s, subKey); s.Parent = b
-	navButtons[key] = { Btn = b, Stroke = st, Title = t, Y = yPos }
-	return b
-end
-
-local navAll = makeNavCard(28, "all", "navAll", "navAllSub", BRAND_PURPLE)
-local navWeather = makeNavCard(62, "weather", "navWeather", "navWeatherSub", Color3.fromRGB(56, 189, 248))
-local navVisual = makeNavCard(96, "visual", "navVisual", "navVisualSub", Color3.fromRGB(192, 132, 252))
-local navEsp = makeNavCard(130, "esp", "navEsp", "navEspSub", Color3.fromRGB(244, 63, 94))
-local navCosm = makeNavCard(164, "cosm", "navCosm", "navCosmSub", Color3.fromRGB(236, 72, 153))
-local navHv = makeNavCard(198, "hv", "navHv", "navHvSub", Color3.fromRGB(199, 21, 133))
-local navFps = makeNavCard(232, "fps", "navFps", "navFpsSub", Color3.fromRGB(34, 197, 94))
-local navMisc = makeNavCard(266, "misc", "navMisc", "navMiscSub", Color3.fromRGB(52, 211, 153))
-
-local ultraBtn = Instance.new("TextButton"); ultraBtn.Size = UDim2.new(1, -18, 0, 40); ultraBtn.Position = UDim2.fromOffset(9, 306); ultraBtn.BackgroundColor3 = UI.CardBg; ultraBtn.BackgroundTransparency = 0.4; ultraBtn.Text = ""; ultraBtn.AutoButtonColor = false; ultraBtn.BorderSizePixel = 0; ultraBtn.Parent = sidebar; addCorner(ultraBtn, 11)
-local ultraStroke = addStroke(ultraBtn, 0.85, Color3.fromRGB(251, 191, 36), 1.2); addBounce(ultraBtn)
-local ultraTitle = Instance.new("TextLabel"); ultraTitle.Size = UDim2.new(1, -18, 0, 14); ultraTitle.Position = UDim2.fromOffset(12, 5); ultraTitle.BackgroundTransparency = 1; ultraTitle.Text = "ULTRA RTX"; ultraTitle.TextXAlignment = Enum.TextXAlignment.Left; ultraTitle.TextColor3 = UI.Text; regFont(ultraTitle, 11, true); ultraTitle.Parent = ultraBtn
-local ultraSub = Instance.new("TextLabel"); ultraSub.Size = UDim2.new(1, -18, 0, 12); ultraSub.Position = UDim2.fromOffset(12, 21); ultraSub.BackgroundTransparency = 1; ultraSub.TextXAlignment = Enum.TextXAlignment.Left; ultraSub.TextColor3 = UI.Muted; regFont(ultraSub, 9, false); ultraSub.Parent = ultraBtn
-
-local hintBar = Instance.new("Frame"); hintBar.Size = UDim2.new(1, -18, 0, 30); hintBar.Position = UDim2.new(0, 9, 1, -38); hintBar.BackgroundColor3 = UI.CardBg; hintBar.BackgroundTransparency = 0.65; hintBar.BorderSizePixel = 0; hintBar.Parent = sidebar; addCorner(hintBar, 10)
-local hintLbl = Instance.new("TextLabel"); hintLbl.Size = UDim2.new(1, -40, 1, 0); hintLbl.Position = UDim2.fromOffset(10, 0); hintLbl.BackgroundTransparency = 1; hintLbl.TextXAlignment = Enum.TextXAlignment.Left; hintLbl.TextColor3 = UI.Muted; regFont(hintLbl, 10, false); regLoc(hintLbl, "hint"); hintLbl.Parent = hintBar
-local hintKey = Instance.new("TextLabel"); hintKey.Size = UDim2.fromOffset(22, 18); hintKey.Position = UDim2.new(1, -30, 0.5, -9); hintKey.BackgroundColor3 = UI.Track; hintKey.Text = "M"; hintKey.TextColor3 = UI.Text; hintKey.Font = Enum.Font.Code; hintKey.TextSize = 10; hintKey.BorderSizePixel = 0; hintKey.Parent = hintBar; addCorner(hintKey, 6)
-
--- Правая прокручиваемая область
-local contentScroll = Instance.new("ScrollingFrame")
-contentScroll.Size = UDim2.new(1, -214, 1, -72); contentScroll.Position = UDim2.fromOffset(208, 64)
-contentScroll.BackgroundTransparency = 1; contentScroll.BorderSizePixel = 0; contentScroll.ScrollBarThickness = 4; contentScroll.ScrollBarImageColor3 = BRAND_PURPLE
-contentScroll.CanvasSize = UDim2.new(0, 0, 0, 0); contentScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y; contentScroll.Parent = mainWin
-
-local colsHolder = Instance.new("Frame"); colsHolder.Size = UDim2.new(1, -10, 0, 0); colsHolder.AutomaticSize = Enum.AutomaticSize.Y; colsHolder.BackgroundTransparency = 1; colsHolder.Parent = contentScroll
-local padBot = Instance.new("UIPadding"); padBot.PaddingBottom = UDim.new(0, 18); padBot.Parent = colsHolder
-
-local colWeather = Instance.new("Frame"); colWeather.Size = UDim2.new(0.5, -6, 0, 0); colWeather.AutomaticSize = Enum.AutomaticSize.Y; colWeather.BackgroundTransparency = 1; colWeather.Parent = colsHolder
-local cwLayout = Instance.new("UIListLayout"); cwLayout.Padding = UDim.new(0, 10); cwLayout.SortOrder = Enum.SortOrder.LayoutOrder; cwLayout.Parent = colWeather
-
-local colVisual = Instance.new("Frame"); colVisual.Size = UDim2.new(0.5, -6, 0, 0); colVisual.Position = UDim2.new(0.5, 6, 0, 0); colVisual.AutomaticSize = Enum.AutomaticSize.Y; colVisual.BackgroundTransparency = 1; colVisual.Parent = colsHolder
-local cvLayout = Instance.new("UIListLayout"); cvLayout.Padding = UDim.new(0, 10); cvLayout.SortOrder = Enum.SortOrder.LayoutOrder; cvLayout.Parent = colVisual
-
-local colEsp = Instance.new("Frame"); colEsp.Size = UDim2.new(1, 0, 0, 0); colEsp.AutomaticSize = Enum.AutomaticSize.Y; colEsp.BackgroundTransparency = 1; colEsp.Visible = false; colEsp.Parent = colsHolder
-local ceLayout = Instance.new("UIListLayout"); ceLayout.Padding = UDim.new(0, 10); ceLayout.SortOrder = Enum.SortOrder.LayoutOrder; ceLayout.Parent = colEsp
-
-local colCosm = Instance.new("Frame"); colCosm.Size = UDim2.new(1, 0, 0, 0); colCosm.AutomaticSize = Enum.AutomaticSize.Y; colCosm.BackgroundTransparency = 1; colCosm.Visible = false; colCosm.Parent = colsHolder
-local ccLayout = Instance.new("UIListLayout"); ccLayout.Padding = UDim.new(0, 10); ccLayout.SortOrder = Enum.SortOrder.LayoutOrder; ccLayout.Parent = colCosm
-
-local colFps = Instance.new("Frame"); colFps.Size = UDim2.new(1, 0, 0, 0); colFps.AutomaticSize = Enum.AutomaticSize.Y; colFps.BackgroundTransparency = 1; colFps.Visible = false; colFps.Parent = colsHolder
-local cfLayout = Instance.new("UIListLayout"); cfLayout.Padding = UDim.new(0, 10); cfLayout.SortOrder = Enum.SortOrder.LayoutOrder; cfLayout.Parent = colFps
-
-local colMisc = Instance.new("Frame"); colMisc.Size = UDim2.new(1, 0, 0, 0); colMisc.AutomaticSize = Enum.AutomaticSize.Y; colMisc.BackgroundTransparency = 1; colMisc.Visible = false; colMisc.Parent = colsHolder
-local cmLayout = Instance.new("UIListLayout"); cmLayout.Padding = UDim.new(0, 10); cmLayout.SortOrder = Enum.SortOrder.LayoutOrder; cmLayout.Parent = colMisc
-
-local colHv = Instance.new("Frame"); colHv.Size = UDim2.new(1, 0, 0, 0); colHv.AutomaticSize = Enum.AutomaticSize.Y; colHv.BackgroundTransparency = 1; colHv.Visible = false; colHv.Parent = colsHolder
-local chvLayout = Instance.new("UIListLayout"); chvLayout.Padding = UDim.new(0, 10); chvLayout.SortOrder = Enum.SortOrder.LayoutOrder; chvLayout.Parent = colHv
-
-local accentElements, sliderUpdaters, toggleUpdaters = {}, {}, {}
-
-local function makeColHeader(parent, locKey, tag, order)
-	local h = Instance.new("Frame"); h.Size = UDim2.new(1, 0, 0, 26); h.BackgroundTransparency = 1; h.LayoutOrder = order; h.Parent = parent
-	local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -76, 1, 0); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 14, true); regLoc(t, locKey); t.Parent = h
-	local tg = Instance.new("TextLabel"); tg.Size = UDim2.fromOffset(66, 20); tg.Position = UDim2.new(1, -66, 0.5, -10); tg.BackgroundColor3 = UI.CardBg; tg.BackgroundTransparency = 0.45; tg.Text = tag; tg.TextColor3 = UI.Muted; tg.Font = Enum.Font.Code; tg.TextSize = 9; tg.BorderSizePixel = 0; tg.Parent = h; addCorner(tg, 8)
-end
-
-local function makeCard(parent, height, order)
-	local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, height); f.BackgroundColor3 = UI.CardBg; f.BackgroundTransparency = 0.52; f.BorderSizePixel = 0; f.LayoutOrder = order; f.Parent = parent
-	addCorner(f, 14)
-	local st = addStroke(f, 0.9)
-	f.MouseEnter:Connect(function()
-		TweenService:Create(f, TweenInfo.new(0.16), { BackgroundTransparency = 0.36 }):Play()
-		TweenService:Create(st, TweenInfo.new(0.16), { Transparency = 0.65, Color = WEATHER_META[state.weather].Accent }):Play()
-	end)
-	f.MouseLeave:Connect(function()
-		TweenService:Create(f, TweenInfo.new(0.2), { BackgroundTransparency = 0.52 }):Play()
-		TweenService:Create(st, TweenInfo.new(0.2), { Transparency = 0.9, Color = UI.Border }):Play()
-	end)
-	return f
-end
-
-local function makeSwitch(parent, pos, getVal, onToggle)
-	local sw = Instance.new("TextButton"); sw.Size = UDim2.fromOffset(42, 22); sw.Position = pos; sw.Text = ""; sw.AutoButtonColor = false; sw.BorderSizePixel = 0; sw.Parent = parent; addCorner(sw, 99)
-	local dot = Instance.new("Frame"); dot.Size = UDim2.fromOffset(16, 16); dot.BackgroundColor3 = Color3.fromRGB(255, 255, 255); dot.BorderSizePixel = 0; dot.Parent = sw; addCorner(dot, 99)
-	local function refresh()
-		local on = getVal()
-		TweenService:Create(sw, TweenInfo.new(0.22), { BackgroundColor3 = on and WEATHER_META[state.weather].Accent or UI.Track }):Play()
-		TweenService:Create(dot, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = on and UDim2.fromOffset(23, 3) or UDim2.fromOffset(3, 3) }):Play()
+	local function addBounce(btn)
+		local sc = Instance.new("UIScale"); sc.Scale = 1; sc.Parent = btn
+		btn.MouseEnter:Connect(function() TweenService:Create(sc, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.03 }):Play() end)
+		btn.MouseLeave:Connect(function() TweenService:Create(sc, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1.0 }):Play() end)
+		btn.MouseButton1Down:Connect(function() TweenService:Create(sc, TweenInfo.new(0.08), { Scale = 0.94 }):Play() end)
+		btn.MouseButton1Up:Connect(function() TweenService:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.02 }):Play() end)
 	end
-	table.insert(toggleUpdaters, refresh)
-	sw.MouseButton1Click:Connect(function() onToggle(not getVal()); refresh() end)
-	refresh()
-end
+	U.addBounce = addBounce
 
-local function makeToggleRowCard(parent, order, titleKey, subKey, getVal, onToggle)
-	local c = makeCard(parent, 52, order)
-	local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -74, 0, 18); t.Position = UDim2.fromOffset(12, 8); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 12, true); regLoc(t, titleKey); t.Parent = c
-	local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -74, 0, 14); s.Position = UDim2.fromOffset(12, 28); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; regFont(s, 10, false); regLoc(s, subKey); s.Parent = c
-	makeSwitch(c, UDim2.new(1, -54, 0.5, -11), getVal, onToggle)
-end
-
-local function attachSlider(container, yPos, minVal, maxVal, getVal, formatFn, setVal, valLabel)
-	local track = Instance.new("Frame"); track.Size = UDim2.new(1, -24, 0, 6); track.Position = UDim2.fromOffset(12, yPos); track.BackgroundColor3 = UI.Track; track.BorderSizePixel = 0; track.Parent = container; addCorner(track, 99)
-	local fill = Instance.new("Frame"); fill.Size = UDim2.new(0, 0, 1, 0); fill.BackgroundColor3 = WEATHER_META[state.weather].Accent; fill.BorderSizePixel = 0; fill.Parent = track; addCorner(fill, 99); table.insert(accentElements, { Obj = fill, Prop = "BackgroundColor3" })
-	local knob = Instance.new("Frame"); knob.Size = UDim2.fromOffset(14, 14); knob.AnchorPoint = Vector2.new(0.5, 0.5); knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255); knob.BorderSizePixel = 0; knob.Parent = track; addCorner(knob, 99)
-	local kst = addStroke(knob, 0, WEATHER_META[state.weather].Accent, 2.2); table.insert(accentElements, { Obj = kst, Prop = "Color" })
-
-	local function refresh()
-		local v = getVal()
-		local rel = math.clamp((v - minVal) / (maxVal - minVal), 0, 1)
-		fill.Size = UDim2.new(rel, 0, 1, 0); knob.Position = UDim2.new(rel, 0, 0.5, 0); valLabel.Text = formatFn(v)
+	local fontItems, locItems = {}, {}
+	U.FontItems = fontItems
+	U.LocItems = locItems
+	local function regFont(inst, baseSize, isBold)
+		inst.TextSize = baseSize + state.fontSize
+		table.insert(fontItems, { Obj = inst, Base = baseSize, Bold = (isBold ~= false) })
 	end
-	table.insert(sliderUpdaters, refresh)
+	local function regLoc(inst, locKey) inst.Text = L(locKey); table.insert(locItems, { Obj = inst, Key = locKey }) end
+	U.regFont = regFont
+	U.regLoc = regLoc
 
-	local dragging = false
-	local function setFromX(x)
-		local rel = math.clamp((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
-		setVal(minVal + (maxVal - minVal) * rel); refresh()
-	end
-	track.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-			dragging = true; TweenService:Create(knob, TweenInfo.new(0.14, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(18, 18) }):Play(); setFromX(i.Position.X)
-		end
-	end)
-	UserInputService.InputChanged:Connect(function(i) if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then setFromX(i.Position.X) end end)
-	UserInputService.InputEnded:Connect(function(i)
-		if dragging and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then
-			dragging = false; TweenService:Create(knob, TweenInfo.new(0.14), { Size = UDim2.fromOffset(14, 14) }):Play()
-		end
-	end)
-	refresh()
-end
-
-local function makeSliderCard(parent, order, titleKey, minVal, maxVal, getVal, formatFn, setVal)
-	local c = makeCard(parent, 62, order)
-	local t = Instance.new("TextLabel"); t.Size = UDim2.new(0.68, 0, 0, 18); t.Position = UDim2.fromOffset(12, 10); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 12, true); regLoc(t, titleKey); t.Parent = c
-	local valLbl = Instance.new("TextLabel"); valLbl.Size = UDim2.fromOffset(60, 20); valLbl.Position = UDim2.new(1, -72, 0, 9); valLbl.BackgroundColor3 = UI.SubCardBg; valLbl.TextColor3 = WEATHER_META[state.weather].Accent; valLbl.Font = Enum.Font.Code; valLbl.TextSize = 11; valLbl.BorderSizePixel = 0; valLbl.Parent = c; addCorner(valLbl, 8); table.insert(accentElements, { Obj = valLbl, Prop = "TextColor3" })
-	attachSlider(c, 40, minVal, maxVal, getVal, formatFn, setVal, valLbl)
-	return c
-end
-
-local refreshUI
-
-local function makeSelectorCard(parent, order, titleKey, opts, cols, onSelect)
-	local rows = math.ceil(#opts / cols)
-	local card = makeCard(parent, 34 + rows * 34, order)
-	local ttl = Instance.new("TextLabel"); ttl.Size = UDim2.new(1, -24, 0, 16); ttl.Position = UDim2.fromOffset(12, 8); ttl.BackgroundTransparency = 1; ttl.TextXAlignment = Enum.TextXAlignment.Left; ttl.TextColor3 = UI.Text; regFont(ttl, 11, true); regLoc(ttl, titleKey); ttl.Parent = card
-	local holder = Instance.new("Frame"); holder.Size = UDim2.new(1, -24, 0, rows * 34 - 4); holder.Position = UDim2.fromOffset(12, 28); holder.BackgroundTransparency = 1; holder.Parent = card
-	local grid = Instance.new("UIGridLayout"); grid.CellSize = UDim2.new(1 / cols, -5, 0, 28); grid.CellPadding = UDim2.fromOffset(6, 6); grid.Parent = holder
-	local grp = {}
-	for _, opt in ipairs(opts) do
-		local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; regFont(b, 10, true); regLoc(b, opt.Loc); b.Parent = holder
-		addCorner(b, 9); local st = addStroke(b, 0.88); addBounce(b)
-		b.MouseButton1Click:Connect(function()
-			onSelect(opt.Key)
-			refreshUI()
+	local function makeDraggable(frame, handle, onClickIfNoDrag)
+		local dragging, moved = false, false
+		local dragStart, startPos
+		handle.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				dragging, moved = true, false; dragStart = input.Position; startPos = frame.Position
+			end
 		end)
-		grp[opt.Key] = { Btn = b, Stroke = st }
+		UserInputService.InputChanged:Connect(function(input)
+			if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+				local d = input.Position - dragStart
+				if d.Magnitude > 5 then moved = true end
+				frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+			end
+		end)
+		UserInputService.InputEnded:Connect(function(input)
+			if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+				dragging = false
+				if not moved and onClickIfNoDrag then onClickIfNoDrag() end
+			end
+		end)
 	end
-	return grp
+	U.makeDraggable = makeDraggable
+
+	-- Островок сверху справа
+	local topHud = Instance.new("Frame")
+	topHud.Name = "NullIsland"
+	topHud.AnchorPoint = Vector2.new(1, 0)
+	topHud.AutomaticSize = Enum.AutomaticSize.X
+	topHud.Size = UDim2.fromOffset(0, 28)
+	topHud.Position = UDim2.new(1, -14, 0, 8)
+	topHud.BackgroundColor3 = UI.ShellBg
+	topHud.BackgroundTransparency = 0.08
+	topHud.BorderSizePixel = 0
+	topHud.Visible = false
+	topHud.ZIndex = 25
+	topHud.Parent = screenGui
+	addCorner(topHud, 8)
+	U.TopHud = topHud
+
+	local islandStrokeGrad = Instance.new("UIGradient")
+	do
+		local topHudPad = Instance.new("UIPadding"); topHudPad.PaddingLeft = UDim.new(0, 10); topHudPad.PaddingRight = UDim.new(0, 10); topHudPad.Parent = topHud
+		local topHudStroke = addStroke(topHud, 0.25, BRAND_PURPLE, 1.3)
+		islandStrokeGrad.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, BRAND_PURPLE),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(99, 102, 241)),
+			ColorSequenceKeypoint.new(1, BRAND_PURPLE),
+		})
+		islandStrokeGrad.Parent = topHudStroke
+	end
+	U.IslandStrokeGrad = islandStrokeGrad
+
+	local topHudScale = Instance.new("UIScale"); topHudScale.Scale = 1; topHudScale.Parent = topHud
+	local topHudText = Instance.new("TextLabel")
+	topHudText.AutomaticSize = Enum.AutomaticSize.X
+	topHudText.Size = UDim2.fromOffset(0, 28)
+	topHudText.BackgroundTransparency = 1
+	topHudText.RichText = true
+	topHudText.TextColor3 = UI.Text
+	regFont(topHudText, 12, true)
+	topHudText.Parent = topHud
+	U.TopHudScale = topHudScale
+	U.TopHudText = topHudText
+
+	topHud.MouseEnter:Connect(function() TweenService:Create(topHudScale, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.04 }):Play() end)
+	topHud.MouseLeave:Connect(function() TweenService:Create(topHudScale, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Scale = 1.0 }):Play() end)
+
+	-- Главное окно
+	local mainContainer = Instance.new("Frame")
+	mainContainer.Name = "MainMenuContainer"
+	mainContainer.Size = UDim2.fromOffset(860, 535)
+	mainContainer.Position = UDim2.new(0.5, -430, 0.5, -267)
+	mainContainer.BackgroundTransparency = 1
+	mainContainer.ZIndex = 5
+	mainContainer.Parent = screenGui
+	U.MainContainer = mainContainer
+
+	local mainScale = Instance.new("UIScale"); mainScale.Scale = state.uiScale; mainScale.Parent = mainContainer
+	U.MainScale = mainScale
+
+	do
+		local grip = Instance.new("TextButton")
+		grip.Size = UDim2.fromOffset(22, 22); grip.Position = UDim2.new(1, -24, 1, -24); grip.BackgroundTransparency = 1
+		grip.Text = "◢"; grip.TextColor3 = UI.Muted; grip.TextTransparency = 0.35; grip.Font = Enum.Font.GothamBold; grip.TextSize = 11; grip.ZIndex = 30; grip.Parent = mainContainer
+
+		local resizing, resStart, resBase = false, nil, 1
+		grip.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then resizing, resStart, resBase = true, i.Position, state.uiScale end end)
+		UserInputService.InputChanged:Connect(function(i)
+			if resizing and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+				state.uiScale = math.clamp(resBase + ((i.Position.X - resStart.X) + (i.Position.Y - resStart.Y)) / 420, 0.6, 1.35)
+				mainScale.Scale = state.uiScale
+			end
+		end)
+		UserInputService.InputEnded:Connect(function(i) if resizing and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then resizing = false end end)
+	end
+
+	local mainWin = Instance.new("Frame")
+	mainWin.Size = UDim2.fromScale(1, 1)
+	mainWin.BackgroundColor3 = UI.ShellBg
+	mainWin.BackgroundTransparency = 0.06
+	mainWin.BorderSizePixel = 0
+	mainWin.ClipsDescendants = true
+	mainWin.ZIndex = 5
+	mainWin.Parent = mainContainer
+	addCorner(mainWin, 20)
+	U.MainWin = mainWin
+
+	-- Шапка
+	do
+		local header = Instance.new("Frame")
+		header.Size = UDim2.new(1, 0, 0, 60); header.BackgroundColor3 = UI.HeaderBg; header.BackgroundTransparency = 0.25; header.BorderSizePixel = 0; header.Parent = mainWin
+		addCorner(header, 20); makeDraggable(mainContainer, header)
+
+		local logoWrap = Instance.new("Frame")
+		logoWrap.Size = UDim2.fromOffset(38, 38); logoWrap.Position = UDim2.fromOffset(16, 11); logoWrap.BackgroundTransparency = 1; logoWrap.Parent = header
+
+		local logoGlowOuter = Instance.new("Frame")
+		logoGlowOuter.AnchorPoint = Vector2.new(0.5, 0.5); logoGlowOuter.Position = UDim2.fromScale(0.5, 0.5); logoGlowOuter.Size = UDim2.fromOffset(52, 52)
+		logoGlowOuter.BackgroundColor3 = BRAND_PURPLE; logoGlowOuter.BackgroundTransparency = 0.84; logoGlowOuter.BorderSizePixel = 0; logoGlowOuter.Parent = logoWrap; addCorner(logoGlowOuter, 16)
+		U.LogoGlowOuter = logoGlowOuter
+
+		local logoGlowInner = Instance.new("Frame")
+		logoGlowInner.AnchorPoint = Vector2.new(0.5, 0.5); logoGlowInner.Position = UDim2.fromScale(0.5, 0.5); logoGlowInner.Size = UDim2.fromOffset(44, 44)
+		logoGlowInner.BackgroundColor3 = Color3.fromRGB(192, 132, 252); logoGlowInner.BackgroundTransparency = 0.72; logoGlowInner.BorderSizePixel = 0; logoGlowInner.Parent = logoWrap; addCorner(logoGlowInner, 14)
+		U.LogoGlowInner = logoGlowInner
+
+		local badgeIcon = Instance.new("Frame")
+		badgeIcon.Size = UDim2.fromScale(1, 1); badgeIcon.BackgroundColor3 = Color3.fromRGB(130, 60, 225); badgeIcon.BorderSizePixel = 0; badgeIcon.ZIndex = 2; badgeIcon.Parent = logoWrap; addCorner(badgeIcon, 11)
+
+		local badgeGrad = Instance.new("UIGradient")
+		badgeGrad.Color = ColorSequence.new(Color3.fromRGB(192, 110, 255), Color3.fromRGB(98, 48, 210)); badgeGrad.Rotation = 135; badgeGrad.Parent = badgeIcon
+
+		local nGlowText = Instance.new("TextLabel")
+		nGlowText.Size = UDim2.fromScale(1, 1); nGlowText.BackgroundTransparency = 1; nGlowText.Text = "N"; nGlowText.TextColor3 = Color3.fromRGB(230, 195, 255); nGlowText.TextTransparency = 0.5; nGlowText.Font = Enum.Font.GothamBlack; nGlowText.TextSize = 23; nGlowText.ZIndex = 3; nGlowText.Parent = badgeIcon
+
+		local badgeGlyph = Instance.new("TextLabel")
+		badgeGlyph.Size = UDim2.fromScale(1, 1); badgeGlyph.BackgroundTransparency = 1; badgeGlyph.Text = "N"; badgeGlyph.TextColor3 = Color3.fromRGB(255, 255, 255); badgeGlyph.Font = Enum.Font.GothamBlack; badgeGlyph.TextSize = 19; badgeGlyph.ZIndex = 4; badgeGlyph.Parent = badgeIcon
+
+		local headerTitle = Instance.new("TextLabel"); headerTitle.Size = UDim2.fromOffset(220, 20); headerTitle.Position = UDim2.fromOffset(66, 12); headerTitle.BackgroundTransparency = 1; headerTitle.Text = "Null visual"; headerTitle.TextXAlignment = Enum.TextXAlignment.Left; headerTitle.TextColor3 = BRAND_PURPLE; regFont(headerTitle, 16, true); headerTitle.Parent = header
+		local headerSub = Instance.new("TextLabel"); headerSub.Size = UDim2.fromOffset(440, 16); headerSub.Position = UDim2.fromOffset(66, 33); headerSub.BackgroundTransparency = 1; headerSub.TextXAlignment = Enum.TextXAlignment.Left; headerSub.TextColor3 = UI.Muted; regFont(headerSub, 11, false); regLoc(headerSub, "sub"); headerSub.Parent = header
+
+		local resetBtn = Instance.new("TextButton"); resetBtn.Size = UDim2.fromOffset(80, 30); resetBtn.Position = UDim2.new(1, -176, 0.5, -15); resetBtn.BackgroundColor3 = UI.CardBg; resetBtn.BackgroundTransparency = 0.25; resetBtn.TextColor3 = UI.Text; resetBtn.AutoButtonColor = false; resetBtn.BorderSizePixel = 0; regFont(resetBtn, 11, true); regLoc(resetBtn, "reset"); resetBtn.Parent = header; addCorner(resetBtn, 10); addBounce(resetBtn)
+		local closeBtn = Instance.new("TextButton"); closeBtn.Size = UDim2.fromOffset(78, 30); closeBtn.Position = UDim2.new(1, -90, 0.5, -15); closeBtn.BackgroundColor3 = Color3.fromRGB(72, 22, 36); closeBtn.BackgroundTransparency = 0.15; closeBtn.TextColor3 = Color3.fromRGB(254, 205, 211); closeBtn.AutoButtonColor = false; closeBtn.BorderSizePixel = 0; regFont(closeBtn, 11, true); regLoc(closeBtn, "close"); closeBtn.Parent = header; addCorner(closeBtn, 10); addBounce(closeBtn)
+		U.ResetBtn = resetBtn
+		U.CloseBtn = closeBtn
+	end
+
+	-- Сайдбар (7 разделов + ULTRA RTX + подсказка)
+	local navButtons = {}
+	U.NavButtons = navButtons
+	do
+		local sidebar = Instance.new("Frame"); sidebar.Size = UDim2.new(0, 192, 1, -72); sidebar.Position = UDim2.fromOffset(8, 64); sidebar.BackgroundColor3 = UI.SidebarBg; sidebar.BackgroundTransparency = 0.25; sidebar.BorderSizePixel = 0; sidebar.Parent = mainWin
+		addCorner(sidebar, 16)
+
+		local navHeader = Instance.new("TextLabel"); navHeader.Size = UDim2.new(1, -24, 0, 14); navHeader.Position = UDim2.fromOffset(14, 9); navHeader.BackgroundTransparency = 1; navHeader.TextXAlignment = Enum.TextXAlignment.Left; navHeader.TextColor3 = UI.Dim; regFont(navHeader, 10, true); regLoc(navHeader, "sections"); navHeader.Parent = sidebar
+		local navSlider = Instance.new("Frame"); navSlider.Size = UDim2.fromOffset(3, 20); navSlider.Position = UDim2.fromOffset(4, 36); navSlider.BackgroundColor3 = BRAND_PURPLE; navSlider.BorderSizePixel = 0; navSlider.ZIndex = 12; navSlider.Parent = sidebar; addCorner(navSlider, 99)
+		U.NavSlider = navSlider
+
+		local function makeNavCard(yPos, key, titleKey, subKey, iconColor)
+			local b = Instance.new("TextButton"); b.Size = UDim2.new(1, -18, 0, 36); b.Position = UDim2.fromOffset(9, yPos); b.BackgroundColor3 = UI.CardBg; b.BackgroundTransparency = 1; b.Text = ""; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = sidebar
+			addCorner(b, 10); local st = addStroke(b, 1, UI.Border, 1); addBounce(b)
+			local ic = Instance.new("Frame"); ic.Size = UDim2.fromOffset(22, 22); ic.Position = UDim2.fromOffset(8, 7); ic.BackgroundColor3 = iconColor; ic.BackgroundTransparency = 0.82; ic.BorderSizePixel = 0; ic.Parent = b; addCorner(ic, 7)
+			local icDot = Instance.new("Frame"); icDot.Size = UDim2.fromOffset(8, 8); icDot.AnchorPoint = Vector2.new(0.5, 0.5); icDot.Position = UDim2.fromScale(0.5, 0.5); icDot.BackgroundColor3 = iconColor; icDot.BorderSizePixel = 0; icDot.Parent = ic; addCorner(icDot, 99)
+			local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -40, 0, 14); t.Position = UDim2.fromOffset(36, 4); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 11, true); regLoc(t, titleKey); t.Parent = b
+			local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -40, 0, 12); s.Position = UDim2.fromOffset(36, 19); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; regFont(s, 9, false); regLoc(s, subKey); s.Parent = b
+			navButtons[key] = { Btn = b, Stroke = st, Title = t, Y = yPos }
+		end
+
+		makeNavCard(28, "all", "navAll", "navAllSub", BRAND_PURPLE)
+		makeNavCard(68, "weather", "navWeather", "navWeatherSub", Color3.fromRGB(56, 189, 248))
+		makeNavCard(108, "visual", "navVisual", "navVisualSub", Color3.fromRGB(192, 132, 252))
+		makeNavCard(148, "esp", "navEsp", "navEspSub", Color3.fromRGB(244, 63, 94))
+		makeNavCard(188, "cosm", "navCosm", "navCosmSub", Color3.fromRGB(236, 72, 153))
+		makeNavCard(228, "fps", "navFps", "navFpsSub", Color3.fromRGB(34, 197, 94))
+		makeNavCard(268, "misc", "navMisc", "navMiscSub", Color3.fromRGB(52, 211, 153))
+
+		local ultraBtn = Instance.new("TextButton"); ultraBtn.Size = UDim2.new(1, -18, 0, 42); ultraBtn.Position = UDim2.fromOffset(9, 314); ultraBtn.BackgroundColor3 = UI.CardBg; ultraBtn.BackgroundTransparency = 0.4; ultraBtn.Text = ""; ultraBtn.AutoButtonColor = false; ultraBtn.BorderSizePixel = 0; ultraBtn.Parent = sidebar; addCorner(ultraBtn, 11)
+		local ultraStroke = addStroke(ultraBtn, 0.85, Color3.fromRGB(251, 191, 36), 1.2); addBounce(ultraBtn)
+		local ultraTitle = Instance.new("TextLabel"); ultraTitle.Size = UDim2.new(1, -18, 0, 14); ultraTitle.Position = UDim2.fromOffset(12, 5); ultraTitle.BackgroundTransparency = 1; ultraTitle.Text = "ULTRA RTX"; ultraTitle.TextXAlignment = Enum.TextXAlignment.Left; ultraTitle.TextColor3 = UI.Text; regFont(ultraTitle, 11, true); ultraTitle.Parent = ultraBtn
+		local ultraSub = Instance.new("TextLabel"); ultraSub.Size = UDim2.new(1, -18, 0, 12); ultraSub.Position = UDim2.fromOffset(12, 21); ultraSub.BackgroundTransparency = 1; ultraSub.TextXAlignment = Enum.TextXAlignment.Left; ultraSub.TextColor3 = UI.Muted; regFont(ultraSub, 9, false); ultraSub.Parent = ultraBtn
+		U.UltraBtn = ultraBtn
+		U.UltraStroke = ultraStroke
+		U.UltraTitle = ultraTitle
+		U.UltraSub = ultraSub
+
+		local hintBar = Instance.new("Frame"); hintBar.Size = UDim2.new(1, -18, 0, 30); hintBar.Position = UDim2.new(0, 9, 1, -38); hintBar.BackgroundColor3 = UI.CardBg; hintBar.BackgroundTransparency = 0.65; hintBar.BorderSizePixel = 0; hintBar.Parent = sidebar; addCorner(hintBar, 10)
+		local hintLbl = Instance.new("TextLabel"); hintLbl.Size = UDim2.new(1, -40, 1, 0); hintLbl.Position = UDim2.fromOffset(10, 0); hintLbl.BackgroundTransparency = 1; hintLbl.TextXAlignment = Enum.TextXAlignment.Left; hintLbl.TextColor3 = UI.Muted; regFont(hintLbl, 10, false); regLoc(hintLbl, "hint"); hintLbl.Parent = hintBar
+		local hintKey = Instance.new("TextLabel"); hintKey.Size = UDim2.fromOffset(22, 18); hintKey.Position = UDim2.new(1, -30, 0.5, -9); hintKey.BackgroundColor3 = UI.Track; hintKey.Text = "M"; hintKey.TextColor3 = UI.Text; hintKey.Font = Enum.Font.Code; hintKey.TextSize = 10; hintKey.BorderSizePixel = 0; hintKey.Parent = hintBar; addCorner(hintKey, 6)
+	end
+
+	-- Правая прокручиваемая область
+	do
+		local contentScroll = Instance.new("ScrollingFrame")
+		contentScroll.Size = UDim2.new(1, -214, 1, -72); contentScroll.Position = UDim2.fromOffset(208, 64)
+		contentScroll.BackgroundTransparency = 1; contentScroll.BorderSizePixel = 0; contentScroll.ScrollBarThickness = 4; contentScroll.ScrollBarImageColor3 = BRAND_PURPLE
+		contentScroll.CanvasSize = UDim2.new(0, 0, 0, 0); contentScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y; contentScroll.Parent = mainWin
+
+		local colsHolder = Instance.new("Frame"); colsHolder.Size = UDim2.new(1, -10, 0, 0); colsHolder.AutomaticSize = Enum.AutomaticSize.Y; colsHolder.BackgroundTransparency = 1; colsHolder.Parent = contentScroll
+		local padBot = Instance.new("UIPadding"); padBot.PaddingBottom = UDim.new(0, 18); padBot.Parent = colsHolder
+		U.ColsHolder = colsHolder
+
+		local function makeCol(sz, pos, vis)
+			local f = Instance.new("Frame"); f.Size = sz; if pos then f.Position = pos end
+			f.AutomaticSize = Enum.AutomaticSize.Y; f.BackgroundTransparency = 1; f.Visible = vis; f.Parent = colsHolder
+			local ly = Instance.new("UIListLayout"); ly.Padding = UDim.new(0, 10); ly.SortOrder = Enum.SortOrder.LayoutOrder; ly.Parent = f
+			return f
+		end
+
+		U.ColWeather = makeCol(UDim2.new(0.5, -6, 0, 0), nil, true)
+		U.ColVisual = makeCol(UDim2.new(0.5, -6, 0, 0), UDim2.new(0.5, 6, 0, 0), true)
+		U.ColEsp = makeCol(UDim2.new(1, 0, 0, 0), nil, false)
+		U.ColCosm = makeCol(UDim2.new(1, 0, 0, 0), nil, false)
+		U.ColFps = makeCol(UDim2.new(1, 0, 0, 0), nil, false)
+		U.ColMisc = makeCol(UDim2.new(1, 0, 0, 0), nil, false)
+	end
+
+	local accentElements, sliderUpdaters, toggleUpdaters = {}, {}, {}
+	U.AccentElements = accentElements
+	U.SliderUpdaters = sliderUpdaters
+	U.ToggleUpdaters = toggleUpdaters
+
+	local function makeColHeader(parent, locKey, tag, order)
+		local h = Instance.new("Frame"); h.Size = UDim2.new(1, 0, 0, 26); h.BackgroundTransparency = 1; h.LayoutOrder = order; h.Parent = parent
+		local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -76, 1, 0); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 14, true); regLoc(t, locKey); t.Parent = h
+		local tg = Instance.new("TextLabel"); tg.Size = UDim2.fromOffset(66, 20); tg.Position = UDim2.new(1, -66, 0.5, -10); tg.BackgroundColor3 = UI.CardBg; tg.BackgroundTransparency = 0.45; tg.Text = tag; tg.TextColor3 = UI.Muted; tg.Font = Enum.Font.Code; tg.TextSize = 9; tg.BorderSizePixel = 0; tg.Parent = h; addCorner(tg, 8)
+	end
+	U.makeColHeader = makeColHeader
+
+	local function makeCard(parent, height, order)
+		local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, height); f.BackgroundColor3 = UI.CardBg; f.BackgroundTransparency = 0.52; f.BorderSizePixel = 0; f.LayoutOrder = order; f.Parent = parent
+		addCorner(f, 14)
+		local st = addStroke(f, 0.9)
+		f.MouseEnter:Connect(function()
+			TweenService:Create(f, TweenInfo.new(0.16), { BackgroundTransparency = 0.36 }):Play()
+			TweenService:Create(st, TweenInfo.new(0.16), { Transparency = 0.65, Color = NV.Presets.Weather[state.weather].Accent }):Play()
+		end)
+		f.MouseLeave:Connect(function()
+			TweenService:Create(f, TweenInfo.new(0.2), { BackgroundTransparency = 0.52 }):Play()
+			TweenService:Create(st, TweenInfo.new(0.2), { Transparency = 0.9, Color = UI.Border }):Play()
+		end)
+		return f
+	end
+	U.makeCard = makeCard
+
+	local function makeSwitch(parent, pos, getVal, onToggle)
+		local sw = Instance.new("TextButton"); sw.Size = UDim2.fromOffset(42, 22); sw.Position = pos; sw.Text = ""; sw.AutoButtonColor = false; sw.BorderSizePixel = 0; sw.Parent = parent; addCorner(sw, 99)
+		local dot = Instance.new("Frame"); dot.Size = UDim2.fromOffset(16, 16); dot.BackgroundColor3 = Color3.fromRGB(255, 255, 255); dot.BorderSizePixel = 0; dot.Parent = sw; addCorner(dot, 99)
+		local function refresh()
+			local on = getVal()
+			TweenService:Create(sw, TweenInfo.new(0.22), { BackgroundColor3 = on and NV.Presets.Weather[state.weather].Accent or UI.Track }):Play()
+			TweenService:Create(dot, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = on and UDim2.fromOffset(23, 3) or UDim2.fromOffset(3, 3) }):Play()
+		end
+		table.insert(toggleUpdaters, refresh)
+		sw.MouseButton1Click:Connect(function() onToggle(not getVal()); refresh() end)
+		refresh()
+	end
+	U.makeSwitch = makeSwitch
+
+	local function makeToggleRowCard(parent, order, titleKey, subKey, getVal, onToggle)
+		local c = makeCard(parent, 52, order)
+		local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -74, 0, 18); t.Position = UDim2.fromOffset(12, 8); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 12, true); regLoc(t, titleKey); t.Parent = c
+		local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -74, 0, 14); s.Position = UDim2.fromOffset(12, 28); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; regFont(s, 10, false); regLoc(s, subKey); s.Parent = c
+		makeSwitch(c, UDim2.new(1, -54, 0.5, -11), getVal, onToggle)
+	end
+	U.makeToggleRowCard = makeToggleRowCard
+
+	local function attachSlider(container, yPos, minVal, maxVal, getVal, formatFn, setVal, valLabel)
+		local track = Instance.new("Frame"); track.Size = UDim2.new(1, -24, 0, 6); track.Position = UDim2.fromOffset(12, yPos); track.BackgroundColor3 = UI.Track; track.BorderSizePixel = 0; track.Parent = container; addCorner(track, 99)
+		local fill = Instance.new("Frame"); fill.Size = UDim2.new(0, 0, 1, 0); fill.BackgroundColor3 = NV.Presets.Weather[state.weather].Accent; fill.BorderSizePixel = 0; fill.Parent = track; addCorner(fill, 99); table.insert(accentElements, { Obj = fill, Prop = "BackgroundColor3" })
+		local knob = Instance.new("Frame"); knob.Size = UDim2.fromOffset(14, 14); knob.AnchorPoint = Vector2.new(0.5, 0.5); knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255); knob.BorderSizePixel = 0; knob.Parent = track; addCorner(knob, 99)
+		local kst = addStroke(knob, 0, NV.Presets.Weather[state.weather].Accent, 2.2); table.insert(accentElements, { Obj = kst, Prop = "Color" })
+
+		local function refresh()
+			local v = getVal()
+			local rel = math.clamp((v - minVal) / (maxVal - minVal), 0, 1)
+			fill.Size = UDim2.new(rel, 0, 1, 0); knob.Position = UDim2.new(rel, 0, 0.5, 0); valLabel.Text = formatFn(v)
+		end
+		table.insert(sliderUpdaters, refresh)
+
+		local dragging = false
+		local function setFromX(x)
+			local rel = math.clamp((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
+			setVal(minVal + (maxVal - minVal) * rel); refresh()
+		end
+		track.InputBegan:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+				dragging = true; TweenService:Create(knob, TweenInfo.new(0.14, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(18, 18) }):Play(); setFromX(i.Position.X)
+			end
+		end)
+		UserInputService.InputChanged:Connect(function(i) if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then setFromX(i.Position.X) end end)
+		UserInputService.InputEnded:Connect(function(i)
+			if dragging and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then
+				dragging = false; TweenService:Create(knob, TweenInfo.new(0.14), { Size = UDim2.fromOffset(14, 14) }):Play()
+			end
+		end)
+		refresh()
+	end
+	U.attachSlider = attachSlider
+
+	local function makeSliderCard(parent, order, titleKey, minVal, maxVal, getVal, formatFn, setVal)
+		local c = makeCard(parent, 62, order)
+		local t = Instance.new("TextLabel"); t.Size = UDim2.new(0.68, 0, 0, 18); t.Position = UDim2.fromOffset(12, 10); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 12, true); regLoc(t, titleKey); t.Parent = c
+		local valLbl = Instance.new("TextLabel"); valLbl.Size = UDim2.fromOffset(60, 20); valLbl.Position = UDim2.new(1, -72, 0, 9); valLbl.BackgroundColor3 = UI.SubCardBg; valLbl.TextColor3 = NV.Presets.Weather[state.weather].Accent; valLbl.Font = Enum.Font.Code; valLbl.TextSize = 11; valLbl.BorderSizePixel = 0; valLbl.Parent = c; addCorner(valLbl, 8); table.insert(accentElements, { Obj = valLbl, Prop = "TextColor3" })
+		attachSlider(c, 40, minVal, maxVal, getVal, formatFn, setVal, valLbl)
+		return c
+	end
+	U.makeSliderCard = makeSliderCard
+
+	local function makeSelectorCard(parent, order, titleKey, opts, cols, onSelect)
+		local rows = math.ceil(#opts / cols)
+		local card = makeCard(parent, 34 + rows * 34, order)
+		local ttl = Instance.new("TextLabel"); ttl.Size = UDim2.new(1, -24, 0, 16); ttl.Position = UDim2.fromOffset(12, 8); ttl.BackgroundTransparency = 1; ttl.TextXAlignment = Enum.TextXAlignment.Left; ttl.TextColor3 = UI.Text; regFont(ttl, 11, true); regLoc(ttl, titleKey); ttl.Parent = card
+		local holder = Instance.new("Frame"); holder.Size = UDim2.new(1, -24, 0, rows * 34 - 4); holder.Position = UDim2.fromOffset(12, 28); holder.BackgroundTransparency = 1; holder.Parent = card
+		local grid = Instance.new("UIGridLayout"); grid.CellSize = UDim2.new(1 / cols, -5, 0, 28); grid.CellPadding = UDim2.fromOffset(6, 6); grid.Parent = holder
+		local grp = {}
+		for _, opt in ipairs(opts) do
+			local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; regFont(b, 10, true); regLoc(b, opt.Loc); b.Parent = holder
+			addCorner(b, 9); local st = addStroke(b, 0.88); addBounce(b)
+			b.MouseButton1Click:Connect(function()
+				onSelect(opt.Key)
+				if U.refreshUI then U.refreshUI() end
+			end)
+			grp[opt.Key] = { Btn = b, Stroke = st }
+		end
+		return grp
+	end
+	U.makeSelectorCard = makeSelectorCard
+
+	U.Refs = {}
 end
+
+NV.Macro = { Running = false, Timer = 0, BindingTarget = nil }
 
 -- === КОЛОНКА 1: ПОГОДА И КОСМОС ===
-local uiRefs = {}
-local macroRunning, macroTimer, bindingTarget = false, 0, nil
 do
+local U = NV.UI; local UI = U.Colors; local P = NV.Presets; local uiRefs = U.Refs; local colWeather = U.ColWeather
+local makeColHeader, makeCard, regFont, regLoc, addCorner, addStroke, addBounce, attachSlider, makeToggleRowCard = U.makeColHeader, U.makeCard, U.regFont, U.regLoc, U.addCorner, U.addStroke, U.addBounce, U.attachSlider, U.makeToggleRowCard
+local accentElements = U.AccentElements
+local WEATHER_META, SKY_PRESETS = P.Weather, P.Sky
+local function refreshUI() if U.refreshUI then U.refreshUI() end end
+local applyAllVisuals = NV.FX.applyAllVisuals
 makeColHeader(colWeather, "colWeather", "4 MODES", 1)
 
 local weatherCard = makeCard(colWeather, 74, 2)
@@ -1589,10 +1619,20 @@ attachSlider(windCard, 40, 0.0, 3.0, function() return state.wind end, function(
 makeToggleRowCard(colWeather, 6, "auroraTitle", "auroraSub", function() return state.aurora end, function(v) state.aurora = v; applyAllVisuals() end)
 makeToggleRowCard(colWeather, 7, "bhTitle", "bhSub", function() return state.blackHole end, function(v) state.blackHole = v; applyAllVisuals() end)
 makeToggleRowCard(colWeather, 8, "starsTitle", "starsSub", function() return state.starrySky end, function(v) state.starrySky = v; applyAllVisuals() end)
+makeToggleRowCard(colWeather, 9, "purpleAmbienceTitle", "purpleAmbienceSub", function() return state.purpleAmbience end, function(v) state.purpleAmbience = v; if nvExtra.applyPurpleAmbience then nvExtra.applyPurpleAmbience(v) end end)
+makeToggleRowCard(colWeather, 10, "worldShadersTitle", "worldShadersSub", function() return state.worldShaders end, function(v) state.worldShaders = v; if nvExtra.applyWorldShaders then nvExtra.applyWorldShaders(v) end end)
+makeSliderCard(colWeather, 11, "shaderReliefTitle", 0, 100, function() return state.shaderRelief end, function(v) return string.format("%d%%", math.floor(v)) end, function(v) state.shaderRelief = v; if state.worldShaders and nvExtra.applyWorldShaders then nvExtra.applyWorldShaders(true) end end)
+makeSliderCard(colWeather, 12, "shaderGlossTitle", 0, 100, function() return state.shaderGloss end, function(v) return string.format("%d%%", math.floor(v)) end, function(v) state.shaderGloss = v; if state.worldShaders and nvExtra.applyWorldShaders then nvExtra.applyWorldShaders(true) end end)
 end
 
 -- === КОЛОНКА 2: ВИЗУАЛ, АУРА И ПОСТ-ОБРАБОТКА ===
 do
+local U = NV.UI; local UI = U.Colors; local P = NV.Presets; local uiRefs = U.Refs; local colVisual = U.ColVisual
+local makeColHeader, makeCard, regFont, regLoc, addCorner, addStroke, addBounce, attachSlider, makeSwitch, makeToggleRowCard = U.makeColHeader, U.makeCard, U.regFont, U.regLoc, U.addCorner, U.addStroke, U.addBounce, U.attachSlider, U.makeSwitch, U.makeToggleRowCard
+local accentElements = U.AccentElements
+local WEATHER_META, TIME_PRESETS, PALETTE_PRESETS = P.Weather, P.Time, P.Palette
+local function refreshUI() if U.refreshUI then U.refreshUI() end end
+local applyAllVisuals = NV.FX.applyAllVisuals
 makeColHeader(colVisual, "colVisual", "POST-FX", 1)
 
 local timeCard = makeCard(colVisual, 68, 2)
@@ -1647,10 +1687,35 @@ for _, key in ipairs({ "auto", "warm", "cold", "cinema", "vibrant" }) do
 	b.MouseButton1Click:Connect(function() state.palette = key; applyAllVisuals(); refreshUI() end)
 	uiRefs.palButtons[key] = { Btn = b, Stroke = st, Label = pt }
 end
+makeToggleRowCard(colVisual, 9, "ribbonTrailTitle", "ribbonTrailSub", function() return state.ribbonTrail end, function(v) state.ribbonTrail = v; if nvExtra.updateRibbonTrail then nvExtra.updateRibbonTrail(v) end end)
+makeToggleRowCard(colVisual, 10, "jumpGhostsTitle", "jumpGhostsSub", function() return state.jumpGhosts end, function(v) state.jumpGhosts = v end)
+makeToggleRowCard(colVisual, 11, "jumpCircleTitle", "jumpCircleSub", function() return state.jumpCircle end, function(v) state.jumpCircle = v end)
+makeToggleRowCard(colVisual, 12, "worldTextTitle", "worldTextSub", function() return state.worldText end, function(v) state.worldText = v end)
+
+local wtCard = makeCard(colVisual, 46, 13)
+local wtBox = Instance.new("TextBox")
+wtBox.Size = UDim2.new(1, -24, 0, 28); wtBox.Position = UDim2.fromOffset(12, 9)
+wtBox.BackgroundColor3 = UI.SubCardBg; wtBox.TextColor3 = UI.Text
+wtBox.PlaceholderText = L("worldTextPh"); wtBox.PlaceholderColor3 = UI.Dim
+wtBox.Text = state.worldTextLines; wtBox.ClearTextOnFocus = false
+wtBox.Font = Enum.Font.GothamMedium; wtBox.TextSize = 11; wtBox.BorderSizePixel = 0; wtBox.Parent = wtCard
+addCorner(wtBox, 8); addStroke(wtBox, 0.88)
+wtBox.FocusLost:Connect(function()
+	local txt = wtBox.Text:gsub("^%s+", ""):gsub("%s+$", "")
+	if txt ~= "" then state.worldTextLines = txt end
+end)
+
+makeToggleRowCard(colVisual, 14, "screenVignetteTitle", "screenVignetteSub", function() return state.screenVignette end, function(v) state.screenVignette = v end)
 end
 
 -- === КОЛОНКА 3: ESP ===
 do
+local U = NV.UI; local UI = U.Colors; local P = NV.Presets; local uiRefs = U.Refs; local colEsp = U.ColEsp
+local makeColHeader, makeCard, regFont, regLoc, addCorner, addStroke, addBounce, attachSlider, makeToggleRowCard, makeSelectorCard = U.makeColHeader, U.makeCard, U.regFont, U.regLoc, U.addCorner, U.addStroke, U.addBounce, U.attachSlider, U.makeToggleRowCard, U.makeSelectorCard
+local accentElements = U.AccentElements
+local WEATHER_META, ESP_COLOR_PRESETS = P.Weather, P.EspColors
+local function refreshUI() if U.refreshUI then U.refreshUI() end end
+local applyAllVisuals = NV.FX.applyAllVisuals
 makeColHeader(colEsp, "colEsp", "ESP", 1)
 
 makeToggleRowCard(colEsp, 2, "espMasterTitle", "espMasterSub", function() return state.espEnabled end, function(v) state.espEnabled = v; applyAllVisuals() end)
@@ -1687,10 +1752,29 @@ attachSlider(espStyleCard, 152, 50, 2000, function() return state.espMaxDist end
 makeToggleRowCard(colEsp, 9, "espSparkTitle", "espSparkSub", function() return state.espSparkles end, function(v) state.espSparkles = v end)
 makeToggleRowCard(colEsp, 10, "espLightTitle", "espLightSub", function() return state.espGlowLight end, function(v) state.espGlowLight = v end)
 makeToggleRowCard(colEsp, 11, "espOrbitTitle", "espOrbitSub", function() return state.espOrbitTrails end, function(v) state.espOrbitTrails = v end)
+makeToggleRowCard(colEsp, 14, "targetRingTitle", "targetRingSub", function() return state.targetRing end, function(v) state.targetRing = v end)
+makeToggleRowCard(colEsp, 15, "hitFlashTitle", "hitFlashSub", function() return state.hitFlash end, function(v) state.hitFlash = v end)
+makeToggleRowCard(colEsp, 16, "dmgNumbersTitle", "dmgNumbersSub", function() return state.dmgNumbers end, function(v) state.dmgNumbers = v end)
+makeToggleRowCard(colEsp, 17, "hitParticlesTitle", "hitParticlesSub", function() return state.hitParticles end, function(v) state.hitParticles = v end)
+uiRefs.hitPartStyleButtons = makeSelectorCard(colEsp, 18, "hitParticleStyle", {
+	{ Key = "stars", Loc = "partStars" },
+	{ Key = "hearts", Loc = "partHearts" },
+	{ Key = "cross", Loc = "partCross" },
+}, 3, function(v) state.hitParticleStyle = v end)
+makeToggleRowCard(colEsp, 19, "projTrailsTitle", "projTrailsSub", function() return state.projTrails end, function(v) state.projTrails = v end)
+makeToggleRowCard(colEsp, 20, "killFxTitle", "killFxSub", function() return state.killFx end, function(v) state.killFx = v end)
+makeToggleRowCard(colEsp, 21, "hitSoundTitle", "hitSoundSub", function() return state.hitSound end, function(v) state.hitSound = v end)
 end
 
 -- === КОЛОНКА 4: КОСМЕТИКА + ЭМОЦИИ ===
 do
+local U = NV.UI; local UI = U.Colors; local P = NV.Presets; local uiRefs = U.Refs; local colCosm = U.ColCosm
+local makeColHeader, makeCard, regFont, regLoc, addCorner, addStroke, addBounce, attachSlider, makeToggleRowCard, makeSelectorCard = U.makeColHeader, U.makeCard, U.regFont, U.regLoc, U.addCorner, U.addStroke, U.addBounce, U.attachSlider, U.makeToggleRowCard, U.makeSelectorCard
+local accentElements = U.AccentElements
+local WEATHER_META, COSM_COLOR_PRESETS = P.Weather, P.CosmColors
+local function refreshUI() if U.refreshUI then U.refreshUI() end end
+local applyAllVisuals = NV.FX.applyAllVisuals
+local rebuildCosmetics = NV.Cosm.rebuild
 makeColHeader(colCosm, "colCosm", "3D FX", 1)
 
 local function makeCosmSelectorCard(order, titleKey, opts, cols, setKey)
@@ -1728,10 +1812,11 @@ uiRefs.cosmShoulderButtons = makeCosmSelectorCard(3.5, "cShoulderTitle", {
 uiRefs.cosmBackButtons = makeCosmSelectorCard(4, "cBackTitle", {
 	{ Key = "none", Loc = "cNone" },
 	{ Key = "scythe", Loc = "cScythe" },
+	{ Key = "angelscythe", Loc = "cAngelScythe" },
 	{ Key = "katana", Loc = "cKatana" },
 	{ Key = "greatsword", Loc = "cGreatsword" },
 	{ Key = "rifle", Loc = "cRifle" },
-}, 5, function(v) state.cosmBack = v end)
+}, 3, function(v) state.cosmBack = v end)
 
 uiRefs.cosmHandButtons = makeCosmSelectorCard(5, "cHandTitle", {
 	{ Key = "none", Loc = "cNone" },
@@ -1739,8 +1824,8 @@ uiRefs.cosmHandButtons = makeCosmSelectorCard(5, "cHandTitle", {
 	{ Key = "butterfly", Loc = "cButterfly" },
 	{ Key = "m9", Loc = "cM9" },
 	{ Key = "scythe", Loc = "cScythe" },
+	{ Key = "angelscythe", Loc = "cAngelScythe" },
 	{ Key = "katana", Loc = "cKatana" },
-	{ Key = "rifle", Loc = "cRifle" },
 }, 4, function(v) state.cosmHand = v end)
 
 local cosmActCard = makeCard(colCosm, 48, 6)
@@ -1749,13 +1834,13 @@ local caGrid = Instance.new("UIGridLayout"); caGrid.CellSize = UDim2.new(0.5, -4
 
 local cInspectBtn = Instance.new("TextButton"); cInspectBtn.BackgroundColor3 = BRAND_PURPLE_DARK; cInspectBtn.TextColor3 = BRAND_PURPLE; cInspectBtn.AutoButtonColor = false; cInspectBtn.BorderSizePixel = 0; regFont(cInspectBtn, 10, true); regLoc(cInspectBtn, "cInspectBtn"); cInspectBtn.Parent = caHolder; addCorner(cInspectBtn, 9); addStroke(cInspectBtn, 0.4, BRAND_PURPLE, 1); addBounce(cInspectBtn)
 cInspectBtn.MouseButton1Click:Connect(function()
-	if state.cosmHand ~= "none" then cosmInspectTimer = 1.35 end
+	if state.cosmHand ~= "none" then NV.Cosm.InspectTimer = 1.30 end
 end)
 
 local cClearBtn = Instance.new("TextButton"); cClearBtn.BackgroundColor3 = UI.SubCardBg; cClearBtn.TextColor3 = UI.Text; cClearBtn.AutoButtonColor = false; cClearBtn.BorderSizePixel = 0; regFont(cClearBtn, 10, true); regLoc(cClearBtn, "cClearBtn"); cClearBtn.Parent = caHolder; addCorner(cClearBtn, 9); addStroke(cClearBtn, 0.88); addBounce(cClearBtn)
 cClearBtn.MouseButton1Click:Connect(function()
 	state.cosmWings = "none"; state.cosmHat = "none"; state.cosmBack = "none"; state.cosmHand = "none"; state.cosmShoulder = "none"; state.cosmAutoSpin = false
-	cosmInspectTimer = 0; cosmSwingTimer = 0
+	NV.Cosm.InspectTimer = 0; NV.Cosm.SwingTimer = 0
 	rebuildCosmetics(); applyAllVisuals(); refreshUI()
 end)
 
@@ -1773,7 +1858,7 @@ for _, key in ipairs({ "purple", "cyan", "rose", "gold", "emerald", "white", "ra
 	local st = addStroke(b, 0.88); addBounce(b)
 	local cDot = Instance.new("Frame"); cDot.Size = UDim2.fromOffset(12, 12); cDot.AnchorPoint = Vector2.new(0.5, 0); cDot.Position = UDim2.new(0.5, 0, 0, 7); cDot.BackgroundColor3 = pr.Dot; cDot.BorderSizePixel = 0; cDot.Parent = b; addCorner(cDot, 99)
 	local pt = Instance.new("TextLabel"); pt.Size = UDim2.new(1, 0, 0, 14); pt.Position = UDim2.new(0, 0, 1, -18); pt.BackgroundTransparency = 1; pt.TextColor3 = UI.Muted; regFont(pt, 9, true); regLoc(pt, pr.Key); pt.Parent = b
-	b.MouseButton1Click:Connect(function() state.cosmColor = key; cosmLastAccent = nil; refreshUI() end)
+	b.MouseButton1Click:Connect(function() state.cosmColor = key; NV.Cosm.LastAccent = nil; refreshUI() end)
 	uiRefs.cosmColorButtons[key] = { Btn = b, Stroke = st, Label = pt }
 end
 
@@ -1784,10 +1869,25 @@ attachSlider(cosmStyleCard, 108, 0.6, 1.6, function() return state.cosmScale end
 local cspTitle = Instance.new("TextLabel"); cspTitle.Size = UDim2.new(0.65, 0, 0, 18); cspTitle.Position = UDim2.fromOffset(12, 126); cspTitle.BackgroundTransparency = 1; cspTitle.TextXAlignment = Enum.TextXAlignment.Left; cspTitle.TextColor3 = UI.Text; regFont(cspTitle, 11, true); regLoc(cspTitle, "cSpinSpeedTitle"); cspTitle.Parent = cosmStyleCard
 local cspVal = Instance.new("TextLabel"); cspVal.Size = UDim2.fromOffset(52, 18); cspVal.Position = UDim2.new(1, -64, 0, 126); cspVal.BackgroundColor3 = UI.SubCardBg; cspVal.TextColor3 = WEATHER_META[state.weather].Accent; cspVal.Font = Enum.Font.Code; cspVal.TextSize = 10; cspVal.BorderSizePixel = 0; cspVal.Parent = cosmStyleCard; addCorner(cspVal, 8); table.insert(accentElements, { Obj = cspVal, Prop = "TextColor3" })
 attachSlider(cosmStyleCard, 152, 0.4, 3.0, function() return state.cosmSpinSpeed end, function(v) return string.format("%.1fx", v) end, function(v) state.cosmSpinSpeed = v end, cspVal)
+makeToggleRowCard(colCosm, 9, "miniCharTitle", "miniCharSub", function() return state.miniChar end, function(v)
+	state.miniChar = v
+	if nvExtra.applyMiniChar then nvExtra.applyMiniChar(v) end
+	rebuildCosmetics()
+end)
+makeToggleRowCard(colCosm, 10, "petDogTitle", "petDogSub", function() return state.petDog end, function(v)
+	state.petDog = v
+	if nvExtra.rebuildPetDog then nvExtra.rebuildPetDog(v) end
+end)
 end
 
 -- === КОЛОНКА 7: FPS, ОПТИМИЗАЦИЯ И FASTFLAGS ===
 do
+local U = NV.UI; local UI = U.Colors; local P = NV.Presets; local F = NV.FPS; local uiRefs = U.Refs; local colFps = U.ColFps
+local makeColHeader, makeCard, regFont, regLoc, addCorner, addStroke, addBounce, makeToggleRowCard = U.makeColHeader, U.makeCard, U.regFont, U.regLoc, U.addCorner, U.addStroke, U.addBounce, U.makeToggleRowCard
+local FPS_FFLAGS, NET_FFLAGS = P.FpsFlags, P.NetFlags
+local hasSetFFlag, applyFFlag, applyFFlagList, applyFpsCap, applyLowTextures, applyNoWorldFx, applyFpsOptimizations = F.hasSetFFlag, F.applyFFlag, F.applyFFlagList, F.applyFpsCap, F.applyLowTextures, F.applyNoWorldFx, F.applyOptimizations
+local function refreshUI() if U.refreshUI then U.refreshUI() end end
+local applyAllVisuals = NV.FX.applyAllVisuals
 makeColHeader(colFps, "colFps", "FPS", 1)
 
 local fpsTopCard = makeCard(colFps, 94, 2)
@@ -1824,7 +1924,7 @@ local ffStatusLbl
 local function updateFFStatus()
 	if not ffStatusLbl then return end
 	if hasSetFFlag() then
-		ffStatusLbl.Text = string.format(L("ffStatusOk"), appliedFFlagCount)
+		ffStatusLbl.Text = string.format(L("ffStatusOk"), F.getAppliedCount())
 		ffStatusLbl.TextColor3 = Color3.fromRGB(110, 231, 183)
 	else
 		ffStatusLbl.Text = L("ffStatusNo")
@@ -1906,6 +2006,12 @@ end
 
 -- === КОЛОНКА 8: MISC (+ МАКРОСЫ И ANTI-AFK) ===
 do
+local U = NV.UI; local UI = U.Colors; local P = NV.Presets; local M = NV.Macro; local uiRefs = U.Refs; local colMisc = U.ColMisc
+local mainScale = U.MainScale
+local makeColHeader, makeCard, regFont, regLoc, addCorner, addStroke, addBounce, attachSlider, makeSwitch, makeToggleRowCard = U.makeColHeader, U.makeCard, U.regFont, U.regLoc, U.addCorner, U.addStroke, U.addBounce, U.attachSlider, U.makeSwitch, U.makeToggleRowCard
+local accentElements = U.AccentElements
+local WEATHER_META, FONT_STYLES = P.Weather, P.Fonts
+local function refreshUI() if U.refreshUI then U.refreshUI() end end
 makeColHeader(colMisc, "colMisc", "MISC", 1)
 
 local langCard = makeCard(colMisc, 68, 2)
@@ -2001,7 +2107,7 @@ mStatus.BackgroundColor3 = UI.SubCardBg; mStatus.TextColor3 = UI.Muted; mStatus.
 regFont(mStatus, 9, true); mStatus.Parent = macroCard; addCorner(mStatus, 99)
 
 local function updateMacroStatus()
-	local active = state.macroEnabled and macroRunning
+	local active = state.macroEnabled and M.Running
 	mStatus.Text = active and L("macroOn") or L("macroOff")
 	mStatus.TextColor3 = active and Color3.fromRGB(110, 231, 183) or UI.Muted
 end
@@ -2009,7 +2115,7 @@ uiRefs.updateMacroStatus = updateMacroStatus
 
 makeSwitch(macroCard, UDim2.new(1, -54, 0, 9), function() return state.macroEnabled end, function(v)
 	state.macroEnabled = v
-	if not v then macroRunning = false end
+	if not v then M.Running = false end
 	updateMacroStatus()
 end)
 
@@ -2026,7 +2132,7 @@ for _, opt in ipairs({ { Key = "toggle", Loc = "macroToggle" }, { Key = "hold", 
 	addCorner(b, 9); local st = addStroke(b, 0.88); addBounce(b)
 	b.MouseButton1Click:Connect(function()
 		state.macroMode = opt.Key
-		macroRunning = false
+		M.Running = false
 		refreshUI()
 	end)
 	uiRefs.macroModeButtons[opt.Key] = { Btn = b, Stroke = st }
@@ -2064,13 +2170,13 @@ local trigBindBtn = Instance.new("TextButton")
 uiRefs.trigBindBtn = trigBindBtn
 trigBindBtn.BackgroundColor3 = UI.SubCardBg; trigBindBtn.TextColor3 = UI.Text; trigBindBtn.AutoButtonColor = false; trigBindBtn.BorderSizePixel = 0
 regFont(trigBindBtn, 10, true); trigBindBtn.Parent = mBindHolder; addCorner(trigBindBtn, 9); addStroke(trigBindBtn, 0.88); addBounce(trigBindBtn)
-trigBindBtn.MouseButton1Click:Connect(function() bindingTarget = "trigger"; refreshUI() end)
+trigBindBtn.MouseButton1Click:Connect(function() M.BindingTarget = "trigger"; refreshUI() end)
 
 local keyBindBtn = Instance.new("TextButton")
 uiRefs.keyBindBtn = keyBindBtn
 keyBindBtn.BackgroundColor3 = UI.SubCardBg; keyBindBtn.TextColor3 = UI.Text; keyBindBtn.AutoButtonColor = false; keyBindBtn.BorderSizePixel = 0
 regFont(keyBindBtn, 10, true); keyBindBtn.Parent = mBindHolder; addCorner(keyBindBtn, 9); addStroke(keyBindBtn, 0.88); addBounce(keyBindBtn)
-keyBindBtn.MouseButton1Click:Connect(function() bindingTarget = "target"; refreshUI() end)
+keyBindBtn.MouseButton1Click:Connect(function() M.BindingTarget = "target"; refreshUI() end)
 
 local mIntLbl = Instance.new("TextLabel")
 mIntLbl.Size = UDim2.new(0.65, 0, 0, 18); mIntLbl.Position = UDim2.fromOffset(12, 150)
@@ -2090,638 +2196,830 @@ attachSlider(macroCard, 182, 0.05, 2.0,
 	mIntVal
 )
 
+makeToggleRowCard(colMisc, 8, "hudKeysTitle", "hudKeysSub", function() return state.hudKeys end, function(v) state.hudKeys = v; if nvExtra.setHudKeys then nvExtra.setHudKeys(v) end end)
+makeToggleRowCard(colMisc, 9, "smoothTabTitle", "smoothTabSub", function() return state.smoothTab end, function(v) state.smoothTab = v end)
+
 end
 
-local function runMacroAction()
-	if state.macroAction == "jump" then
-		local char = player.Character
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		if hum then hum.Jump = true end
-	elseif state.macroAction == "click" then
-		local ok = pcall(function()
-			local vim = game:GetService("VirtualInputManager")
-			vim:SendMouseButtonEvent(0, 0, 0, true, game, 0)
-			task.delay(0.02, function()
-				pcall(function() vim:SendMouseButtonEvent(0, 0, 0, false, game, 0) end)
-			end)
-		end)
-		if not ok then
-			pcall(function()
-				local vu = game:GetService("VirtualUser")
-				vu:Button1Down(Vector2.new(0, 0))
+do
+	local U = NV.UI
+	local UI = U.Colors
+	local P = NV.Presets
+	local F = NV.FPS
+	local FX = NV.FX
+	local C = NV.Cosm
+	local E = NV.ESP
+	local M = NV.Macro
+	local uiRefs = U.Refs
+
+	local WEATHER_META = P.Weather
+	local FONT_STYLES = P.Fonts
+	local navButtons = U.NavButtons
+	local navSlider = U.NavSlider
+	local colWeather, colVisual, colEsp, colCosm, colFps, colMisc = U.ColWeather, U.ColVisual, U.ColEsp, U.ColCosm, U.ColFps, U.ColMisc
+	local colsHolder = U.ColsHolder
+	local mainScale, mainContainer, topHud, topHudScale, topHudText = U.MainScale, U.MainContainer, U.TopHud, U.TopHudScale, U.TopHudText
+	local ultraBtn, ultraStroke, ultraTitle, ultraSub = U.UltraBtn, U.UltraStroke, U.UltraTitle, U.UltraSub
+	local resetBtn, closeBtn = U.ResetBtn, U.CloseBtn
+	local logoGlowOuter, logoGlowInner, islandStrokeGrad = U.LogoGlowOuter, U.LogoGlowInner, U.IslandStrokeGrad
+
+	local function runMacroAction()
+		if state.macroAction == "jump" then
+			local char = player.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if hum then hum.Jump = true end
+		elseif state.macroAction == "click" then
+			local ok = pcall(function()
+				local vim = game:GetService("VirtualInputManager")
+				vim:SendMouseButtonEvent(0, 0, 0, true, game, 0)
 				task.delay(0.02, function()
-					pcall(function() vu:Button1Up(Vector2.new(0, 0)) end)
+					pcall(function() vim:SendMouseButtonEvent(0, 0, 0, false, game, 0) end)
+				end)
+			end)
+			if not ok then
+				pcall(function()
+					local vu = game:GetService("VirtualUser")
+					vu:Button1Down(Vector2.new(0, 0))
+					task.delay(0.02, function()
+						pcall(function() vu:Button1Up(Vector2.new(0, 0)) end)
+					end)
+				end)
+			end
+		elseif state.macroAction == "key" then
+			pcall(function()
+				local vim = game:GetService("VirtualInputManager")
+				vim:SendKeyEvent(true, state.macroTargetKey, false, game)
+				task.delay(0.02, function()
+					pcall(function() vim:SendKeyEvent(false, state.macroTargetKey, false, game) end)
 				end)
 			end)
 		end
-	elseif state.macroAction == "key" then
-		pcall(function()
-			local vim = game:GetService("VirtualInputManager")
-			vim:SendKeyEvent(true, state.macroTargetKey, false, game)
-			task.delay(0.02, function()
-				pcall(function() vim:SendKeyEvent(false, state.macroTargetKey, false, game) end)
-			end)
-		end)
 	end
-end
 
-refreshUI = function()
-	local meta = WEATHER_META[state.weather]
-	local fStyle = FONT_STYLES[state.fontStyle] or FONT_STYLES.modern
+	local function refreshUI()
+		local meta = WEATHER_META[state.weather]
+		local fStyle = FONT_STYLES[state.fontStyle] or FONT_STYLES.modern
 
-	for _, item in ipairs(locItems) do item.Obj.Text = L(item.Key) end
-	for _, item in ipairs(fontItems) do
-		item.Obj.TextSize = math.max(8, item.Base + state.fontSize)
-		item.Obj.Font = item.Bold and fStyle.Bold or fStyle.Regular
-	end
-	for _, item in ipairs(accentElements) do TweenService:Create(item.Obj, TweenInfo.new(0.22), { [item.Prop] = meta.Accent }):Play() end
-
-	local function styleGroup(grp, activeKey)
-		for k, info in pairs(grp) do
-			local act = (k == activeKey)
-			TweenService:Create(info.Btn, TweenInfo.new(0.2), { BackgroundColor3 = act and meta.AccentBg or UI.SubCardBg }):Play()
-			if info.Label then info.Label.TextColor3 = act and UI.Text or UI.Muted else info.Btn.TextColor3 = act and meta.Accent or UI.Text end
-			info.Stroke.Color = act and meta.Accent or UI.Border
-			info.Stroke.Transparency = act and 0.15 or 0.88
+		for _, item in ipairs(U.LocItems) do item.Obj.Text = L(item.Key) end
+		for _, item in ipairs(U.FontItems) do
+			item.Obj.TextSize = math.max(8, item.Base + state.fontSize)
+			item.Obj.Font = item.Bold and fStyle.Bold or fStyle.Regular
 		end
-	end
-	styleGroup(uiRefs.weatherButtons, state.weather)
-	styleGroup(uiRefs.skyButtons, state.skyMode)
-	styleGroup(uiRefs.timeButtons, state.timeMode)
-	styleGroup(uiRefs.palButtons, state.palette)
-	styleGroup(uiRefs.espColorButtons, state.espColorPreset)
-	styleGroup(uiRefs.cosmWingButtons, state.cosmWings)
-	styleGroup(uiRefs.cosmHatButtons, state.cosmHat)
-	styleGroup(uiRefs.cosmShoulderButtons, state.cosmShoulder)
-	styleGroup(uiRefs.cosmBackButtons, state.cosmBack)
-	styleGroup(uiRefs.cosmHandButtons, state.cosmHand)
-	styleGroup(uiRefs.cosmColorButtons, state.cosmColor)
-	if uiRefs.hvPartStyleButtons then styleGroup(uiRefs.hvPartStyleButtons, state.hvParticleStyle) end
-	styleGroup(uiRefs.fpsCapButtons, state.fpsCap)
-	styleGroup(uiRefs.langButtons, state.lang)
-	styleGroup(uiRefs.fontButtons, state.fontSize)
-	styleGroup(uiRefs.fontStyleButtons, state.fontStyle)
-	styleGroup(uiRefs.macroModeButtons, state.macroMode)
-	styleGroup(uiRefs.macroActionButtons, state.macroAction)
+		for _, item in ipairs(U.AccentElements) do TweenService:Create(item.Obj, TweenInfo.new(0.22), { [item.Prop] = meta.Accent }):Play() end
 
-	uiRefs.trigBindBtn.Text = (bindingTarget == "trigger") and L("macroPressKey") or string.format(L("macroBindTrig"), state.macroTriggerKey.Name)
-	uiRefs.keyBindBtn.Text = (bindingTarget == "target") and L("macroPressKey") or string.format(L("macroBindKey"), state.macroTargetKey.Name)
-	uiRefs.keyBindBtn.TextTransparency = (state.macroAction == "key") and 0 or 0.5
-	uiRefs.updateAfkLabel()
-	uiRefs.updateMacroStatus()
-	uiRefs.updateFFStatus()
-
-	uiRefs.gustPill.BackgroundTransparency = state.liveGusts and 0.1 or 0.65
-	uiRefs.gustPill.TextTransparency = state.liveGusts and 0 or 0.5
-	uiRefs.bloomPill.BackgroundTransparency = state.softBloom and 0.1 or 0.65
-	uiRefs.bloomPill.TextTransparency = state.softBloom and 0 or 0.5
-
-	if state.ultraMode then
-		ultraStroke.Color = Color3.fromRGB(251, 191, 36); ultraStroke.Transparency = 0.1
-		ultraTitle.TextColor3 = Color3.fromRGB(251, 191, 36); ultraSub.Text = L("ultraSubOn")
-	else
-		ultraStroke.Color = UI.Border; ultraStroke.Transparency = 0.88
-		ultraTitle.TextColor3 = UI.Text; ultraSub.Text = L("ultraSubOff")
-	end
-
-	for _, fn in ipairs(sliderUpdaters) do fn() end
-	for _, fn in ipairs(toggleUpdaters) do fn() end
-end
-
-local function setTab(tab)
-	for key, info in pairs(navButtons) do
-		local act = (key == tab)
-		TweenService:Create(info.Btn, TweenInfo.new(0.2), { BackgroundTransparency = act and 0.35 or 1 }):Play()
-		info.Stroke.Transparency = act and 0.85 or 1
-		info.Title.TextColor3 = act and UI.Text or UI.Muted
-		if act then
-			TweenService:Create(navSlider, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(4, info.Y + 8) }):Play()
-		end
-	end
-	colWeather.Visible = (tab == "all" or tab == "weather")
-	colVisual.Visible = (tab == "all" or tab == "visual")
-	colEsp.Visible = (tab == "esp")
-	colCosm.Visible = (tab == "cosm")
-	colHv.Visible = (tab == "hv")
-	colFps.Visible = (tab == "fps")
-	colMisc.Visible = (tab == "misc")
-
-	if tab == "all" then
-		colWeather.Size = UDim2.new(0.5, -6, 0, 0); colWeather.Position = UDim2.fromOffset(0, 0)
-		colVisual.Size = UDim2.new(0.5, -6, 0, 0); colVisual.Position = UDim2.new(0.5, 6, 0, 0)
-	elseif tab == "weather" then
-		colWeather.Size = UDim2.new(1, 0, 0, 0); colWeather.Position = UDim2.fromOffset(0, 0)
-	elseif tab == "visual" then
-		colVisual.Size = UDim2.new(1, 0, 0, 0); colVisual.Position = UDim2.fromOffset(0, 0)
-	end
-
-	colsHolder.Position = UDim2.fromOffset(0, 12)
-	TweenService:Create(colsHolder, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(0, 0) }):Play()
-end
-
-navAll.MouseButton1Click:Connect(function() setTab("all") end)
-navWeather.MouseButton1Click:Connect(function() setTab("weather") end)
-navVisual.MouseButton1Click:Connect(function() setTab("visual") end)
-navEsp.MouseButton1Click:Connect(function() setTab("esp") end)
-navCosm.MouseButton1Click:Connect(function() setTab("cosm") end)
-navHv.MouseButton1Click:Connect(function() setTab("hv") end)
-navFps.MouseButton1Click:Connect(function() setTab("fps") end)
-navMisc.MouseButton1Click:Connect(function() setTab("misc") end)
-
-ultraBtn.MouseButton1Click:Connect(function() state.ultraMode = not state.ultraMode; applyAllVisuals(); refreshUI() end)
-resetBtn.MouseButton1Click:Connect(function()
-	for k, v in pairs(DEFAULT_CONFIG) do state[k] = v end
-	macroRunning = false
-	bindingTarget = nil
-	cosmInspectTimer = 0
-	applyLowTextures(false)
-	applyNoWorldFx(false)
-	rebuildCosmetics()
-	mainScale.Scale = state.uiScale
-	applyAllVisuals(); refreshUI()
-end)
-
-local menuOpen = true
-local function setMenuOpen(open)
-	menuOpen = open
-	if open then
-		topHud.Visible = false
-		mainScale.Scale = state.uiScale * 0.9
-		mainContainer.Visible = true
-		TweenService:Create(mainScale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = state.uiScale }):Play()
-	else
-		local t = TweenService:Create(mainScale, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = state.uiScale * 0.9 })
-		t:Play()
-		t.Completed:Connect(function()
-			if not menuOpen then
-				mainContainer.Visible = false
-				topHud.Visible = true
-				topHudScale.Scale = 0.85
-				TweenService:Create(topHudScale, TweenInfo.new(0.26, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.0 }):Play()
+		local function styleGroup(grp, activeKey)
+			for k, info in pairs(grp) do
+				local act = (k == activeKey)
+				TweenService:Create(info.Btn, TweenInfo.new(0.2), { BackgroundColor3 = act and meta.AccentBg or UI.SubCardBg }):Play()
+				if info.Label then info.Label.TextColor3 = act and UI.Text or UI.Muted else info.Btn.TextColor3 = act and meta.Accent or UI.Text end
+				info.Stroke.Color = act and meta.Accent or UI.Border
+				info.Stroke.Transparency = act and 0.15 or 0.88
 			end
-		end)
-	end
-end
-
-closeBtn.MouseButton1Click:Connect(function() setMenuOpen(false) end)
-makeDraggable(topHud, topHud, function() setMenuOpen(true) end)
-
-UserInputService.InputBegan:Connect(function(input, gp)
-	if bindingTarget and input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown then
-		if bindingTarget == "trigger" then
-			state.macroTriggerKey = input.KeyCode
-		elseif bindingTarget == "target" then
-			state.macroTargetKey = input.KeyCode
 		end
-		bindingTarget = nil
-		refreshUI()
-		return
-	end
-	if gp then return end
-	if input.UserInputType == Enum.UserInputType.MouseButton1 and state.cosmHand ~= "none" then
-		cosmSwingTimer = 0.30
-	end
-	if input.KeyCode == Enum.KeyCode.M then
-		setMenuOpen(not menuOpen)
-		return
-	end
-	if input.KeyCode == Enum.KeyCode.F and state.cosmHand ~= "none" then
-		cosmInspectTimer = 1.35
-	end
-	if state.macroEnabled and input.KeyCode == state.macroTriggerKey then
-		if state.macroMode == "toggle" then
-			macroRunning = not macroRunning
+		styleGroup(uiRefs.weatherButtons, state.weather)
+		styleGroup(uiRefs.skyButtons, state.skyMode)
+		styleGroup(uiRefs.timeButtons, state.timeMode)
+		styleGroup(uiRefs.palButtons, state.palette)
+		styleGroup(uiRefs.espColorButtons, state.espColorPreset)
+		styleGroup(uiRefs.cosmWingButtons, state.cosmWings)
+		styleGroup(uiRefs.cosmHatButtons, state.cosmHat)
+		styleGroup(uiRefs.cosmShoulderButtons, state.cosmShoulder)
+		styleGroup(uiRefs.cosmBackButtons, state.cosmBack)
+		styleGroup(uiRefs.cosmHandButtons, state.cosmHand)
+		styleGroup(uiRefs.cosmColorButtons, state.cosmColor)
+		if uiRefs.hitPartStyleButtons then styleGroup(uiRefs.hitPartStyleButtons, state.hitParticleStyle) end
+		styleGroup(uiRefs.fpsCapButtons, state.fpsCap)
+		styleGroup(uiRefs.langButtons, state.lang)
+		styleGroup(uiRefs.fontButtons, state.fontSize)
+		styleGroup(uiRefs.fontStyleButtons, state.fontStyle)
+		styleGroup(uiRefs.macroModeButtons, state.macroMode)
+		styleGroup(uiRefs.macroActionButtons, state.macroAction)
+
+		uiRefs.trigBindBtn.Text = (M.BindingTarget == "trigger") and L("macroPressKey") or string.format(L("macroBindTrig"), state.macroTriggerKey.Name)
+		uiRefs.keyBindBtn.Text = (M.BindingTarget == "target") and L("macroPressKey") or string.format(L("macroBindKey"), state.macroTargetKey.Name)
+		uiRefs.keyBindBtn.TextTransparency = (state.macroAction == "key") and 0 or 0.5
+		uiRefs.updateAfkLabel()
+		uiRefs.updateMacroStatus()
+		uiRefs.updateFFStatus()
+
+		uiRefs.gustPill.BackgroundTransparency = state.liveGusts and 0.1 or 0.65
+		uiRefs.gustPill.TextTransparency = state.liveGusts and 0 or 0.5
+		uiRefs.bloomPill.BackgroundTransparency = state.softBloom and 0.1 or 0.65
+		uiRefs.bloomPill.TextTransparency = state.softBloom and 0 or 0.5
+
+		if state.ultraMode then
+			ultraStroke.Color = Color3.fromRGB(251, 191, 36); ultraStroke.Transparency = 0.1
+			ultraTitle.TextColor3 = Color3.fromRGB(251, 191, 36); ultraSub.Text = L("ultraSubOn")
 		else
-			macroRunning = true
+			ultraStroke.Color = UI.Border; ultraStroke.Transparency = 0.88
+			ultraTitle.TextColor3 = UI.Text; ultraSub.Text = L("ultraSubOff")
 		end
-		macroTimer = state.macroInterval
-		uiRefs.updateMacroStatus()
+
+		for _, fn in ipairs(U.SliderUpdaters) do fn() end
+		for _, fn in ipairs(U.ToggleUpdaters) do fn() end
 	end
-end)
+	U.refreshUI = refreshUI
 
-UserInputService.InputEnded:Connect(function(input)
-	if state.macroMode == "hold" and input.KeyCode == state.macroTriggerKey and macroRunning then
-		macroRunning = false
-		uiRefs.updateMacroStatus()
-	end
-end)
-
-setTab("all")
-rebuildCosmetics()
-applyAllVisuals()
-refreshUI()
-
--- ==========================================
--- 4. ОПТИМИЗИРОВАННЫЙ ГЛАВНЫЙ ЦИКЛ
--- ==========================================
-local function getPingMs()
-	local ok, val = pcall(function() return Stats.Network.ServerStatsItem["Data Ping"]:GetValue() end)
-	if ok and type(val) == "number" then return math.floor(val + 0.5) end
-	local ok2, val2 = pcall(function() return player:GetNetworkPing() * 1000 end)
-	return (ok2 and type(val2) == "number") and math.floor(val2 + 0.5) or 0
-end
-
-local function getMemMb()
-	local ok, val = pcall(function() return Stats:GetTotalMemoryUsageMb() end)
-	return (ok and type(val) == "number") and math.floor(val + 0.5) or 0
-end
-
-local function resolveEspColor(other, t)
-	if state.espColorPreset == "rainbow" then
-		return Color3.fromHSV((t * 0.22) % 1, 0.85, 1)
-	elseif state.espColorPreset == "team" then
-		return (other.Team and other.TeamColor and other.TeamColor.Color) or BRAND_PURPLE
-	end
-	local pr = ESP_COLOR_PRESETS[state.espColorPreset]
-	return (pr and pr.Color) or BRAND_PURPLE
-end
-
-local lastLook = camera and camera.CFrame.LookVector or Vector3.zAxis
-local curBlur, lightningTimer, elapsed = 0, 0, 0
-local nextLightning = math.random(5, 11)
-local fpsFrames, fpsTimer, windTimer, espTextTimer = 0, 0, 0, 0
-
-RunService.RenderStepped:Connect(function(dt)
-	camera = Workspace.CurrentCamera
-	if not camera then return end
-	local safeDt = math.max(dt, 1 / 240)
-	elapsed += safeDt
-
-	if menuOpen then
-		local pulse = 0.5 + 0.5 * math.sin(elapsed * 2.6)
-		logoGlowOuter.BackgroundTransparency = 0.8 + pulse * 0.09
-		logoGlowInner.BackgroundTransparency = 0.66 + pulse * 0.1
-	else
-		islandStrokeGrad.Rotation = (islandStrokeGrad.Rotation + safeDt * 55) % 360
-	end
-
-	fpsFrames += 1
-	fpsTimer += safeDt
-	if fpsTimer >= 0.5 then
-		local fps = math.floor((fpsFrames / fpsTimer) + 0.5)
-		fpsFrames, fpsTimer = 0, 0
-		local ping = getPingMs()
-		if not menuOpen then
-			topHudText.Text = string.format(
-				'<font color="#A855F7">Null visual</font>  <font color="#64748B">•</font>  %s  <font color="#64748B">•</font>  %d FPS  <font color="#64748B">•</font>  %d ms  <font color="#64748B">•</font>  %s',
-				player.Name, fps, ping, os.date("%H:%M")
-			)
-		elseif colFps.Visible then
-			uiRefs.fpsStatVal.Text = string.format("FPS: %d  •  Ping: %d ms  •  RAM: %d MB", fps, ping, getMemMb())
-		end
-	end
-
-	if state.skyMode == "storm" then
-		lightningTimer += safeDt
-		if lightningTimer >= nextLightning then
-			lightningTimer = 0; nextLightning = math.random(5, 12)
-			colorCorrection.Brightness = math.min(colorCorrection.Brightness + 0.65, 0.9)
-			TweenService:Create(colorCorrection, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = state.gamma }):Play()
-		end
-	end
-
-	local char = player.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	local root = char and char:FindFirstChild("HumanoidRootPart")
-	local anchorPos = root and root.Position or camera.CFrame.Position
-
-	if state.weather ~= "Clear" then
-		nearVol.CFrame = CFrame.new(anchorPos + Vector3.new(0, 15, 0))
-		farVol.CFrame = CFrame.new(anchorPos + Vector3.new(0, 22, 0))
-	end
-	if state.particles then
-		ambientPart.CFrame = CFrame.new(anchorPos + Vector3.new(0, 0.5, 0))
-	end
-	if state.playerGlow then
-		playerLightPart.CFrame = CFrame.new(anchorPos)
-	end
-
-	if state.orbitTrails then
-		for _, o in ipairs(orbitNodes) do
-			local c = o.Cfg; local t = elapsed + c.phase
-			local ox = math.cos(t * c.fx) * c.rx + math.sin(t * 0.9 + c.phase) * 0.7
-			local oy = math.sin(t * c.fy) * c.ry + 0.4
-			local oz = math.sin(t * c.fz) * c.rz + math.cos(t * 1.1 + c.phase) * 0.7
-			o.Part.CFrame = CFrame.new(anchorPos + Vector3.new(ox, oy, oz))
-		end
-	end
-
-	if char and (state.cosmWings ~= "none" or state.cosmHat ~= "none" or state.cosmBack ~= "none" or state.cosmHand ~= "none" or state.cosmShoulder ~= "none") then
-		local cCol = resolveCosmColor(elapsed)
-		if cosmLastAccent ~= cCol then
-			cosmLastAccent = cCol
-			for _, p in ipairs(cosmData.AccentParts) do p.Color = cCol end
-			if cosmData.HandTrail then
-				cosmData.HandTrail.Color = ColorSequence.new(Color3.new(1, 1, 1), cCol)
+	local function setTab(tab)
+		for key, info in pairs(navButtons) do
+			local act = (key == tab)
+			TweenService:Create(info.Btn, TweenInfo.new(0.2), { BackgroundTransparency = act and 0.35 or 1 }):Play()
+			info.Stroke.Transparency = act and 0.85 or 1
+			info.Title.TextColor3 = act and UI.Text or UI.Muted
+			if act then
+				TweenService:Create(navSlider, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(4, info.Y + 8) }):Play()
 			end
 		end
+		colWeather.Visible = (tab == "all" or tab == "weather")
+		colVisual.Visible = (tab == "all" or tab == "visual")
+		colEsp.Visible = (tab == "esp")
+		colCosm.Visible = (tab == "cosm")
+		colFps.Visible = (tab == "fps")
+		colMisc.Visible = (tab == "misc")
 
-		local torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or root
-		if torso then
-			if state.cosmWings ~= "none" then
-				local inAir = hum and (hum.FloorMaterial == Enum.Material.Air)
-				local freq = inAir and 6.4 or 3.14
-				local flap = math.sin(elapsed * freq) * math.rad(inAir and 22 or 15)
-				local tiltZ = math.sin(elapsed * freq) * math.rad(5)
-				local wingBase = torso.CFrame * CFrame.new(0, 0.2, 0.58)
-				local cfL = wingBase * CFrame.Angles(0, math.rad(-18) - flap, tiltZ)
-				local cfR = wingBase * CFrame.Angles(0, math.rad(18) + flap, -tiltZ)
-				for _, it in ipairs(cosmData.WingsL) do it.Part.CFrame = cfL * it.LocalCF end
-				for _, it in ipairs(cosmData.WingsR) do it.Part.CFrame = cfR * it.LocalCF end
-			end
-			if state.cosmShoulder == "demon" then
-				local bob = math.sin(elapsed * 4.2) * 0.12
-				local shCF = torso.CFrame * CFrame.new(-1.35, 1.15 + bob, -0.1) * CFrame.Angles(0, math.sin(elapsed * 1.6) * 0.15, 0)
-				for _, it in ipairs(cosmData.Shoulder) do it.Part.CFrame = shCF * it.LocalCF end
-			end
-			if state.cosmBack ~= "none" then
-				local backCF = torso.CFrame * CFrame.new(0.15, 0.1, 0.68) * CFrame.Angles(0, 0, math.rad(-32))
-				if state.cosmBack == "rifle" then
-					backCF = torso.CFrame * CFrame.new(0, 0.1, 0.72) * CFrame.Angles(math.rad(-25), math.rad(90), 0)
+		if tab == "all" then
+			colWeather.Size = UDim2.new(0.5, -6, 0, 0); colWeather.Position = UDim2.fromOffset(0, 0)
+			colVisual.Size = UDim2.new(0.5, -6, 0, 0); colVisual.Position = UDim2.new(0.5, 6, 0, 0)
+		elseif tab == "weather" then
+			colWeather.Size = UDim2.new(1, 0, 0, 0); colWeather.Position = UDim2.fromOffset(0, 0)
+		elseif tab == "visual" then
+			colVisual.Size = UDim2.new(1, 0, 0, 0); colVisual.Position = UDim2.fromOffset(0, 0)
+		end
+
+		colsHolder.Position = UDim2.fromOffset(0, 12)
+		TweenService:Create(colsHolder, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(0, 0) }):Play()
+	end
+	U.setTab = setTab
+
+	for key, info in pairs(navButtons) do
+		info.Btn.MouseButton1Click:Connect(function() setTab(key) end)
+	end
+
+	ultraBtn.MouseButton1Click:Connect(function() state.ultraMode = not state.ultraMode; FX.applyAllVisuals(); refreshUI() end)
+	resetBtn.MouseButton1Click:Connect(function()
+		for k, v in pairs(DEFAULT_CONFIG) do state[k] = v end
+		M.Running = false
+		M.BindingTarget = nil
+		C.InspectTimer = 0; C.SwingTimer = 0; C.DrawTimer = 0
+		C.CurHandCF = CFrame.new(); C.CurShoulderCF = CFrame.new()
+		nvExtra.KnifeArmPose = nil
+		F.applyLowTextures(false)
+		F.applyNoWorldFx(false)
+		if nvExtra.resetAll then nvExtra.resetAll() end
+		C.rebuild()
+		mainScale.Scale = state.uiScale
+		FX.applyAllVisuals(); refreshUI()
+	end)
+
+	local menuOpen = true
+	local function setMenuOpen(open)
+		menuOpen = open
+		if open then
+			topHud.Visible = false
+			mainScale.Scale = state.uiScale * 0.9
+			mainContainer.Visible = true
+			TweenService:Create(mainScale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = state.uiScale }):Play()
+		else
+			local t = TweenService:Create(mainScale, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = state.uiScale * 0.9 })
+			t:Play()
+			t.Completed:Connect(function()
+				if not menuOpen then
+					mainContainer.Visible = false
+					topHud.Visible = true
+					topHudScale.Scale = 0.85
+					TweenService:Create(topHudScale, TweenInfo.new(0.26, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.0 }):Play()
 				end
-				for _, it in ipairs(cosmData.Back) do it.Part.CFrame = backCF * it.LocalCF end
-			end
-		end
-
-		if state.cosmHat ~= "none" then
-			local head = char:FindFirstChild("Head")
-			if head then
-				local hatCF = head.CFrame
-				if state.cosmHat == "halo" or state.cosmHat == "blackhole_halo" then
-					hatCF = head.CFrame * CFrame.new(0, math.sin(elapsed * 2.5) * 0.08, 0) * CFrame.Angles(0, elapsed * (state.cosmHat == "blackhole_halo" and 2.2 or 1.1), 0)
-				end
-				for _, it in ipairs(cosmData.Hat) do it.Part.CFrame = hatCF * it.LocalCF end
-			end
-		end
-
-		if state.cosmHand ~= "none" then
-			local rHand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm") or torso
-			if rHand then
-				local spinning = state.cosmAutoSpin or (cosmInspectTimer > 0)
-				if cosmInspectTimer > 0 then
-					cosmInspectTimer = math.max(0, cosmInspectTimer - safeDt)
-				end
-				if cosmSwingTimer > 0 then
-					cosmSwingTimer = math.max(0, cosmSwingTimer - safeDt)
-				end
-				if spinning then
-					cosmSpinAngle = (cosmSpinAngle + safeDt * 12 * state.cosmSpinSpeed) % (math.pi * 2)
-				else
-					cosmSpinAngle *= math.max(0, 1 - safeDt * 12)
-				end
-
-				local swingRot = CFrame.new()
-				if cosmSwingTimer > 0 then
-					local p = 1 - (cosmSwingTimer / 0.3)
-					local arc = (p < 0.33) and (p / 0.33) or (1 - ((p - 0.33) / 0.67)^3)
-					swingRot = CFrame.Angles(math.rad(-68 * arc), 0, math.rad(-32 * arc))
-				end
-
-				local offsetY = (rHand.Name == "Right Arm") and -0.95 or -0.15
-				local spinCF
-				if state.cosmHand == "karambit" then
-					spinCF = CFrame.new(0, 0, -0.35) * CFrame.Angles(cosmSpinAngle, 0, 0) * CFrame.new(0, 0, 0.35)
-				elseif state.cosmHand == "butterfly" then
-					spinCF = CFrame.Angles(cosmSpinAngle, math.sin(cosmSpinAngle * 2) * 0.75, math.cos(cosmSpinAngle) * 0.45)
-				elseif state.cosmHand == "rifle" then
-					spinCF = CFrame.Angles(math.sin(cosmSpinAngle) * 0.35, math.sin(cosmSpinAngle * 0.5) * 0.65, math.cos(cosmSpinAngle) * 0.25)
-				else
-					spinCF = CFrame.Angles(cosmSpinAngle, 0, math.sin(cosmSpinAngle) * 0.3)
-				end
-
-				local baseHand = rHand.CFrame * CFrame.new(0, offsetY, -0.35)
-				if state.cosmHand == "scythe" or state.cosmHand == "katana" then
-					baseHand = rHand.CFrame * CFrame.new(0, offsetY, -0.2) * CFrame.Angles(math.rad(-80), 0, 0)
-				end
-				local finalHand = baseHand * swingRot * spinCF
-				for _, it in ipairs(cosmData.Hand) do it.Part.CFrame = finalHand * it.LocalCF end
-				if cosmData.HandTrail then cosmData.HandTrail.Enabled = spinning or (cosmSwingTimer > 0) end
-			end
+			end)
 		end
 	end
 
-	if state.aurora then
-		for _, b in ipairs(auroraBands) do
-			local d = b.Def; local sway = math.sin(elapsed * 0.55 + d.Phase) * 28
-			local center = anchorPos + d.Offset
-			b.P0.CFrame = CFrame.new(center + Vector3.new(-d.Span * 0.5, sway * 0.4, sway))
-			b.P1.CFrame = CFrame.new(center + Vector3.new(d.Span * 0.5, -sway * 0.4, -sway))
-			b.Beam.CurveSize0 = math.sin(elapsed * 0.7 + d.Phase) * 65
-			b.Beam.CurveSize1 = math.cos(elapsed * 0.6 + d.Phase) * 65
+	closeBtn.MouseButton1Click:Connect(function() setMenuOpen(false) end)
+	U.makeDraggable(topHud, topHud, function() setMenuOpen(true) end)
+
+	UserInputService.InputBegan:Connect(function(input, gp)
+		if M.BindingTarget and input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown then
+			if M.BindingTarget == "trigger" then
+				state.macroTriggerKey = input.KeyCode
+			elseif M.BindingTarget == "target" then
+				state.macroTargetKey = input.KeyCode
+			end
+			M.BindingTarget = nil
+			refreshUI()
+			return
 		end
+		if gp then return end
+		if input.UserInputType == Enum.UserInputType.MouseButton1 and state.cosmHand ~= "none" then
+			C.SwingTimer = 0.28
+		end
+		if input.KeyCode == Enum.KeyCode.M then
+			setMenuOpen(not menuOpen)
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.F and state.cosmHand ~= "none" then
+			C.InspectTimer = 1.30
+		end
+		if state.macroEnabled and input.KeyCode == state.macroTriggerKey then
+			if state.macroMode == "toggle" then
+				M.Running = not M.Running
+			else
+				M.Running = true
+			end
+			M.Timer = state.macroInterval
+			uiRefs.updateMacroStatus()
+		end
+	end)
+
+	UserInputService.InputEnded:Connect(function(input)
+		if state.macroMode == "hold" and input.KeyCode == state.macroTriggerKey and M.Running then
+			M.Running = false
+			uiRefs.updateMacroStatus()
+		end
+	end)
+
+	if player.Character then
+		localRig.refresh(player.Character)
+	end
+	player.CharacterAdded:Connect(function(ch)
+		task.wait(0.15)
+		localRig.refresh(ch)
+		C.rebuild()
+		if nvExtra.onCharAdded then nvExtra.onCharAdded(ch) end
+	end)
+	player.CharacterRemoving:Connect(function()
+		localRig.refresh(nil)
+		nvExtra.KnifeArmPose = nil
+	end)
+
+	setTab("all")
+	C.rebuild()
+	FX.applyAllVisuals()
+	refreshUI()
+
+	-- ==========================================
+	-- 4. ОПТИМИЗИРОВАННЫЙ ГЛАВНЫЙ ЦИКЛ (ЕДИНЫЙ RenderStepped)
+	-- ==========================================
+	local function getPingMs()
+		local ok, val = pcall(function() return Stats.Network.ServerStatsItem["Data Ping"]:GetValue() end)
+		if ok and type(val) == "number" then return math.floor(val + 0.5) end
+		local ok2, val2 = pcall(function() return player:GetNetworkPing() * 1000 end)
+		return (ok2 and type(val2) == "number") and math.floor(val2 + 0.5) or 0
 	end
 
-	if state.blackHole then
-		local bhPos = anchorPos + Vector3.new(110, 135, -185)
-		bhCore.CFrame = CFrame.new(bhPos)
-		bhHalo.CFrame = CFrame.new(bhPos)
-		bhDisk1.CFrame = CFrame.new(bhPos) * CFrame.Angles(math.rad(22), elapsed * 1.1, math.rad(-14))
-		bhDisk2.CFrame = CFrame.new(bhPos) * CFrame.Angles(math.rad(22), -elapsed * 0.75, math.rad(-14))
+	local function getMemMb()
+		local ok, val = pcall(function() return Stats:GetTotalMemoryUsageMb() end)
+		return (ok and type(val) == "number") and math.floor(val + 0.5) or 0
 	end
 
-	windTimer += safeDt
-	if windTimer >= 0.066 then
-		windTimer = 0
-		local gust = state.liveGusts and (1 + math.sin(elapsed * 0.75) * 0.3 + math.cos(elapsed * 1.45) * 0.18) or 1
-		local w = state.wind * gust
+	local lastLook = camera and camera.CFrame.LookVector or Vector3.zAxis
+	local curBlur, lightningTimer, elapsed = 0, 0, 0
+	local nextLightning = math.random(5, 11)
+	local fpsFrames, fpsTimer, windTimer, espTextTimer = 0, 0, 0, 0
 
-		if state.weather == "Snow" then
-			for _, item in ipairs(snowEmitters) do
-				item.Emitter.Acceleration = Vector3.new(4.5 * w, -3.2, 2.0 * w)
-				item.Emitter.Speed = NumberRange.new(item.BaseMin + 1.5 * w, item.BaseMax + 2.5 * w)
+	RunService.RenderStepped:Connect(function(dt)
+		camera = Workspace.CurrentCamera
+		if not camera then return end
+		local safeDt = math.min(math.max(dt, 1 / 240), 0.05)
+		elapsed += safeDt
+
+		if menuOpen then
+			local pulse = 0.5 + 0.5 * math.sin(elapsed * 2.6)
+			logoGlowOuter.BackgroundTransparency = 0.8 + pulse * 0.09
+			logoGlowInner.BackgroundTransparency = 0.66 + pulse * 0.1
+		else
+			islandStrokeGrad.Rotation = (islandStrokeGrad.Rotation + safeDt * 55) % 360
+		end
+
+		fpsFrames += 1
+		fpsTimer += safeDt
+		if fpsTimer >= 0.5 then
+			local fps = math.floor((fpsFrames / fpsTimer) + 0.5)
+			fpsFrames, fpsTimer = 0, 0
+			local ping = getPingMs()
+			if not menuOpen then
+				topHudText.Text = string.format(
+					'<font color="#A855F7">Null visual</font>  <font color="#64748B">•</font>  %s  <font color="#64748B">•</font>  %d FPS  <font color="#64748B">•</font>  %d ms  <font color="#64748B">•</font>  %s',
+					player.Name, fps, ping, os.date("%H:%M")
+				)
+			elseif colFps.Visible then
+				uiRefs.fpsStatVal.Text = string.format("FPS: %d  •  Ping: %d ms  •  RAM: %d MB", fps, ping, getMemMb())
 			end
-		elseif state.weather == "Leaves" then
-			for _, item in ipairs(leafEmitters) do
-				item.Emitter.Acceleration = Vector3.new(6 * w, -3.0, 3 * w)
-				item.Emitter.Speed = NumberRange.new(4 + 2 * w, 8 + 4 * w)
-				item.Emitter.RotSpeed = NumberRange.new(-150 * (0.6 + w * 0.5), 150 * (0.6 + w * 0.5))
+		end
+
+		if state.skyMode == "storm" then
+			lightningTimer += safeDt
+			if lightningTimer >= nextLightning then
+				lightningTimer = 0; nextLightning = math.random(5, 12)
+				FX.colorCorrection.Brightness = math.min(FX.colorCorrection.Brightness + 0.65, 0.9)
+				TweenService:Create(FX.colorCorrection, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = state.gamma }):Play()
 			end
-		elseif state.weather == "Fog" then
-			for _, item in ipairs(fogEmitters) do
-				item.Emitter.Acceleration = Vector3.new(2.0 * w, 0, 1.0 * w)
-			end
+		end
+
+		local char = localRig.Char
+		local hum = localRig.Hum
+		local root = localRig.Root
+		local anchorPos = (root and root.Parent) and root.Position or camera.CFrame.Position
+
+		if state.weather ~= "Clear" then
+			FX.nearVol.CFrame = CFrame.new(anchorPos + Vector3.new(0, 15, 0))
+			FX.farVol.CFrame = CFrame.new(anchorPos + Vector3.new(0, 22, 0))
 		end
 		if state.particles then
-			ambientEmitter.Acceleration = Vector3.new(1.2 * w, 0.5, 0.6 * w)
+			FX.ambientPart.CFrame = CFrame.new(anchorPos + Vector3.new(0, 0.5, 0))
 		end
-	end
+		if state.playerGlow then
+			FX.playerLightPart.CFrame = CFrame.new(anchorPos)
+		end
 
-	if state.espEnabled then
-		espWasEnabled = true
-		espTextTimer += safeDt
-		local updateSlow = (espTextTimer >= 0.1)
-		if updateSlow then espTextTimer = 0 end
-
-		for other, entry in pairs(espEntries) do
-			local oChar = other.Character
-			local oRoot = oChar and oChar:FindFirstChild("HumanoidRootPart")
-			local oHum = oChar and oChar:FindFirstChildOfClass("Humanoid")
-			local alive = oChar and oRoot and oHum and oHum.Health > 0
-			local skipTeam = state.espTeamCheck and player.Team ~= nil and other.Team == player.Team
-			local dist = alive and (oRoot.Position - anchorPos).Magnitude or math.huge
-			local show = alive and (not skipTeam) and (dist <= state.espMaxDist)
-
-			if show then
-				entry.Active = true
-				local col = resolveEspColor(other, elapsed)
-				local colChanged = (entry.LastColor ~= col)
-				local brightOutline = colChanged and col:Lerp(Color3.new(1, 1, 1), 0.25) or nil
-
-				entry.Highlight.Adornee = oChar
-				entry.Highlight.Enabled = state.espChams or state.espOutline
-				entry.Highlight.DepthMode = state.espAlwaysOnTop and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
-				entry.Highlight.FillTransparency = state.espChams and state.espFillAlpha or 1
-				entry.Highlight.OutlineTransparency = state.espOutline and 0 or 1
-				if colChanged then
-					entry.Highlight.FillColor = col
-					entry.Highlight.OutlineColor = brightOutline
-					entry.Stroke.Color = col
-					entry.PointLight.Color = col
-					local seq = ColorSequence.new(brightOutline, col)
-					entry.SparkEmit.Color = seq
-					for _, orb in ipairs(entry.Orbits) do orb.Trail.Color = seq end
-					entry.LastColor = col
-				end
-
-				entry.Billboard.Enabled = state.espNames
-				if state.espNames then
-					entry.Billboard.Adornee = oChar:FindFirstChild("Head") or oRoot
-					if updateSlow then
-						local metaTxt = string.format("%d/%d HP • %dm", math.floor(oHum.Health + 0.5), math.floor(oHum.MaxHealth + 0.5), math.floor(dist + 0.5))
-						if entry.LastMeta ~= metaTxt then
-							entry.MetaLbl.Text = metaTxt
-							entry.LastMeta = metaTxt
-						end
-					end
-				end
-
-				entry.SparkEmit.Enabled = state.espSparkles
-				if state.espSparkles then
-					entry.SparkPart.CFrame = CFrame.new(oRoot.Position + Vector3.new(0, 0.4, 0))
-				end
-
-				entry.PointLight.Enabled = state.espGlowLight
-				if state.espGlowLight then
-					entry.LightPart.CFrame = CFrame.new(oRoot.Position)
-				end
-
-				for _, orb in ipairs(entry.Orbits) do
-					orb.Trail.Enabled = state.espOrbitTrails
-					if state.espOrbitTrails then
-						local c = orb.Cfg
-						local t = elapsed + c.phase
-						local ox = math.cos(t * c.fx) * c.rx
-						local oy = math.sin(t * c.fy) * c.ry + 0.3
-						local oz = math.sin(t * c.fz) * c.rz
-						orb.Part.CFrame = CFrame.new(oRoot.Position + Vector3.new(ox, oy, oz))
-					end
-				end
-			else
-				hideEspEntry(entry)
+		if state.orbitTrails then
+			for _, o in ipairs(FX.orbitNodes) do
+				local c = o.Cfg; local t = elapsed + c.phase
+				local ox = math.cos(t * c.fx) * c.rx + math.sin(t * 0.9 + c.phase) * 0.7
+				local oy = math.sin(t * c.fy) * c.ry + 0.4
+				local oz = math.sin(t * c.fz) * c.rz + math.cos(t * 1.1 + c.phase) * 0.7
+				o.Part.CFrame = CFrame.new(anchorPos + Vector3.new(ox, oy, oz))
 			end
 		end
-	elseif espWasEnabled then
-		espWasEnabled = false
-		for _, entry in pairs(espEntries) do hideEspEntry(entry) end
-	end
 
-	if state.motionBlur or curBlur > 0.01 then
-		local curLook = camera.CFrame.LookVector
-		local angSpeed = math.acos(math.clamp(lastLook:Dot(curLook), -1, 1)) / safeDt
-		lastLook = curLook
+		-- UGC Косметика (Motor6D анимации + подсветка Highlight)
+		if char and char.Parent and next(C.Slots) ~= nil then
+			local cCol = C.resolveColor(elapsed)
+			if C.LastAccent ~= cCol then
+				C.LastAccent = cCol
+				for _, slot in pairs(C.Slots) do
+					if slot.Highlight then
+						slot.Highlight.FillColor = cCol
+						slot.Highlight.OutlineColor = cCol
+					end
+					if slot.Trail then
+						slot.Trail.Color = ColorSequence.new(Color3.new(1, 1, 1), cCol)
+					end
+				end
+			end
 
-		local targetBlur = 0
-		if state.motionBlur and angSpeed > state.mouseThreshold then
-			targetBlur = math.clamp((angSpeed - state.mouseThreshold) * state.blurStrength, 0, 18)
+			local wSlot = C.Slots.Wings
+			if wSlot and wSlot.Motor and wSlot.Motor.Parent then
+				local inAir = hum and (hum.FloorMaterial == Enum.Material.Air)
+				local freq = inAir and 6.0 or 3.0
+				local phase = elapsed * freq
+				local flapX = math.sin(phase) * math.rad(inAir and 16 or 9)
+				local inertiaZ = math.sin(phase - 0.35) * math.rad(inAir and 9 or 4)
+				wSlot.Motor.Transform = CFrame.new(0, math.sin(phase) * 0.05, 0) * CFrame.Angles(flapX, 0, inertiaZ)
+			end
+
+			local hSlot = C.Slots.Hats
+			if hSlot and hSlot.Motor and hSlot.Motor.Parent and hSlot.Config and hSlot.Config.Spin then
+				hSlot.Motor.Transform = CFrame.new(0, math.sin(elapsed * 2.4) * 0.07, 0) * CFrame.Angles(0, elapsed * hSlot.Config.Spin, 0)
+			end
+
+			local sSlot = C.Slots.Shoulder
+			if sSlot and sSlot.Motor and sSlot.Motor.Parent then
+				local relYaw = 0
+				if root and root.Parent then
+					local camFlat = Vector3.new(camera.CFrame.LookVector.X, 0, camera.CFrame.LookVector.Z)
+					local rootFlat = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+					if camFlat.Magnitude > 0.01 and rootFlat.Magnitude > 0.01 then
+						local camUnit = camFlat.Unit
+						local rootUnit = rootFlat.Unit
+						local crossY = rootUnit.X * camUnit.Z - rootUnit.Z * camUnit.X
+						local dot = math.clamp(rootUnit:Dot(camUnit), -1, 1)
+						relYaw = math.clamp(math.atan2(-crossY, dot) * 0.45, math.rad(-35), math.rad(35))
+					end
+				end
+				local goalS = CFrame.new(0, math.sin(elapsed * 3.8) * 0.1, 0) * CFrame.Angles(0, relYaw + math.sin(elapsed * 1.5) * 0.08, 0)
+				C.CurShoulderCF = (C.CurShoulderCF or CFrame.new()):Lerp(goalS, 1 - math.exp(-12 * safeDt))
+				sSlot.Motor.Transform = C.CurShoulderCF
+			end
+
+			local handSlot = C.Slots.Hand
+			if handSlot and handSlot.Motor and handSlot.Motor.Parent then
+				if C.InspectTimer > 0 then C.InspectTimer = math.max(0, C.InspectTimer - safeDt) end
+				if C.SwingTimer > 0 then C.SwingTimer = math.max(0, C.SwingTimer - safeDt) end
+				if C.DrawTimer > 0 then C.DrawTimer = math.max(0, C.DrawTimer - safeDt) end
+
+				local spinOn = state.cosmAutoSpin
+				if spinOn then
+					C.SpinAngle = (C.SpinAngle + safeDt * 11 * state.cosmSpinSpeed) % (math.pi * 2)
+				else
+					C.SpinAngle *= math.max(0, 1 - safeDt * 12)
+				end
+
+				local animCF = CFrame.new()
+				local armPose = nil
+
+				if C.InspectTimer > 0 then
+					-- 1.30s CS-осмотр с CFrame:Lerp
+					local t = 1.30 - C.InspectTimer
+					local p = math.clamp(t / 1.30, 0, 1)
+					local env = (p < 0.18) and (1 - (1 - p / 0.18) ^ 2)
+						or ((p > 0.80) and (1 - ((p - 0.80) / 0.20) ^ 2) or 1)
+
+					if state.cosmHand == "karambit" then
+						-- Прокрутка керамбита на 360° по оси Z на кольце + разворот кисти/руки к камере
+						local ringTurns = p * math.pi * 2 * math.max(1, math.floor(state.cosmSpinSpeed + 0.5))
+						animCF = CFrame.new(0, 0.14 * env, -0.14 * env) * CFrame.Angles(math.rad(-22 * env), math.rad(18 * env), ringTurns)
+						armPose = {
+							Alpha = env,
+							RS = CFrame.Angles(math.rad(38 * env), math.rad(-18 * env), math.rad(12 * env)),
+							RE = CFrame.Angles(math.rad(46 * env), 0, 0),
+							RW = CFrame.Angles(math.rad(-14 * env), math.rad(28 * env), math.rad(-16 * env)),
+						}
+					elseif state.cosmHand == "butterfly" then
+						-- Резкий переброс ножа-бабочки с подбросом +0.35 по Y, переворотом на 180° и вращением по X
+						local tossArc = math.sin(math.clamp((p - 0.1) / 0.72, 0, 1) * math.pi)
+						local xSpin = p * math.pi * 4 * state.cosmSpinSpeed
+						local flipY = (p < 0.5) and (p * 2 * math.pi) or math.pi * (1 - (p - 0.5) * 2)
+						animCF = CFrame.new(0, tossArc * 0.35, -0.12 * env) * CFrame.Angles(xSpin, flipY, math.rad(24 * env))
+					else
+						-- M9 Bayonet / оружие: подброс вверх и прокрутка лезвия для демонстрации
+						local tossArc = math.sin(p * math.pi)
+						local rollZ = p * math.pi * 2 * state.cosmSpinSpeed
+						animCF = CFrame.new(0, tossArc * 0.32, -0.12 * env) * CFrame.Angles(math.rad(-26 * tossArc), math.rad(42 * math.sin(p * math.pi * 2)), rollZ)
+					end
+				elseif C.DrawTimer > 0 then
+					local p = 1 - (C.DrawTimer / 0.45)
+					local k = 1 - p
+					animCF = CFrame.Angles(math.sin(p * math.pi) * 0.9, k * math.pi * 2, k * 1.2)
+				elseif C.SwingTimer > 0 then
+					local p = 1 - (C.SwingTimer / 0.28)
+					local arc = (p < 0.32) and (p / 0.32) or (1 - ((p - 0.32) / 0.68) ^ 3)
+					animCF = CFrame.Angles(math.rad(-68 * arc), 0, math.rad(-28 * arc))
+				elseif spinOn then
+					if state.cosmHand == "karambit" then
+						animCF = CFrame.Angles(0, 0, C.SpinAngle)
+					elseif state.cosmHand == "butterfly" then
+						animCF = CFrame.Angles(C.SpinAngle, math.sin(C.SpinAngle * 2) * 0.7, C.SpinAngle * 0.6)
+					else
+						animCF = CFrame.Angles(C.SpinAngle, 0, math.sin(C.SpinAngle) * 0.35)
+					end
+				end
+
+				nvExtra.KnifeArmPose = armPose
+				C.CurHandCF = (C.CurHandCF or CFrame.new()):Lerp(animCF, 1 - math.exp(-18 * safeDt))
+				handSlot.Motor.Transform = C.CurHandCF
+				if handSlot.Trail then
+					handSlot.Trail.Enabled = spinOn or (C.InspectTimer > 0) or (C.SwingTimer > 0) or (C.DrawTimer > 0)
+				end
+			else
+				nvExtra.KnifeArmPose = nil
+				C.CurHandCF = CFrame.new()
+			end
+		else
+			nvExtra.KnifeArmPose = nil
 		end
-		curBlur += (targetBlur - curBlur) * math.clamp(safeDt * 14, 0, 1)
-		if curBlur < 0.01 then curBlur = 0 end
-		motionBlur.Size = curBlur
-	else
-		lastLook = camera.CFrame.LookVector
-	end
 
-	if state.macroEnabled and macroRunning then
-		macroTimer += safeDt
-		if macroTimer >= state.macroInterval then
-			macroTimer = 0
-			runMacroAction()
+		if state.aurora then
+			for _, b in ipairs(FX.auroraBands) do
+				local d = b.Def; local sway = math.sin(elapsed * 0.55 + d.Phase) * 28
+				local center = anchorPos + d.Offset
+				b.P0.CFrame = CFrame.new(center + Vector3.new(-d.Span * 0.5, sway * 0.4, sway))
+				b.P1.CFrame = CFrame.new(center + Vector3.new(d.Span * 0.5, -sway * 0.4, -sway))
+				b.Beam.CurveSize0 = math.sin(elapsed * 0.7 + d.Phase) * 65
+				b.Beam.CurveSize1 = math.cos(elapsed * 0.6 + d.Phase) * 65
+			end
 		end
-	else
-		macroTimer = 0
-	end
-end)
+
+		if state.blackHole then
+			local bhPos = anchorPos + Vector3.new(110, 135, -185)
+			FX.bhCore.CFrame = CFrame.new(bhPos)
+			FX.bhHalo.CFrame = CFrame.new(bhPos)
+			FX.bhDisk1.CFrame = CFrame.new(bhPos) * CFrame.Angles(math.rad(22), elapsed * 1.1, math.rad(-14))
+			FX.bhDisk2.CFrame = CFrame.new(bhPos) * CFrame.Angles(math.rad(22), -elapsed * 0.75, math.rad(-14))
+		end
+
+		windTimer += safeDt
+		if windTimer >= 0.066 then
+			windTimer = 0
+			local gust = state.liveGusts and (1 + math.sin(elapsed * 0.75) * 0.3 + math.cos(elapsed * 1.45) * 0.18) or 1
+			local w = state.wind * gust
+
+			if state.weather == "Snow" then
+				for _, item in ipairs(FX.snowEmitters) do
+					item.Emitter.Acceleration = Vector3.new(4.5 * w, -3.2, 2.0 * w)
+					item.Emitter.Speed = NumberRange.new(item.BaseMin + 1.5 * w, item.BaseMax + 2.5 * w)
+				end
+			elseif state.weather == "Leaves" then
+				for _, item in ipairs(FX.leafEmitters) do
+					item.Emitter.Acceleration = Vector3.new(6 * w, -3.0, 3 * w)
+					item.Emitter.Speed = NumberRange.new(4 + 2 * w, 8 + 4 * w)
+					item.Emitter.RotSpeed = NumberRange.new(-150 * (0.6 + w * 0.5), 150 * (0.6 + w * 0.5))
+				end
+			elseif state.weather == "Fog" then
+				for _, item in ipairs(FX.fogEmitters) do
+					item.Emitter.Acceleration = Vector3.new(2.0 * w, 0, 1.0 * w)
+				end
+			end
+			if state.particles then
+				FX.ambientEmitter.Acceleration = Vector3.new(1.2 * w, 0.5, 0.6 * w)
+			end
+		end
+
+		if state.espEnabled then
+			E.WasEnabled = true
+			espTextTimer += safeDt
+			local updateSlow = (espTextTimer >= 0.12)
+			if updateSlow then espTextTimer = 0 end
+
+			for other, entry in pairs(E.Entries) do
+				local oChar = other.Character
+				local oRoot = oChar and oChar:FindFirstChild("HumanoidRootPart")
+				local oHum = oChar and oChar:FindFirstChildOfClass("Humanoid")
+				local alive = oChar and oRoot and oHum and oHum.Health > 0
+				local skipTeam = state.espTeamCheck and player.Team ~= nil and other.Team == player.Team
+				local dist = alive and (oRoot.Position - anchorPos).Magnitude or math.huge
+				local show = alive and (not skipTeam) and (dist <= state.espMaxDist)
+
+				if show then
+					entry.Active = true
+					local col = E.resolveColor(other, elapsed)
+					local colChanged = (entry.LastColor ~= col)
+					local brightOutline = colChanged and col:Lerp(Color3.new(1, 1, 1), 0.25) or nil
+
+					entry.Highlight.Adornee = oChar
+					entry.Highlight.Enabled = state.espChams or state.espOutline
+					entry.Highlight.DepthMode = state.espAlwaysOnTop and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
+					entry.Highlight.FillTransparency = state.espChams and state.espFillAlpha or 1
+					entry.Highlight.OutlineTransparency = state.espOutline and 0 or 1
+					if colChanged then
+						entry.Highlight.FillColor = col
+						entry.Highlight.OutlineColor = brightOutline
+						entry.Stroke.Color = col
+						entry.PointLight.Color = col
+						local seq = ColorSequence.new(brightOutline, col)
+						entry.SparkEmit.Color = seq
+						for _, orb in ipairs(entry.Orbits) do orb.Trail.Color = seq end
+						entry.LastColor = col
+					end
+
+					entry.Billboard.Enabled = state.espNames
+					if state.espNames then
+						entry.Billboard.Adornee = oChar:FindFirstChild("Head") or oRoot
+						if updateSlow then
+							local metaTxt = string.format("%d/%d HP • %dm", math.floor(oHum.Health + 0.5), math.floor(oHum.MaxHealth + 0.5), math.floor(dist + 0.5))
+							if entry.LastMeta ~= metaTxt then
+								entry.MetaLbl.Text = metaTxt
+								entry.LastMeta = metaTxt
+							end
+						end
+					end
+
+					entry.SparkEmit.Enabled = state.espSparkles
+					if state.espSparkles then
+						entry.SparkPart.CFrame = CFrame.new(oRoot.Position + Vector3.new(0, 0.4, 0))
+					end
+
+					entry.PointLight.Enabled = state.espGlowLight
+					if state.espGlowLight then
+						entry.LightPart.CFrame = CFrame.new(oRoot.Position)
+					end
+
+					for _, orb in ipairs(entry.Orbits) do
+						orb.Trail.Enabled = state.espOrbitTrails
+						if state.espOrbitTrails then
+							local c = orb.Cfg
+							local t = elapsed + c.phase
+							local ox = math.cos(t * c.fx) * c.rx
+							local oy = math.sin(t * c.fy) * c.ry + 0.3
+							local oz = math.sin(t * c.fz) * c.rz
+							orb.Part.CFrame = CFrame.new(oRoot.Position + Vector3.new(ox, oy, oz))
+						end
+					end
+				else
+					E.hideEntry(entry)
+				end
+			end
+		elseif E.WasEnabled then
+			E.WasEnabled = false
+			for _, entry in pairs(E.Entries) do E.hideEntry(entry) end
+		end
+
+		if state.motionBlur or curBlur > 0.01 then
+			local curLook = camera.CFrame.LookVector
+			local angSpeed = math.acos(math.clamp(lastLook:Dot(curLook), -1, 1)) / safeDt
+			lastLook = curLook
+
+			local targetBlur = 0
+			if state.motionBlur and angSpeed > state.mouseThreshold then
+				targetBlur = math.clamp((angSpeed - state.mouseThreshold) * state.blurStrength, 0, 18)
+			end
+			curBlur += (targetBlur - curBlur) * math.clamp(safeDt * 14, 0, 1)
+			if curBlur < 0.01 then curBlur = 0 end
+			FX.motionBlur.Size = curBlur
+		else
+			lastLook = camera.CFrame.LookVector
+		end
+
+		if state.macroEnabled and M.Running then
+			M.Timer += safeDt
+			if M.Timer >= state.macroInterval then
+				M.Timer = 0
+				runMacroAction()
+			end
+		else
+			M.Timer = 0
+		end
+
+		if nvExtra.UpdateEmotes then
+			nvExtra.UpdateEmotes(safeDt, localRig)
+		end
+		if nvExtra.Step then
+			nvExtra.Step(safeDt, elapsed, camera, localRig)
+		end
+	end)
+end
 
 -- ==========================================
--- 5. ЭМОЦИИ (FORTNITE.GG TOP 15 + CUSTOM ID)
+-- 5. ЭМОЦИИ FORTNITE (60 FPS Motor6D KEYFRAMES + OFFICIAL + CUSTOM ID)
 -- ==========================================
 do
+	local U = NV.UI
+	local UI = U.Colors
+	local WEATHER_META = NV.Presets.Weather
+	local colCosm, regFont, addCorner, addStroke, addBounce, makeCard = U.ColCosm, U.regFont, U.addCorner, U.addStroke, U.addBounce, U.makeCard
+
 	local activeEmote = "none"
 	local emoteTime = 0
+	local emoteFade = 0
+	local emoteStopping = false
 	local customTrack = nil
-	local origC0 = setmetatable({}, { __mode = "k" })
+	local currentPose = {}
+	local targetTransform = {}
 
-	local emoteCard = makeCard(colCosm, 210, 9)
+	local function kfPose(rx, ry, rz, px, py, pz)
+		local cf = CFrame.Angles(math.rad(rx or 0), math.rad(ry or 0), math.rad(rz or 0))
+		if px or py or pz then
+			cf = CFrame.new(px or 0, py or 0, pz or 0) * cf
+		end
+		return cf
+	end
+
+	-- Ключевые кадры (R15 углы без захода рук в тело: +Z RShoulder наружу, -Z LShoulder наружу)
+	local FORTNITE_KEYFRAMES = {
+		griddy = {
+			Period = 0.96,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, -10, 0, 0, -0.18, 0), Waist = kfPose(16, 12, 0), Neck = kfPose(-10, -8, 0), RS = kfPose(42, 0, 26), LS = kfPose(-24, 0, -24), RE = kfPose(68, 0, 0), LE = kfPose(48, 0, 0), RH = kfPose(34, 0, 8), LH = kfPose(-22, 0, -8), RK = kfPose(-36, 0, 0), LK = kfPose(-14, 0, 0) } },
+				{ T = 0.24, J = { Root = kfPose(0, 0, 0, 0, 0.08, 0),   Waist = kfPose(12, 0, 4),  Neck = kfPose(-6, 0, 0),   RS = kfPose(88, 12, 32), LS = kfPose(88, -12, -32), RE = kfPose(85, 0, 0), LE = kfPose(85, 0, 0), RH = kfPose(8, 0, 10), LH = kfPose(8, 0, -10), RK = kfPose(-16, 0, 0), LK = kfPose(-16, 0, 0) } },
+				{ T = 0.48, J = { Root = kfPose(0, 10, 0, 0, -0.18, 0), Waist = kfPose(16, -12, 0), Neck = kfPose(-10, 8, 0), RS = kfPose(-24, 0, 24), LS = kfPose(42, 0, -26), RE = kfPose(48, 0, 0), LE = kfPose(68, 0, 0), RH = kfPose(-22, 0, 8), LH = kfPose(34, 0, -8), RK = kfPose(-14, 0, 0), LK = kfPose(-36, 0, 0) } },
+				{ T = 0.72, J = { Root = kfPose(0, 0, 0, 0, 0.1, 0),    Waist = kfPose(18, 0, -4), Neck = kfPose(-12, 0, 0), RS = kfPose(92, 16, 36), LS = kfPose(92, -16, -36), RE = kfPose(92, 0, 0), LE = kfPose(92, 0, 0), RH = kfPose(18, 0, 10), LH = kfPose(18, 0, -10), RK = kfPose(-26, 0, 0), LK = kfPose(-26, 0, 0) } },
+			},
+		},
+		takethel = {
+			Period = 0.80,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 6, 4, 0, 0.14, 0),   Waist = kfPose(-4, 10, -4), Neck = kfPose(-6, -10, 0), RS = kfPose(128, 12, 34), LS = kfPose(-12, 0, -28), RE = kfPose(76, 0, 0), LE = kfPose(25, 0, 0), RH = kfPose(56, 0, 14), LH = kfPose(-10, 0, -10), RK = kfPose(-24, 0, 0), LK = kfPose(-10, 0, 0) } },
+				{ T = 0.20, J = { Root = kfPose(0, 0, 0, 0, -0.12, 0), Waist = kfPose(2, 0, 0),    Neck = kfPose(-4, 0, 0),   RS = kfPose(124, 12, 34), LS = kfPose(-8, 0, -24),  RE = kfPose(78, 0, 0), LE = kfPose(20, 0, 0), RH = kfPose(10, 0, 10), LH = kfPose(10, 0, -10), RK = kfPose(-22, 0, 0), LK = kfPose(-22, 0, 0) } },
+				{ T = 0.40, J = { Root = kfPose(0, -6, -4, 0, 0.14, 0), Waist = kfPose(-4, -10, 4), Neck = kfPose(-6, 10, 0),  RS = kfPose(128, 12, 34), LS = kfPose(-12, 0, -28), RE = kfPose(76, 0, 0), LE = kfPose(25, 0, 0), RH = kfPose(-10, 0, 10), LH = kfPose(56, 0, -14), RK = kfPose(-10, 0, 0), LK = kfPose(-24, 0, 0) } },
+				{ T = 0.60, J = { Root = kfPose(0, 0, 0, 0, -0.12, 0), Waist = kfPose(2, 0, 0),    Neck = kfPose(-4, 0, 0),   RS = kfPose(124, 12, 34), LS = kfPose(-8, 0, -24),  RE = kfPose(78, 0, 0), LE = kfPose(20, 0, 0), RH = kfPose(10, 0, 10), LH = kfPose(10, 0, -10), RK = kfPose(-22, 0, 0), LK = kfPose(-22, 0, 0) } },
+			},
+		},
+		floss = {
+			Period = 0.88,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, -14, 10, -0.22, -0.06, 0), Waist = kfPose(4, 16, -8),  Neck = kfPose(0, -6, 4),  RS = kfPose(26, -12, 58),  LS = kfPose(-24, 12, 16), RE = kfPose(12, 0, 0), LE = kfPose(12, 0, 0), RH = kfPose(4, 0, -8), LH = kfPose(4, 0, -14), RK = kfPose(-10, 0, 0), LK = kfPose(-10, 0, 0) } },
+				{ T = 0.22, J = { Root = kfPose(0, 14, -10, 0.22, -0.06, 0),  Waist = kfPose(4, -16, 8),  Neck = kfPose(0, 6, -4),  RS = kfPose(24, -12, -16), LS = kfPose(-26, 12, -58), RE = kfPose(12, 0, 0), LE = kfPose(12, 0, 0), RH = kfPose(4, 0, 14), LH = kfPose(4, 0, 8),  RK = kfPose(-10, 0, 0), LK = kfPose(-10, 0, 0) } },
+				{ T = 0.44, J = { Root = kfPose(0, -14, 10, -0.22, -0.06, 0), Waist = kfPose(4, 16, -8),  Neck = kfPose(0, -6, 4),  RS = kfPose(-24, -12, 58), LS = kfPose(26, 12, 16),  RE = kfPose(12, 0, 0), LE = kfPose(12, 0, 0), RH = kfPose(4, 0, -8), LH = kfPose(4, 0, -14), RK = kfPose(-10, 0, 0), LK = kfPose(-10, 0, 0) } },
+				{ T = 0.66, J = { Root = kfPose(0, 14, -10, 0.22, -0.06, 0),  Waist = kfPose(4, -16, 8),  Neck = kfPose(0, 6, -4),  RS = kfPose(-26, -12, -16), LS = kfPose(24, 12, -58), RE = kfPose(12, 0, 0), LE = kfPose(12, 0, 0), RH = kfPose(4, 0, 14), LH = kfPose(4, 0, 8),  RK = kfPose(-10, 0, 0), LK = kfPose(-10, 0, 0) } },
+			},
+		},
+		orange = {
+			Period = 0.80,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 12, 0, 0, -0.26, 0),  Waist = kfPose(14, -14, 10), Neck = kfPose(-8, 6, 0),  RS = kfPose(95, 10, 48),  LS = kfPose(-15, -10, -42), RE = kfPose(62, 0, 0), LE = kfPose(52, 0, 0), RH = kfPose(32, 0, 12), LH = kfPose(18, 0, -12), RK = kfPose(-42, 0, 0), LK = kfPose(-24, 0, 0) } },
+				{ T = 0.20, J = { Root = kfPose(0, 0, 0, 0, 0.04, 0),    Waist = kfPose(6, 0, 0),    Neck = kfPose(0, 0, 0),   RS = kfPose(42, 0, 32),   LS = kfPose(42, 0, -32),   RE = kfPose(36, 0, 0), LE = kfPose(36, 0, 0), RH = kfPose(8, 0, 8),   LH = kfPose(8, 0, -8),   RK = kfPose(-12, 0, 0), LK = kfPose(-12, 0, 0) } },
+				{ T = 0.40, J = { Root = kfPose(0, -12, 0, 0, -0.26, 0), Waist = kfPose(14, 14, -10), Neck = kfPose(-8, -6, 0), RS = kfPose(-15, 10, 42), LS = kfPose(95, -10, -48), RE = kfPose(52, 0, 0), LE = kfPose(62, 0, 0), RH = kfPose(18, 0, 12), LH = kfPose(32, 0, -12), RK = kfPose(-24, 0, 0), LK = kfPose(-42, 0, 0) } },
+				{ T = 0.60, J = { Root = kfPose(0, 0, 0, 0, 0.04, 0),    Waist = kfPose(6, 0, 0),    Neck = kfPose(0, 0, 0),   RS = kfPose(42, 0, 32),   LS = kfPose(42, 0, -32),   RE = kfPose(36, 0, 0), LE = kfPose(36, 0, 0), RH = kfPose(8, 0, 8),   LH = kfPose(8, 0, -8),   RK = kfPose(-12, 0, 0), LK = kfPose(-12, 0, 0) } },
+			},
+		},
+		scenario = {
+			Period = 0.96,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 14, 4, 0.16, -0.14, 0), Waist = kfPose(4, 12, -8), Neck = kfPose(6, -12, 0), RS = kfPose(65, 8, 32), LS = kfPose(20, -6, -24), RE = kfPose(65, 0, 0), LE = kfPose(35, 0, 0), RH = kfPose(28, 0, 10), LH = kfPose(-8, 0, -8), RK = kfPose(-32, 0, 0), LK = kfPose(-12, 0, 0) } },
+				{ T = 0.48, J = { Root = kfPose(0, -14, -4, -0.16, -0.14, 0), Waist = kfPose(4, -12, 8), Neck = kfPose(6, 12, 0), RS = kfPose(20, 6, 24), LS = kfPose(65, -8, -32), RE = kfPose(35, 0, 0), LE = kfPose(65, 0, 0), RH = kfPose(-8, 0, 8), LH = kfPose(28, 0, -10), RK = kfPose(-12, 0, 0), LK = kfPose(-32, 0, 0) } },
+			},
+		},
+		fresh = {
+			Period = 0.92,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 18, 6, 0.22, -0.18, 0), Waist = kfPose(8, 16, -12), Neck = kfPose(-4, -12, 8), RS = kfPose(72, 10, 58), LS = kfPose(16, -10, -28), RE = kfPose(55, 0, 0), LE = kfPose(45, 0, 0), RH = kfPose(24, 0, 12), LH = kfPose(6, 0, -12), RK = kfPose(-28, 0, 0), LK = kfPose(-18, 0, 0) } },
+				{ T = 0.46, J = { Root = kfPose(0, -18, -6, -0.22, -0.18, 0), Waist = kfPose(8, -16, 12), Neck = kfPose(-4, 12, -8), RS = kfPose(16, 10, 28), LS = kfPose(72, -10, -58), RE = kfPose(45, 0, 0), LE = kfPose(55, 0, 0), RH = kfPose(6, 0, 12), LH = kfPose(24, 0, -12), RK = kfPose(-18, 0, 0), LK = kfPose(-28, 0, 0) } },
+			},
+		},
+		billy = {
+			Period = 0.84,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 16, 4, 0, -0.34, 0), Waist = kfPose(-10, 12, 8), Neck = kfPose(8, -10, 0), RS = kfPose(52, 8, 34), LS = kfPose(24, -8, -28), RE = kfPose(64, 0, 0), LE = kfPose(52, 0, 0), RH = kfPose(42, 0, 10), LH = kfPose(28, 0, -10), RK = kfPose(-52, 0, 0), LK = kfPose(-36, 0, 0) } },
+				{ T = 0.42, J = { Root = kfPose(0, -16, -4, 0, -0.34, 0), Waist = kfPose(-10, -12, -8), Neck = kfPose(8, 10, 0), RS = kfPose(24, 8, 28), LS = kfPose(52, -8, -34), RE = kfPose(52, 0, 0), LE = kfPose(64, 0, 0), RH = kfPose(28, 0, 10), LH = kfPose(42, 0, -10), RK = kfPose(-36, 0, 0), LK = kfPose(-52, 0, 0) } },
+			},
+		},
+		byebye = {
+			Period = 0.82,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 10, 0, 0.1, -0.06, 0), Waist = kfPose(0, 14, 6), RS = kfPose(118, 8, 42), LS = kfPose(68, 0, -24), RE = kfPose(32, 0, 0), LE = kfPose(48, 0, 0), RH = kfPose(18, 0, 8), LH = kfPose(-6, 0, -8), RK = kfPose(-18, 0, 0), LK = kfPose(-8, 0, 0) } },
+				{ T = 0.41, J = { Root = kfPose(0, -10, 0, -0.1, -0.06, 0), Waist = kfPose(0, -14, -6), RS = kfPose(118, 8, 16), LS = kfPose(48, 0, -24), RE = kfPose(48, 0, 0), LE = kfPose(38, 0, 0), RH = kfPose(-6, 0, 8), LH = kfPose(18, 0, -8), RK = kfPose(-8, 0, 0), LK = kfPose(-18, 0, 0) } },
+			},
+		},
+		rage = {
+			Period = 0.64,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 0, 0, 0, -0.18, 0), Waist = kfPose(22, 0, 0), Neck = kfPose(24, 0, 0), RS = kfPose(142, 0, 28), LS = kfPose(110, 0, -28), RE = kfPose(24, 0, 0), LE = kfPose(34, 0, 0), RH = kfPose(24, 0, 12), LH = kfPose(14, 0, -12), RK = kfPose(-26, 0, 0), LK = kfPose(-16, 0, 0) } },
+				{ T = 0.32, J = { Root = kfPose(0, 0, 0, 0, 0.08, 0),  Waist = kfPose(6, 0, 0),  Neck = kfPose(-20, 0, 0), RS = kfPose(110, 0, 28), LS = kfPose(142, 0, -28), RE = kfPose(34, 0, 0), LE = kfPose(24, 0, 0), RH = kfPose(14, 0, 12), LH = kfPose(24, 0, -12), RK = kfPose(-16, 0, 0), LK = kfPose(-26, 0, 0) } },
+			},
+		},
+		lucy = {
+			Period = 2.00,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 10, 6, 0, 1.35, 0), Waist = kfPose(-14, 8, 6), RS = kfPose(35, 0, 56), LS = kfPose(15, 0, -48), RE = kfPose(25, 0, 0), LE = kfPose(25, 0, 0), RH = kfPose(-18, 0, 12), LH = kfPose(-32, 0, -12), RK = kfPose(-22, 0, 0), LK = kfPose(-42, 0, 0) } },
+				{ T = 1.00, J = { Root = kfPose(0, -10, -6, 0, 1.85, 0), Waist = kfPose(-6, -8, -6), RS = kfPose(15, 0, 48), LS = kfPose(35, 0, -56), RE = kfPose(25, 0, 0), LE = kfPose(25, 0, 0), RH = kfPose(-32, 0, 12), LH = kfPose(-18, 0, -12), RK = kfPose(-42, 0, 0), LK = kfPose(-22, 0, 0) } },
+			},
+		},
+		mufasa = {
+			Period = 0.72,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 12, 0, 0, 0.14, 0), Waist = kfPose(10, 12, 0), RS = kfPose(115, 0, 32), LS = kfPose(40, 0, -28), RE = kfPose(42, 0, 0), LE = kfPose(42, 0, 0), RH = kfPose(46, 0, 10), LH = kfPose(-12, 0, -10), RK = kfPose(-38, 0, 0), LK = kfPose(-10, 0, 0) } },
+				{ T = 0.36, J = { Root = kfPose(0, -12, 0, 0, 0.14, 0), Waist = kfPose(10, -12, 0), RS = kfPose(40, 0, 28), LS = kfPose(115, 0, -32), RE = kfPose(42, 0, 0), LE = kfPose(42, 0, 0), RH = kfPose(-12, 0, 10), LH = kfPose(46, 0, -10), RK = kfPose(-10, 0, 0), LK = kfPose(-38, 0, 0) } },
+			},
+		},
+		freestylin = {
+			Period = 0.84,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 18, 6, 0.14, -0.14, 0), Waist = kfPose(10, 16, 8), RS = kfPose(85, 8, 42), LS = kfPose(28, -8, -28), RE = kfPose(68, 0, 0), LE = kfPose(56, 0, 0), RH = kfPose(32, 0, 10), LH = kfPose(-6, 0, -10), RK = kfPose(-28, 0, 0), LK = kfPose(-14, 0, 0) } },
+				{ T = 0.42, J = { Root = kfPose(0, -18, -6, -0.14, -0.14, 0), Waist = kfPose(10, -16, -8), RS = kfPose(28, 8, 28), LS = kfPose(85, -8, -42), RE = kfPose(56, 0, 0), LE = kfPose(68, 0, 0), RH = kfPose(-6, 0, 10), LH = kfPose(32, 0, -10), RK = kfPose(-14, 0, 0), LK = kfPose(-28, 0, 0) } },
+			},
+		},
+		gangnam = {
+			Period = 0.92,
+			Frames = {
+				{ T = 0.00, J = { Root = kfPose(0, 6, 0, 0, -0.22, 0),  Waist = kfPose(8, 6, 0),   Neck = kfPose(-4, -4, 0), RS = kfPose(58, 34, -18),  LS = kfPose(54, -34, 18),  RE = kfPose(82, 0, 0), LE = kfPose(82, 0, 0), RH = kfPose(34, 0, 14), LH = kfPose(12, 0, -14), RK = kfPose(-42, 0, 0), LK = kfPose(-22, 0, 0) } },
+				{ T = 0.23, J = { Root = kfPose(0, 0, 0, 0, 0.08, 0),   Waist = kfPose(4, 0, 0),   Neck = kfPose(-2, 0, 0),  RS = kfPose(68, 30, -14),  LS = kfPose(64, -30, 14),  RE = kfPose(76, 0, 0), LE = kfPose(76, 0, 0), RH = kfPose(14, 0, 12), LH = kfPose(14, 0, -12), RK = kfPose(-16, 0, 0), LK = kfPose(-16, 0, 0) } },
+				{ T = 0.46, J = { Root = kfPose(0, -6, 0, 0, -0.22, 0), Waist = kfPose(8, -6, 0),  Neck = kfPose(-4, 4, 0),  RS = kfPose(136, 12, 34),  LS = kfPose(56, -30, 16),  RE = kfPose(38, 0, 0), LE = kfPose(80, 0, 0), RH = kfPose(12, 0, 14), LH = kfPose(34, 0, -14), RK = kfPose(-22, 0, 0), LK = kfPose(-42, 0, 0) } },
+				{ T = 0.69, J = { Root = kfPose(0, 0, 0, 0, 0.08, 0),   Waist = kfPose(4, 0, 0),   Neck = kfPose(-2, 0, 0),  RS = kfPose(132, -16, 46), LS = kfPose(62, -28, 14),  RE = kfPose(42, 0, 0), LE = kfPose(74, 0, 0), RH = kfPose(14, 0, 12), LH = kfPose(14, 0, -12), RK = kfPose(-16, 0, 0), LK = kfPose(-16, 0, 0) } },
+			},
+		},
+	}
+
+	local BUILTIN_DANCES = {
+		rbx1 = "rbxassetid://507771019",
+		rbx2 = "rbxassetid://507776043",
+		rbx3 = "rbxassetid://507777268",
+		rbxwave = "rbxassetid://507770239",
+	}
+
+	local emoteCard = makeCard(colCosm, 246, 11)
 	local emTitle = Instance.new("TextLabel")
-	emTitle.Size = UDim2.new(1, -24, 0, 16)
-	emTitle.Position = UDim2.fromOffset(12, 8)
-	emTitle.BackgroundTransparency = 1
-	emTitle.TextXAlignment = Enum.TextXAlignment.Left
-	emTitle.TextColor3 = UI.Text
-	emTitle.Text = (state.lang == "RU") and "Эмоции (Fortnite.GG Top 15 + свой ID)" or "Emotes (Fortnite.GG Top 15 + Custom ID)"
-	regFont(emTitle, 11, true)
-	emTitle.Parent = emoteCard
+	emTitle.Size = UDim2.new(1, -24, 0, 16); emTitle.Position = UDim2.fromOffset(12, 8)
+	emTitle.BackgroundTransparency = 1; emTitle.TextXAlignment = Enum.TextXAlignment.Left; emTitle.TextColor3 = UI.Text
+	emTitle.Text = (state.lang == "RU") and "Эмоции Fortnite + Roblox Dances (60 FPS)" or "Fortnite + Roblox Emotes (60 FPS)"
+	regFont(emTitle, 11, true); emTitle.Parent = emoteCard
 
 	local emHolder = Instance.new("Frame")
-	emHolder.Size = UDim2.new(1, -24, 0, 130)
-	emHolder.Position = UDim2.fromOffset(12, 28)
-	emHolder.BackgroundTransparency = 1
-	emHolder.Parent = emoteCard
-
-	local emGrid = Instance.new("UIGridLayout")
-	emGrid.CellSize = UDim2.new(0.25, -5, 0, 28)
-	emGrid.CellPadding = UDim2.fromOffset(6, 6)
-	emGrid.Parent = emHolder
+	emHolder.Size = UDim2.new(1, -24, 0, 166); emHolder.Position = UDim2.fromOffset(12, 28)
+	emHolder.BackgroundTransparency = 1; emHolder.Parent = emoteCard
+	local emGrid = Instance.new("UIGridLayout"); emGrid.CellSize = UDim2.new(0.25, -5, 0, 28); emGrid.CellPadding = UDim2.fromOffset(6, 6); emGrid.Parent = emHolder
 
 	local EMOTE_LIST = {
 		{ Key = "none", Label = "Stop" },
-		{ Key = "orange", Label = "1. Orange Justice" },
+		{ Key = "griddy", Label = "1. Griddy" },
 		{ Key = "takethel", Label = "2. Take The L" },
-		{ Key = "scenario", Label = "3. Scenario" },
-		{ Key = "fresh", Label = "4. Fresh" },
-		{ Key = "floss", Label = "5. Floss" },
-		{ Key = "mystery", Label = "6. I'm a Mystery" },
+		{ Key = "floss", Label = "3. Floss" },
+		{ Key = "orange", Label = "4. Orange Justice" },
+		{ Key = "scenario", Label = "5. Scenario" },
+		{ Key = "fresh", Label = "6. Fresh" },
 		{ Key = "billy", Label = "7. Billy Bounce" },
 		{ Key = "byebye", Label = "8. Bye Bye Bye" },
-		{ Key = "getlucky", Label = "9. Get Lucky" },
-		{ Key = "rage", Label = "10. Rage" },
-		{ Key = "lucy", Label = "11. Lucy's Float" },
-		{ Key = "around", Label = "12. Around World" },
-		{ Key = "point", Label = "13. Point It Out" },
-		{ Key = "mufasa", Label = "14. Go Mufasa" },
-		{ Key = "freestylin", Label = "15. Freestylin'" },
+		{ Key = "rage", Label = "9. Rage" },
+		{ Key = "lucy", Label = "10. Lucy Float" },
+		{ Key = "mufasa", Label = "11. Go Mufasa" },
+		{ Key = "freestylin", Label = "12. Freestylin'" },
+		{ Key = "gangnam", Label = "13. Gangnam Style" },
+		{ Key = "rbx1", Label = "RBLX Dance 1" },
+		{ Key = "rbx2", Label = "RBLX Dance 2" },
+		{ Key = "rbx3", Label = "RBLX Dance 3" },
 	}
 
 	local emoteBtns = {}
-	local function stopAllEmotes()
-		activeEmote = "none"
-		for m, c0 in pairs(origC0) do
-			if m and m.Parent then
-				m.C0 = c0
-			end
-		end
-		table.clear(origC0)
+	local function stopAllEmotes(instant)
 		if customTrack then
-			pcall(function() customTrack:Stop(0.15) end)
+			pcall(function() customTrack:Stop(0.20) end)
 			customTrack = nil
 		end
+		if activeEmote ~= "none" and not instant then
+			emoteStopping = true
+		else
+			activeEmote = "none"
+			emoteStopping = false
+			emoteFade = 0
+			table.clear(currentPose)
+			table.clear(targetTransform)
+		end
 	end
+	nvExtra.stopEmotes = stopAllEmotes
 
 	local function refreshEmoteBtns()
 		local accent = WEATHER_META[state.weather].Accent
 		local accentBg = WEATHER_META[state.weather].AccentBg
+		local curKey = emoteStopping and "none" or activeEmote
 		for k, info in pairs(emoteBtns) do
-			local act = (k == activeEmote)
+			local act = (k == curKey)
 			info.Btn.BackgroundColor3 = act and accentBg or UI.SubCardBg
 			info.Btn.TextColor3 = act and accent or UI.Text
 			info.Stroke.Color = act and accent or UI.Border
@@ -2729,25 +3027,38 @@ do
 		end
 	end
 
+	local function playBuiltinOrCustom(animId)
+		local hum = localRig.Hum
+		if not hum then return end
+		stopAllEmotes(true)
+		local anim = Instance.new("Animation")
+		anim.AnimationId = animId
+		local ok, track = pcall(function() return hum:LoadAnimation(anim) end)
+		if ok and track then
+			track.Priority = Enum.AnimationPriority.Action4
+			track.Looped = true
+			track:Play(0.20)
+			customTrack = track
+		end
+	end
+
 	for _, em in ipairs(EMOTE_LIST) do
 		local b = Instance.new("TextButton")
-		b.BackgroundColor3 = UI.SubCardBg
-		b.Text = em.Label
-		b.TextColor3 = UI.Text
-		b.AutoButtonColor = false
-		b.BorderSizePixel = 0
-		regFont(b, 9, true)
-		b.Parent = emHolder
-		addCorner(b, 8)
-		local st = addStroke(b, 0.88)
-		addBounce(b)
+		b.BackgroundColor3 = UI.SubCardBg; b.Text = em.Label; b.TextColor3 = UI.Text
+		b.AutoButtonColor = false; b.BorderSizePixel = 0; regFont(b, 9, true); b.Parent = emHolder
+		addCorner(b, 8); local st = addStroke(b, 0.88); addBounce(b)
 		b.MouseButton1Click:Connect(function()
 			if em.Key == "none" then
-				stopAllEmotes()
+				stopAllEmotes(false)
+			elseif BUILTIN_DANCES[em.Key] then
+				playBuiltinOrCustom(BUILTIN_DANCES[em.Key])
+				activeEmote = em.Key
 			else
-				stopAllEmotes()
+				stopAllEmotes(true)
 				activeEmote = em.Key
 				emoteTime = 0
+				emoteFade = 0.05
+				emoteStopping = false
 			end
 			refreshEmoteBtns()
 		end)
@@ -2755,377 +3066,177 @@ do
 	end
 
 	local idBox = Instance.new("TextBox")
-	idBox.Size = UDim2.new(0.68, -14, 0, 30)
-	idBox.Position = UDim2.fromOffset(12, 168)
-	idBox.BackgroundColor3 = UI.SubCardBg
-	idBox.TextColor3 = UI.Text
-	idBox.PlaceholderText = "rbxassetid://... (MM2 / Catalog)"
-	idBox.PlaceholderColor3 = UI.Dim
-	idBox.Text = ""
-	idBox.ClearTextOnFocus = false
-	idBox.Font = Enum.Font.Code
-	idBox.TextSize = 10
-	idBox.BorderSizePixel = 0
-	idBox.Parent = emoteCard
-	addCorner(idBox, 9)
-	addStroke(idBox, 0.88)
+	idBox.Size = UDim2.new(0.68, -14, 0, 30); idBox.Position = UDim2.fromOffset(12, 204)
+	idBox.BackgroundColor3 = UI.SubCardBg; idBox.TextColor3 = UI.Text
+	idBox.PlaceholderText = "rbxassetid://... (MM2 / Catalog)"; idBox.PlaceholderColor3 = UI.Dim
+	idBox.Text = ""; idBox.ClearTextOnFocus = false; idBox.Font = Enum.Font.Code; idBox.TextSize = 10
+	idBox.BorderSizePixel = 0; idBox.Parent = emoteCard; addCorner(idBox, 9); addStroke(idBox, 0.88)
 
 	local playIdBtn = Instance.new("TextButton")
-	playIdBtn.Size = UDim2.new(0.32, -14, 0, 30)
-	playIdBtn.Position = UDim2.new(0.68, 2, 0, 168)
-	playIdBtn.BackgroundColor3 = BRAND_PURPLE_DARK
-	playIdBtn.TextColor3 = BRAND_PURPLE
-	playIdBtn.Text = "Play ID"
-	playIdBtn.AutoButtonColor = false
-	playIdBtn.BorderSizePixel = 0
-	regFont(playIdBtn, 10, true)
-	playIdBtn.Parent = emoteCard
-	addCorner(playIdBtn, 9)
-	addStroke(playIdBtn, 0.4, BRAND_PURPLE, 1)
-	addBounce(playIdBtn)
+	playIdBtn.Size = UDim2.new(0.32, -14, 0, 30); playIdBtn.Position = UDim2.new(0.68, 2, 0, 204)
+	playIdBtn.BackgroundColor3 = BRAND_PURPLE_DARK; playIdBtn.TextColor3 = BRAND_PURPLE; playIdBtn.Text = "Play ID"
+	playIdBtn.AutoButtonColor = false; playIdBtn.BorderSizePixel = 0; regFont(playIdBtn, 10, true)
+	playIdBtn.Parent = emoteCard; addCorner(playIdBtn, 9); addStroke(playIdBtn, 0.4, BRAND_PURPLE, 1); addBounce(playIdBtn)
 
 	playIdBtn.MouseButton1Click:Connect(function()
 		local raw = idBox.Text:gsub("%s+", "")
 		if raw == "" then return end
 		if tonumber(raw) then raw = "rbxassetid://" .. raw end
-		local char = player.Character
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		if not hum then return end
-		stopAllEmotes()
+		playBuiltinOrCustom(raw)
+		activeEmote = "custom_id"
 		refreshEmoteBtns()
-		local anim = Instance.new("Animation")
-		anim.AnimationId = raw
-		local ok, track = pcall(function() return hum:LoadAnimation(anim) end)
-		if ok and track then
-			track.Priority = Enum.AnimationPriority.Action4
-			track.Looped = true
-			track:Play(0.15)
-			customTrack = track
-		end
 	end)
 
-	local function getMotors(char)
-		local m = {}
-		for _, d in ipairs(char:GetDescendants()) do
-			if d:IsA("Motor6D") then
-				m[d.Name] = d
+	local R15_MAP = {
+		Root = "Root", Waist = "Waist", Neck = "Neck",
+		RS = "RightShoulder", LS = "LeftShoulder", RE = "RightElbow", LE = "LeftElbow",
+		RH = "RightHip", LH = "LeftHip", RK = "RightKnee", LK = "LeftKnee",
+	}
+	local R6_MAP = {
+		Root = "RootJoint", Neck = "Neck",
+		RS = "Right Shoulder", LS = "Left Shoulder",
+		RH = "Right Hip", LH = "Left Hip",
+	}
+
+	local function sampleKeyframes(def, t)
+		local frames = def.Frames
+		local n = #frames
+		local phase = t % def.Period
+		local fA, fB = frames[n], frames[1]
+		local dtSeg = 0
+		for i = 1, n do
+			local nextI = (i % n) + 1
+			local t0 = frames[i].T
+			local t1 = (nextI == 1) and def.Period or frames[nextI].T
+			if phase >= t0 and phase <= t1 then
+				fA, fB = frames[i], frames[nextI]
+				dtSeg = math.max(t1 - t0, 0.01)
+				phase = (phase - t0) / dtSeg
+				break
 			end
 		end
-		return m
+		local alpha = 0.5 - 0.5 * math.cos(math.clamp(phase, 0, 1) * math.pi)
+		local out = {}
+		for jKey, cfA in pairs(fA.J) do
+			local cfB = fB.J[jKey] or cfA
+			out[jKey] = cfA:Lerp(cfB, alpha)
+		end
+		return out
 	end
 
-	local function setPose(motors, isR6, t, kind)
-		local rs = isR6 and motors["Right Shoulder"] or motors["RightShoulder"]
-		local ls = isR6 and motors["Left Shoulder"] or motors["LeftShoulder"]
-		local rh = isR6 and motors["Right Hip"] or motors["RightHip"]
-		local lh = isR6 and motors["Left Hip"] or motors["LeftHip"]
-		local waist = isR6 and motors["RootJoint"] or motors["Waist"]
-		local neck = motors["Neck"]
-		local re = motors["RightElbow"]
-		local le = motors["LeftElbow"]
-		local rk = motors["RightKnee"]
-		local lk = motors["LeftKnee"]
+	nvExtra.UpdateEmotes = function(dt, rig)
+		if activeEmote == "none" and not emoteStopping then return end
+		local hum = rig.Hum
+		if not rig.Char or not hum or hum.Health <= 0 then
+			stopAllEmotes(true); refreshEmoteBtns(); return
+		end
+		if hum.MoveDirection.Magnitude > 0.1 and not emoteStopping then
+			stopAllEmotes(false); refreshEmoteBtns()
+		end
+		if BUILTIN_DANCES[activeEmote] or activeEmote == "custom_id" then return end
 
-		local function apply(m, cf)
-			if not m then return end
-			if origC0[m] == nil then origC0[m] = m.C0 end
-			local orig = origC0[m]
-			m.C0 = CFrame.new(orig.Position + cf.Position) * (cf - cf.Position) * (orig - orig.Position)
-			m.Transform = CFrame.new()
+		if emoteStopping then
+			emoteFade = math.max(0, emoteFade - dt / 0.20)
+			if emoteFade <= 0 then
+				activeEmote = "none"; emoteStopping = false
+				table.clear(currentPose); table.clear(targetTransform)
+				return
+			end
+		else
+			emoteFade = math.min(1, emoteFade + dt / 0.20)
+			emoteTime += dt
 		end
 
-		if kind == "orange" then
-			local beat, clap = math.sin(t * 8.2), math.cos(t * 8.2)
-			apply(waist, CFrame.new(0, math.abs(beat) * -0.18, 0) * CFrame.Angles(math.rad(12), beat * 0.2, clap * 0.18))
-			apply(rs, CFrame.Angles(math.rad(45 + beat * 75), 0, math.rad(35 + clap * 40)))
-			apply(ls, CFrame.Angles(math.rad(45 - beat * 75), 0, math.rad(-35 - clap * 40)))
-			apply(re, CFrame.Angles(math.rad(40 + math.abs(beat) * 35), 0, 0))
-			apply(le, CFrame.Angles(math.rad(40 + math.abs(beat) * 35), 0, 0))
-			apply(rh, CFrame.Angles(math.rad(15 + beat * 20), 0, math.rad(8)))
-			apply(lh, CFrame.Angles(math.rad(15 - beat * 20), 0, math.rad(-8)))
-		elseif kind == "takethel" then
-			local s = math.sin(t * 7.5)
-			local kickR, kickL = math.max(0, s), math.max(0, -s)
-			apply(waist, CFrame.new(0, math.abs(s) * 0.2, 0) * CFrame.Angles(0, s * 0.15, s * 0.08))
-			apply(neck, CFrame.Angles(math.rad(-8), s * 0.12, 0))
-			apply(rs, CFrame.Angles(math.rad(135), math.rad(-25), math.rad(-20)))
-			apply(re, CFrame.Angles(math.rad(85), 0, 0))
-			apply(ls, CFrame.Angles(math.rad(-15), 0, math.rad(-25 + s * 10)))
-			apply(rh, CFrame.Angles(kickR * 0.95, 0, math.rad(12)))
-			apply(lh, CFrame.Angles(kickL * 0.95, 0, math.rad(-12)))
-			apply(rk, CFrame.Angles(-kickR * 0.4, 0, 0))
-			apply(lk, CFrame.Angles(-kickL * 0.4, 0, 0))
-		elseif kind == "scenario" then
-			local sw, step = math.sin(t * 6.0), math.cos(t * 6.0)
-			apply(waist, CFrame.new(sw * 0.2, math.abs(step) * -0.1, 0) * CFrame.Angles(0, sw * 0.25, -sw * 0.12))
-			apply(neck, CFrame.Angles(math.rad(6), -sw * 0.15, 0))
-			apply(rs, CFrame.Angles(math.rad(55 + sw * 28), math.rad(-18), math.rad(25 + step * 18)))
-			apply(ls, CFrame.Angles(math.rad(35 - sw * 25), math.rad(18), math.rad(-20)))
-			apply(re, CFrame.Angles(math.rad(70 + step * 15), 0, 0))
-			apply(rh, CFrame.Angles(math.max(0, sw) * 0.45, 0, math.rad(8)))
-			apply(lh, CFrame.Angles(math.max(0, -sw) * 0.45, 0, math.rad(-8)))
-		elseif kind == "fresh" then
-			local sw = math.sin(t * 6.4)
-			local bounce = math.abs(math.cos(t * 6.4))
-			apply(waist, CFrame.new(sw * 0.28, bounce * -0.18, 0) * CFrame.Angles(math.rad(6), sw * 0.35, -sw * 0.22))
-			apply(neck, CFrame.Angles(math.rad(-4), -sw * 0.18, sw * 0.12))
-			apply(rs, CFrame.Angles(math.rad(35 + sw * 45), math.rad(sw * 40), math.rad(45 + sw * 65)))
-			apply(ls, CFrame.Angles(math.rad(35 - sw * 45), math.rad(sw * 40), math.rad(-45 + sw * 65)))
-			apply(re, CFrame.Angles(math.rad(65), 0, 0))
-			apply(le, CFrame.Angles(math.rad(65), 0, 0))
-			apply(rh, CFrame.Angles(math.rad(15 + bounce * 18), 0, math.rad(12 + sw * 10)))
-			apply(lh, CFrame.Angles(math.rad(15 + bounce * 18), 0, math.rad(-12 + sw * 10)))
-		elseif kind == "floss" then
-			local sw = math.sin(t * 8.0)
-			local front = (math.sin(t * 4.0) > 0) and 1 or -1
-			apply(waist, CFrame.Angles(0, -sw * 0.25, sw * 0.22))
-			apply(rs, CFrame.Angles(math.rad(front * 28), 0, math.rad(sw * 68)))
-			apply(ls, CFrame.Angles(math.rad(-front * 28), 0, math.rad(sw * 68)))
-			apply(rh, CFrame.Angles(0, 0, math.rad(-sw * 14)))
-			apply(lh, CFrame.Angles(0, 0, math.rad(-sw * 14)))
-		elseif kind == "mystery" then
-			local g, lean = math.sin(t * 5.2), math.cos(t * 5.2)
-			apply(waist, CFrame.new(0, math.abs(g) * -0.12, 0) * CFrame.Angles(math.rad(lean * 12), g * 0.35, 0))
-			apply(rs, CFrame.Angles(math.rad(75 + g * 20), math.rad(-35), math.rad(18)))
-			apply(ls, CFrame.Angles(math.rad(25 - g * 20), math.rad(25), math.rad(-28)))
-			apply(re, CFrame.Angles(math.rad(85), 0, 0))
-			apply(rh, CFrame.Angles(math.rad(g * 22), 0, math.rad(6)))
-			apply(lh, CFrame.Angles(math.rad(-g * 22), 0, math.rad(-6)))
-		elseif kind == "billy" then
-			local b = math.sin(t * 6.8)
-			local dip = 0.5 + 0.5 * math.sin(t * 13.6)
-			apply(waist, CFrame.new(0, -dip * 0.35, 0) * CFrame.Angles(math.rad(-12), b * 0.32, b * 0.16))
-			apply(neck, CFrame.Angles(math.rad(10), -b * 0.2, 0))
-			apply(rs, CFrame.Angles(math.rad(50 + b * 25), math.rad(-35), math.rad(-30 + b * 25)))
-			apply(ls, CFrame.Angles(math.rad(50 - b * 25), math.rad(35), math.rad(30 + b * 25)))
-			apply(re, CFrame.Angles(math.rad(70), 0, 0))
-			apply(le, CFrame.Angles(math.rad(70), 0, 0))
-			apply(rh, CFrame.Angles(math.rad(35 + dip * 25), 0, math.rad(10)))
-			apply(lh, CFrame.Angles(math.rad(35 + dip * 25), 0, math.rad(-10)))
-			apply(rk, CFrame.Angles(math.rad(-45 - dip * 30), 0, 0))
-			apply(lk, CFrame.Angles(math.rad(-45 - dip * 30), 0, 0))
-		elseif kind == "byebye" then
-			local p = math.sin(t * 7.2)
-			local wave = math.sin(t * 14.4)
-			apply(waist, CFrame.new(p * 0.14, 0, 0) * CFrame.Angles(0, p * 0.25, p * 0.12))
-			apply(rs, CFrame.Angles(math.rad(125), 0, math.rad(25 + wave * 28)))
-			apply(ls, CFrame.Angles(math.rad(85 + p * 25), 0, math.rad(-22)))
-			apply(re, CFrame.Angles(math.rad(35 + wave * 15), 0, 0))
-			apply(rh, CFrame.Angles(math.max(0, p) * 0.3, 0, math.rad(8)))
-			apply(lh, CFrame.Angles(math.max(0, -p) * 0.3, 0, math.rad(-8)))
-		elseif kind == "getlucky" then
-			local d = math.sin(t * 6.2)
-			apply(waist, CFrame.new(0, math.abs(d) * -0.15, 0) * CFrame.Angles(math.rad(-5), d * 0.3, d * 0.1))
-			apply(rs, CFrame.Angles(math.rad(130 + d * 18), 0, math.rad(22)))
-			apply(ls, CFrame.Angles(math.rad(25), 0, math.rad(-25)))
-			apply(re, CFrame.Angles(math.rad(20), 0, 0))
-			apply(rh, CFrame.Angles(math.rad(10 + d * 15), 0, math.rad(6)))
-			apply(lh, CFrame.Angles(math.rad(10 - d * 15), 0, math.rad(-6)))
-		elseif kind == "rage" then
-			local h = math.sin(t * 9.5)
-			apply(waist, CFrame.new(0, math.abs(h) * -0.2, 0) * CFrame.Angles(math.rad(18 + h * 18), 0, 0))
-			apply(neck, CFrame.Angles(math.rad(h * 35), 0, 0))
-			apply(rs, CFrame.Angles(math.rad(140 + h * 25), 0, math.rad(18)))
-			apply(ls, CFrame.Angles(math.rad(140 - h * 25), 0, math.rad(-18)))
-			apply(rh, CFrame.Angles(math.rad(22 + h * 15), 0, math.rad(10)))
-			apply(lh, CFrame.Angles(math.rad(22 - h * 15), 0, math.rad(-10)))
-		elseif kind == "lucy" then
-			local f, s = math.sin(t * 2.4), math.cos(t * 1.9)
-			apply(waist, CFrame.new(0, 1.3 + f * 0.45, 0) * CFrame.Angles(math.rad(-14 + f * 10), s * 0.25, f * 0.12))
-			apply(rs, CFrame.Angles(math.rad(30 + f * 20), 0, math.rad(55 + s * 18)))
-			apply(ls, CFrame.Angles(math.rad(30 - f * 20), 0, math.rad(-55 - s * 18)))
-			apply(rh, CFrame.Angles(math.rad(-20 + f * 15), 0, math.rad(12)))
-			apply(lh, CFrame.Angles(math.rad(-25 - f * 15), 0, math.rad(-12)))
-		elseif kind == "around" then
-			local step = math.floor(t * 4) % 4
-			local ang = (step * 0.35) - 0.5
-			apply(waist, CFrame.Angles(0, ang, 0))
-			apply(neck, CFrame.Angles(0, -ang * 0.6, 0))
-			apply(rs, CFrame.Angles(math.rad(85), 0, math.rad((step % 2 == 0) and 40 or 10)))
-			apply(ls, CFrame.Angles(math.rad(85), 0, math.rad((step % 2 == 1) and -40 or -10)))
-			apply(re, CFrame.Angles(math.rad(90), 0, 0))
-			apply(le, CFrame.Angles(math.rad(90), 0, 0))
-		elseif kind == "point" then
-			local p = math.sin(t * 5.5)
-			apply(waist, CFrame.Angles(math.rad(-8), math.rad(25 + p * 18), 0))
-			apply(rs, CFrame.Angles(math.rad(95), math.rad(10), math.rad(12 + p * 8)))
-			apply(ls, CFrame.Angles(math.rad(25), 0, math.rad(-35)))
-			apply(rh, CFrame.Angles(math.rad(12), 0, math.rad(10)))
-			apply(lh, CFrame.Angles(math.rad(-12), 0, math.rad(-10)))
-		elseif kind == "mufasa" then
-			local m = math.sin(t * 8.8)
-			apply(waist, CFrame.new(0, math.abs(m) * 0.18, 0) * CFrame.Angles(math.rad(10), m * 0.22, 0))
-			apply(rs, CFrame.Angles(math.rad(85 + m * 55), 0, math.rad(25)))
-			apply(ls, CFrame.Angles(math.rad(85 - m * 55), 0, math.rad(-25)))
-			apply(rh, CFrame.Angles(math.max(0, m) * 0.8, 0, math.rad(8)))
-			apply(lh, CFrame.Angles(math.max(0, -m) * 0.8, 0, math.rad(-8)))
-		elseif kind == "freestylin" then
-			local f, c = math.sin(t * 7.6), math.cos(t * 7.6)
-			apply(waist, CFrame.new(c * 0.16, math.abs(f) * -0.15, 0) * CFrame.Angles(math.rad(10), f * 0.35, c * 0.15))
-			apply(rs, CFrame.Angles(math.rad(65 + f * 40), math.rad(-30), math.rad(c * 45)))
-			apply(ls, CFrame.Angles(math.rad(65 - f * 40), math.rad(30), math.rad(-c * 45)))
-			apply(re, CFrame.Angles(math.rad(75), 0, 0))
-			apply(le, CFrame.Angles(math.rad(75), 0, 0))
-			apply(rh, CFrame.Angles(math.max(0, c) * 0.55, 0, math.rad(10)))
-			apply(lh, CFrame.Angles(math.max(0, -c) * 0.55, 0, math.rad(-10)))
+		local def = FORTNITE_KEYFRAMES[activeEmote]
+		if not def then return end
+		local sampled = sampleKeyframes(def, emoteTime)
+		local smooth = 1 - math.exp(-16 * dt)
+		local jMap = rig.IsR6 and R6_MAP or R15_MAP
+		local motors = rig.Motors
+
+		table.clear(targetTransform)
+		for jKey, mName in pairs(jMap) do
+			local m = motors[mName]
+			if m and m.Parent then
+				local goal = sampled[jKey] or CFrame.new()
+				local cur = currentPose[jKey] or CFrame.new()
+				cur = cur:Lerp(goal, smooth)
+				currentPose[jKey] = cur
+				targetTransform[m] = CFrame.new():Lerp(cur, emoteFade)
+			end
 		end
 	end
 
+	-- Animator перезаписывает Motor6D.Transform до Stepped, поэтому применяем позу в Stepped
 	RunService.Stepped:Connect(function()
-		if activeEmote == "none" then return end
-		for m in pairs(origC0) do
-			if m and m.Parent then m.Transform = CFrame.new() end
-		end
-	end)
-
-	RunService.RenderStepped:Connect(function(dt)
-		if activeEmote == "none" then return end
-		local char = player.Character
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		if not char or not hum or hum.Health <= 0 then return end
-		if hum.MoveDirection.Magnitude > 0.2 then
-			stopAllEmotes()
-			refreshEmoteBtns()
+		if activeEmote == "none" and not emoteStopping then
+			local kp = nvExtra.KnifeArmPose
+			if kp and localRig.Motors then
+				if localRig.IsR6 then
+					local rs = localRig.Motors["Right Shoulder"]
+					if rs and rs.Parent and kp.RS then rs.Transform = kp.RS end
+				else
+					local rs = localRig.Motors["RightShoulder"]
+					local re = localRig.Motors["RightElbow"]
+					local rw = localRig.Motors["RightWrist"]
+					if rs and rs.Parent and kp.RS then rs.Transform = kp.RS end
+					if re and re.Parent and kp.RE then re.Transform = kp.RE end
+					if rw and rw.Parent and kp.RW then rw.Transform = kp.RW end
+				end
+			end
 			return
 		end
-		emoteTime += dt
-		local isR6 = (hum.RigType == Enum.HumanoidRigType.R6)
-		setPose(getMotors(char), isR6, emoteTime, activeEmote)
+		if BUILTIN_DANCES[activeEmote] or activeEmote == "custom_id" then return end
+		for m, cf in pairs(targetTransform) do
+			if m and m.Parent then
+				m.Transform = cf
+			end
+		end
 	end)
 
 	refreshEmoteBtns()
 end
 
 -- ==========================================
--- 6. HAPPYVISUAL v2.1.0 (HUD, МИР, ТАКСА, PVP, ПАРТИКЛЫ)
+-- 6. ДОПОЛНИТЕЛЬНЫЕ ВИЗУАЛЫ (HUD, МИР, КОМПАНЬОН, PVP, ПАРТИКЛЫ)
 -- ==========================================
 do
-	local HV_PURPLE = Color3.fromRGB(138, 43, 226) -- #8A2BE2
-	local HV_PINK = Color3.fromRGB(199, 21, 133)    -- #C71585
-	local HV_MAGENTA = Color3.fromRGB(255, 0, 255)  -- #FF00FF
+	local U = NV.UI
+	local UI = U.Colors
+	local FX = NV.FX
+	local C = NV.Cosm
+	local ORIG_LIGHTING = NV.Orig.Lighting
+	local screenGui = U.ScreenGui
+	local visualFolder = FX.visualFolder
+	local atmosphere = FX.atmosphere
+	local makeVolumePart = FX.makeVolumePart
+	local addCorner, addStroke, makeDraggable = U.addCorner, U.addStroke, U.makeDraggable
+	local applyAllVisuals = FX.applyAllVisuals
+	local rebuildCosmetics = C.rebuild
+	local resolveCosmColor = C.resolveColor
 
-	local hvFolder = Instance.new("Folder")
-	hvFolder.Name = "NullVisuals_HappyVisual"
-	hvFolder.Parent = visualFolder
+	local NV_PURPLE = Color3.fromRGB(138, 43, 226)
+	local NV_PINK = Color3.fromRGB(199, 21, 133)
+	local NV_MAGENTA = Color3.fromRGB(255, 0, 255)
 
-	-- 1. UI КОЛОНКА HAPPYVISUAL
-	makeColHeader(colHv, "colHv", "HV 2.1", 1)
+	local extraFolder = Instance.new("Folder")
+	extraFolder.Name = "NullVisuals_Extra"
+	extraFolder.Parent = visualFolder
 
-	local function makeSecLabel(order, locKey)
-		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, 0, 0, 18)
-		lbl.BackgroundTransparency = 1
-		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.TextColor3 = UI.Muted
-		lbl.LayoutOrder = order
-		regFont(lbl, 10, true)
-		regLoc(lbl, locKey)
-		lbl.Parent = colHv
+	-- 1. Keystrokes HUD (W/A/S/D + SPACE + LMB/RMB)
+	local keyHud = Instance.new("Frame")
+	keyHud.Name = "NullVisuals_KeyHud"
+	keyHud.Size = UDim2.fromOffset(146, 134)
+	keyHud.Position = UDim2.new(0, 16, 1, -152)
+	keyHud.BackgroundTransparency = 1
+	keyHud.Visible = state.hudKeys
+	keyHud.ZIndex = 20
+	keyHud.Parent = screenGui
+	makeDraggable(keyHud, keyHud)
+
+	nvExtra.setHudKeys = function(v)
+		keyHud.Visible = v
 	end
-
-	-- HUD & Interface
-	makeSecLabel(2, "hvHudHdr")
-	local keyStrokesGui
-	makeToggleRowCard(colHv, 3, "hvKeyTitle", "hvKeySub", function() return state.hvKeyStrokes end, function(v)
-		state.hvKeyStrokes = v
-		if keyStrokesGui then keyStrokesGui.Visible = v end
-	end)
-	local tabListPanel
-	makeToggleRowCard(colHv, 4, "hvTabTitle", "hvTabSub", function() return state.hvTabList end, function(v)
-		state.hvTabList = v
-	end)
-
-	-- World Effects
-	makeSecLabel(5, "hvWorldHdr")
-	local applyBabyLol
-	makeToggleRowCard(colHv, 6, "hvBabyTitle", "hvBabySub", function() return state.hvBabyLol end, function(v)
-		state.hvBabyLol = v
-		if applyBabyLol then applyBabyLol(v) end
-		rebuildCosmetics()
-	end)
-	makeToggleRowCard(colHv, 7, "hvBlinkTitle", "hvBlinkSub", function() return state.hvBlink end, function(v)
-		state.hvBlink = v
-	end)
-	local updatePlayerTrail
-	makeToggleRowCard(colHv, 8, "hvTrailsTitle", "hvTrailsSub", function() return state.hvTrails end, function(v)
-		state.hvTrails = v
-		if updatePlayerTrail then updatePlayerTrail(v) end
-	end)
-	local applyBlockShaders
-	makeToggleRowCard(colHv, 9, "hvBlocksTitle", "hvBlocksSub", function() return state.hvBlocks end, function(v)
-		state.hvBlocks = v
-		if applyBlockShaders then applyBlockShaders(v) end
-	end)
-	makeSliderCard(colHv, 10, "hvReliefTitle", 0, 100, function() return state.hvBlockRelief end, function(v) return string.format("%d%%", math.floor(v)) end, function(v)
-		state.hvBlockRelief = v
-		if state.hvBlocks and applyBlockShaders then applyBlockShaders(true) end
-	end)
-	makeSliderCard(colHv, 11, "hvGlossTitle", 0, 100, function() return state.hvBlockGloss end, function(v) return string.format("%d%%", math.floor(v)) end, function(v)
-		state.hvBlockGloss = v
-		if state.hvBlocks and applyBlockShaders then applyBlockShaders(true) end
-	end)
-	local rebuildTaksa
-	makeToggleRowCard(colHv, 12, "hvTaksaTitle", "hvTaksaSub", function() return state.hvTaksa end, function(v)
-		state.hvTaksa = v
-		if rebuildTaksa then rebuildTaksa(v) end
-	end)
-	local applyHvAmbience
-	makeToggleRowCard(colHv, 13, "hvAmbTitle", "hvAmbSub", function() return state.hvAmbience end, function(v)
-		state.hvAmbience = v
-		if applyHvAmbience then applyHvAmbience(v) end
-	end)
-	makeToggleRowCard(colHv, 14, "hvLyricsTitle", "hvLyricsSub", function() return state.hvWorldLyrics end, function(v)
-		state.hvWorldLyrics = v
-	end)
-
-	local lyricsCard = makeCard(colHv, 46, 15)
-	local lyricsBox = Instance.new("TextBox")
-	lyricsBox.Size = UDim2.new(1, -24, 0, 28)
-	lyricsBox.Position = UDim2.fromOffset(12, 9)
-	lyricsBox.BackgroundColor3 = UI.SubCardBg
-	lyricsBox.TextColor3 = UI.Text
-	lyricsBox.PlaceholderText = L("hvLyricsPh")
-	lyricsBox.PlaceholderColor3 = UI.Dim
-	lyricsBox.Text = state.hvLyricsText
-	lyricsBox.ClearTextOnFocus = false
-	lyricsBox.Font = Enum.Font.GothamMedium
-	lyricsBox.TextSize = 11
-	lyricsBox.BorderSizePixel = 0
-	lyricsBox.Parent = lyricsCard
-	addCorner(lyricsBox, 8)
-	addStroke(lyricsBox, 0.88)
-	lyricsBox.FocusLost:Connect(function()
-		local txt = lyricsBox.Text:gsub("^%s+", ""):gsub("%s+$", "")
-		if txt ~= "" then state.hvLyricsText = txt end
-	end)
-
-	-- PvP & Particles
-	makeSecLabel(16, "hvPvpHdr")
-	makeToggleRowCard(colHv, 17, "hvHitColTitle", "hvHitColSub", function() return state.hvHitColor end, function(v) state.hvHitColor = v end)
-	makeToggleRowCard(colHv, 18, "hvTargTitle", "hvTargSub", function() return state.hvTargetEsp end, function(v) state.hvTargetEsp = v end)
-	makeToggleRowCard(colHv, 19, "hvDmgTitle", "hvDmgSub", function() return state.hvDmgNumbers end, function(v) state.hvDmgNumbers = v end)
-	makeToggleRowCard(colHv, 20, "hvPartTitle", "hvPartSub", function() return state.hvHitParticles end, function(v) state.hvHitParticles = v end)
-	uiRefs.hvPartStyleButtons = makeSelectorCard(colHv, 21, "hvPartStyle", {
-		{ Key = "stars", Loc = "hvPartStars" },
-		{ Key = "hearts", Loc = "hvPartHearts" },
-		{ Key = "cross", Loc = "hvPartCross" },
-	}, 3, function(v) state.hvParticleStyle = v end)
-	makeToggleRowCard(colHv, 22, "hvJumpTitle", "hvJumpSub", function() return state.hvJumpCircle end, function(v) state.hvJumpCircle = v end)
-	makeToggleRowCard(colHv, 23, "hvProjTitle", "hvProjSub", function() return state.hvProjTrails end, function(v) state.hvProjTrails = v end)
-	makeToggleRowCard(colHv, 24, "hvKillTitle", "hvKillSub", function() return state.hvKillEffects end, function(v) state.hvKillEffects = v end)
-	makeToggleRowCard(colHv, 25, "hvSfxTitle", "hvSfxSub", function() return state.hvHitSound end, function(v) state.hvHitSound = v end)
-	makeToggleRowCard(colHv, 26, "hvVigTitle", "hvVigSub", function() return state.hvVignette end, function(v) state.hvVignette = v end)
-
-	-- 2. HUDKeyStrokes (W/A/S/D + SPACE + LMB/RMB)
-	keyStrokesGui = Instance.new("Frame")
-	keyStrokesGui.Name = "HUDKeyStrokes"
-	keyStrokesGui.Size = UDim2.fromOffset(146, 134)
-	keyStrokesGui.Position = UDim2.new(0, 16, 1, -152)
-	keyStrokesGui.BackgroundTransparency = 1
-	keyStrokesGui.Visible = state.hvKeyStrokes
-	keyStrokesGui.ZIndex = 20
-	keyStrokesGui.Parent = screenGui
-	makeDraggable(keyStrokesGui, keyStrokesGui)
 
 	local keyCaps = {}
 	local function makeKeyCap(id, text, x, y, w, h)
@@ -3135,9 +3246,9 @@ do
 		f.BackgroundColor3 = UI.ShellBg
 		f.BackgroundTransparency = 0.25
 		f.BorderSizePixel = 0
-		f.Parent = keyStrokesGui
+		f.Parent = keyHud
 		addCorner(f, 8)
-		local st = addStroke(f, 0.55, HV_PURPLE, 1.1)
+		local st = addStroke(f, 0.55, NV_PURPLE, 1.1)
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.fromScale(1, 1)
 		lbl.BackgroundTransparency = 1
@@ -3161,19 +3272,19 @@ do
 		if not cap or cap.Active == down then return end
 		cap.Active = down
 		TweenService:Create(cap.Frame, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			BackgroundColor3 = down and HV_PURPLE or UI.ShellBg,
+			BackgroundColor3 = down and NV_PURPLE or UI.ShellBg,
 			BackgroundTransparency = down and 0.08 or 0.25,
 		}):Play()
 		TweenService:Create(cap.Label, TweenInfo.new(0.08), {
 			TextColor3 = down and Color3.fromRGB(12, 10, 20) or UI.Text,
 		}):Play()
-		cap.Stroke.Color = down and HV_PINK or HV_PURPLE
+		cap.Stroke.Color = down and NV_PINK or NV_PURPLE
 		cap.Stroke.Transparency = down and 0.1 or 0.55
 	end
 
-	-- 3. SmoothTabList (Tab key or toggle)
-	tabListPanel = Instance.new("Frame")
-	tabListPanel.Name = "SmoothTabList"
+	-- 2. Smooth Player List (Tab)
+	local tabListPanel = Instance.new("Frame")
+	tabListPanel.Name = "NullVisuals_TabList"
 	tabListPanel.AnchorPoint = Vector2.new(0.5, 0)
 	tabListPanel.Size = UDim2.fromOffset(320, 0)
 	tabListPanel.AutomaticSize = Enum.AutomaticSize.Y
@@ -3185,7 +3296,7 @@ do
 	tabListPanel.ZIndex = 24
 	tabListPanel.Parent = screenGui
 	addCorner(tabListPanel, 12)
-	addStroke(tabListPanel, 0.25, HV_PURPLE, 1.2)
+	addStroke(tabListPanel, 0.25, NV_PURPLE, 1.2)
 	local tabPad = Instance.new("UIPadding"); tabPad.PaddingTop = UDim.new(0, 8); tabPad.PaddingBottom = UDim.new(0, 8); tabPad.PaddingLeft = UDim.new(0, 10); tabPad.PaddingRight = UDim.new(0, 10); tabPad.Parent = tabListPanel
 	local tabListLayout = Instance.new("UIListLayout"); tabListLayout.Padding = UDim.new(0, 4); tabListLayout.Parent = tabListPanel
 
@@ -3223,7 +3334,7 @@ do
 			local dot = Instance.new("Frame")
 			dot.Size = UDim2.fromOffset(7, 7)
 			dot.Position = UDim2.fromOffset(8, 7)
-			dot.BackgroundColor3 = (p == player) and HV_PINK or HV_PURPLE
+			dot.BackgroundColor3 = (p == player) and NV_PINK or NV_PURPLE
 			dot.BorderSizePixel = 0
 			dot.Parent = row
 			addCorner(dot, 99)
@@ -3251,9 +3362,9 @@ do
 		end
 	end
 
-	-- 4. Screen Vignette
+	-- 3. Screen Vignette
 	local vignetteFrame = Instance.new("Frame")
-	vignetteFrame.Name = "HV_Vignette"
+	vignetteFrame.Name = "NullVisuals_Vignette"
 	vignetteFrame.Size = UDim2.fromScale(1, 1)
 	vignetteFrame.BackgroundTransparency = 1
 	vignetteFrame.Visible = false
@@ -3261,21 +3372,19 @@ do
 	vignetteFrame.Parent = screenGui
 	local vigStroke = Instance.new("UIStroke")
 	vigStroke.Thickness = 26
-	vigStroke.Color = HV_PINK
+	vigStroke.Color = NV_PINK
 	vigStroke.Transparency = 0.45
 	vigStroke.Parent = vignetteFrame
 	local vigGrad = Instance.new("UIGradient")
-	vigGrad.Color = ColorSequence.new(HV_PURPLE, HV_PINK)
+	vigGrad.Color = ColorSequence.new(NV_PURPLE, NV_PINK)
 	vigGrad.Parent = vigStroke
 
-	-- 5. BabyLol (0.5x body, 0.75x head)
+	-- 4. Mini Character (0.5x body, 0.75x head)
 	local origScales = {}
-	applyBabyLol = function(enable)
-		local char = player.Character
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
+	nvExtra.applyMiniChar = function(enable)
+		local hum = localRig.Hum
 		if not hum then return end
-		local keys = { "BodyDepthScale", "BodyHeightScale", "BodyWidthScale", "HeadScale" }
-		for _, k in ipairs(keys) do
+		for _, k in ipairs({ "BodyDepthScale", "BodyHeightScale", "BodyWidthScale", "HeadScale" }) do
 			local val = hum:FindFirstChild(k)
 			if val and val:IsA("NumberValue") then
 				if enable then
@@ -3289,50 +3398,45 @@ do
 		if not enable then table.clear(origScales) end
 	end
 
-	-- 6. Trails (3D Neon Ribbon)
+	-- 5. Ribbon Trail
 	local pTrail, pTrailA0, pTrailA1
-	updatePlayerTrail = function(enable)
-		local char = player.Character
-		local root = char and char:FindFirstChild("HumanoidRootPart")
+	nvExtra.updateRibbonTrail = function(enable)
+		local root = localRig.Root
 		if pTrail then pTrail:Destroy(); pTrail = nil end
 		if pTrailA0 then pTrailA0:Destroy(); pTrailA0 = nil end
 		if pTrailA1 then pTrailA1:Destroy(); pTrailA1 = nil end
-		if not enable or not root then return end
+		if not enable or not root or not root.Parent then return end
 		pTrailA0 = Instance.new("Attachment"); pTrailA0.Position = Vector3.new(0, 1.1, 0); pTrailA0.Parent = root
 		pTrailA1 = Instance.new("Attachment"); pTrailA1.Position = Vector3.new(0, -1.4, 0); pTrailA1.Parent = root
 		pTrail = Instance.new("Trail")
-		pTrail.Attachment0 = pTrailA0
-		pTrail.Attachment1 = pTrailA1
-		pTrail.FaceCamera = true
-		pTrail.LightEmission = 1
-		pTrail.Lifetime = 0.5
-		pTrail.MinLength = 0.05
-		pTrail.Color = ColorSequence.new(HV_PURPLE, HV_PINK)
+		pTrail.Attachment0 = pTrailA0; pTrail.Attachment1 = pTrailA1
+		pTrail.FaceCamera = true; pTrail.LightEmission = 0.9; pTrail.Lifetime = 0.5; pTrail.MinLength = 0.05
+		pTrail.Color = ColorSequence.new(NV_PURPLE, NV_PINK)
 		pTrail.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
 		pTrail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) })
 		pTrail.Parent = root
 	end
 
-	-- 7. Blocks (Relief & Gloss)
-	applyBlockShaders = function(enable)
+	-- 6. World Shaders (Relief & Gloss)
+	nvExtra.applyWorldShaders = function(enable)
 		if enable then
-			Lighting.EnvironmentSpecularScale = math.clamp(state.hvBlockGloss / 100, 0, 1)
-			Lighting.EnvironmentDiffuseScale = math.clamp(state.hvBlockRelief / 100, 0, 1)
+			Lighting.EnvironmentSpecularScale = math.clamp(state.shaderGloss / 100, 0, 1)
+			Lighting.EnvironmentDiffuseScale = math.clamp(state.shaderRelief / 100, 0, 1)
 		else
 			Lighting.EnvironmentSpecularScale = state.ultraMode and 1.0 or ORIG_LIGHTING.EnvironmentSpecularScale
 			Lighting.EnvironmentDiffuseScale = state.ultraMode and 1.0 or ORIG_LIGHTING.EnvironmentDiffuseScale
 		end
 	end
 
-	-- 8. Ambience (Purple Sky & Fog)
-	local hvSky
-	applyHvAmbience = function(enable)
+	-- 7. Purple Sky & Fog
+	local ambSky
+	nvExtra.applyPurpleAmbience = function(enable)
 		if enable then
-			if not hvSky or not hvSky.Parent then
-				hvSky = Instance.new("Sky")
-				hvSky.Name = "NullVisuals_HvAmbienceSky"
-				hvSky.StarCount = 3500
-				hvSky.Parent = Lighting
+			if not ambSky or not ambSky.Parent then
+				ambSky = Instance.new("Sky")
+				ambSky.Name = "NullVisuals_AmbienceSky"
+				ambSky.StarCount = 3500
+				ambSky.Parent = Lighting
 			end
 			Lighting.FogColor = Color3.fromRGB(92, 34, 138)
 			Lighting.FogEnd = math.min(Lighting.FogEnd, 280)
@@ -3340,72 +3444,67 @@ do
 			atmosphere.Decay = Color3.fromRGB(110, 35, 145)
 			atmosphere.Haze = math.max(atmosphere.Haze, 2.2)
 		else
-			if hvSky then hvSky:Destroy(); hvSky = nil end
+			if ambSky then ambSky:Destroy(); ambSky = nil end
 			applyAllVisuals()
 		end
 	end
 
-	-- 9. Taksa (3D Companion Dachshund + Spinning Propeller)
-	local taksaModel, taksaProp, taksaHead, taksaLegs = nil, nil, nil, {}
-	local taksaPos = Vector3.new(0, 0, 0)
-	local taksaYaw = 0
-	rebuildTaksa = function(enable)
-		if taksaModel then taksaModel:Destroy(); taksaModel = nil end
-		taksaProp, taksaHead = nil, nil
-		table.clear(taksaLegs)
+	-- 8. Companion Dog (UGC AssetLoader)
+	local dogModel = nil
+	local dogPos = Vector3.new(0, 0, 0)
+	local dogYaw = 0
+	local dogObstacleBoost = 0
+	local dogBuildGen = 0
+	local dogRayParams = RaycastParams.new()
+	dogRayParams.FilterType = Enum.RaycastFilterType.Exclude
+	nvExtra.rebuildPetDog = function(enable)
+		dogBuildGen += 1
+		local gen = dogBuildGen
+		if dogModel then dogModel:Destroy(); dogModel = nil end
 		if not enable then return end
 
-		local m = Instance.new("Model"); m.Name = "HV_Taksa"; m.Parent = hvFolder
-		local fur = Color3.fromRGB(132, 68, 34)
-		local darkFur = Color3.fromRGB(78, 38, 18)
-
-		local function mk(sz, col, mat, shape)
-			local p = Instance.new("Part")
-			p.Size = sz; p.Color = col; p.Material = mat or Enum.Material.SmoothPlastic
-			p.Anchored = true; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false
-			if shape then p.Shape = shape end
-			p.Parent = m
-			return p
-		end
-
-		local body = mk(Vector3.new(0.85, 0.72, 2.2), fur)
-		local collar = mk(Vector3.new(0.9, 0.22, 0.28), HV_PURPLE, Enum.Material.Neon)
-		local tail = mk(Vector3.new(0.16, 0.16, 0.65), darkFur)
-		local head = mk(Vector3.new(0.75, 0.68, 0.85), fur)
-		local snout = mk(Vector3.new(0.45, 0.34, 0.55), darkFur)
-		local earL = mk(Vector3.new(0.14, 0.52, 0.34), darkFur)
-		local earR = mk(Vector3.new(0.14, 0.52, 0.34), darkFur)
-		local eyeL = mk(Vector3.new(0.12, 0.12, 0.12), HV_PINK, Enum.Material.Neon, Enum.PartType.Ball)
-		local eyeR = mk(Vector3.new(0.12, 0.12, 0.12), HV_PINK, Enum.Material.Neon, Enum.PartType.Ball)
-		local propStem = mk(Vector3.new(0.1, 0.32, 0.1), Color3.fromRGB(220, 225, 240), Enum.Material.Metal)
-		local propBlade = mk(Vector3.new(1.15, 0.06, 0.16), HV_PURPLE, Enum.Material.Neon)
-
-		for i = 1, 4 do
-			table.insert(taksaLegs, mk(Vector3.new(0.24, 0.48, 0.24), darkFur))
-		end
-
-		taksaModel = {
-			Model = m, Body = body, Collar = collar, Tail = tail, Head = head,
-			Snout = snout, EarL = earL, EarR = earR, EyeL = eyeL, EyeR = eyeR,
-			PropStem = propStem, PropBlade = propBlade,
-		}
-		local char = player.Character
-		local root = char and char:FindFirstChild("HumanoidRootPart")
-		if root then taksaPos = root.Position + Vector3.new(3, 0, 2) end
+		task.spawn(function()
+			local cfg = CosmeticAssets.Pets.dog
+			local raw = AssetLoader.Load(cfg.Id)
+			if gen ~= dogBuildGen then
+				if raw then raw:Destroy() end
+				return
+			end
+			local m = AssetLoader.ExtractModel(raw, cfg.Scale or 1.1)
+			if not m or not m.PrimaryPart then return end
+			if gen ~= dogBuildGen then m:Destroy(); return end
+			m.Name = "NullVisuals_PetDog"
+			local pri = m.PrimaryPart
+			for _, p in ipairs(m:GetChildren()) do
+				if p:IsA("BasePart") then
+					p.Anchored = (p == pri)
+					if p ~= pri then
+						local wc = Instance.new("WeldConstraint")
+						wc.Part0 = pri; wc.Part1 = p; wc.Parent = pri
+					end
+				end
+			end
+			AssetLoader.StyleOutline(m, resolveCosmColor(os.clock()))
+			m.Parent = extraFolder
+			dogModel = m
+			if localRig.Root then
+				dogPos = localRig.Root.Position + Vector3.new(2.8, -1.6, 1.8)
+			end
+		end)
 	end
 
-	-- 10. Blink (Jump Ghost Silhouette)
-	local function spawnBlinkGhost(char)
+	-- 9. Jump Phantoms
+	local function spawnJumpGhost(char)
 		for _, p in ipairs(char:GetChildren()) do
 			if p:IsA("BasePart") and p.Transparency < 1 then
 				local g = Instance.new("Part")
 				g.Size = p.Size
 				g.CFrame = p.CFrame
 				g.Anchored = true; g.CanCollide = false; g.CanQuery = false; g.CanTouch = false; g.CastShadow = false
-				g.Material = Enum.Material.Neon
-				g.Color = HV_PURPLE
-				g.Transparency = 0.35
-				g.Parent = hvFolder
+				g.Material = Enum.Material.ForceField
+				g.Color = NV_PURPLE
+				g.Transparency = 0.3
+				g.Parent = extraFolder
 				local tw = TweenService:Create(g, TweenInfo.new(0.7, Enum.EasingStyle.Linear), { Transparency = 1 })
 				tw:Play()
 				tw.Completed:Connect(function() if g then g:Destroy() end end)
@@ -3413,31 +3512,31 @@ do
 		end
 	end
 
-	-- 11. JumpCircle (Expanding Neon Ring under feet)
+	-- 10. Jump Ring
 	local function spawnJumpCircle(pos)
 		local ring = Instance.new("Part")
 		ring.Shape = Enum.PartType.Cylinder
-		ring.Size = Vector3.new(0.06, 0.8, 0.8)
+		ring.Size = Vector3.new(0.05, 0.8, 0.8)
 		ring.CFrame = CFrame.new(pos - Vector3.new(0, 2.75, 0)) * CFrame.Angles(0, 0, math.rad(90))
 		ring.Anchored = true; ring.CanCollide = false; ring.CanQuery = false; ring.CanTouch = false; ring.CastShadow = false
 		ring.Material = Enum.Material.Neon
-		ring.Color = HV_PURPLE
-		ring.Transparency = 0.15
-		ring.Parent = hvFolder
+		ring.Color = NV_PURPLE
+		ring.Transparency = 0.2
+		ring.Parent = extraFolder
 		local tw = TweenService:Create(ring, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Size = Vector3.new(0.04, 7.2, 7.2),
+			Size = Vector3.new(0.03, 7.2, 7.2),
 			Transparency = 1,
 		})
 		tw:Play()
 		tw.Completed:Connect(function() if ring then ring:Destroy() end end)
 	end
 
-	-- 12. DamageNumbers + HitParticles + KillEffects + HitSound + HitColor
+	-- 11. DamageNumbers + HitParticles + KillBurst + HitSound + HitFlash
 	local activeHitParticles = {}
 	local activeDmgLabels = {}
 
-	local function playHvSound(id, vol)
-		if not state.hvHitSound then return end
+	local function playExtraSound(id, vol)
+		if not state.hitSound then return end
 		pcall(function()
 			local s = Instance.new("Sound")
 			s.SoundId = id
@@ -3450,20 +3549,14 @@ do
 	end
 
 	local function spawnDamageNumber(pos, dmg)
-		local p = makeVolumePart("HV_Dmg", Vector3.new(0.2, 0.2, 0.2), hvFolder)
+		local p = makeVolumePart("NullVisuals_Dmg", Vector3.new(0.2, 0.2, 0.2), extraFolder)
 		p.CFrame = CFrame.new(pos + Vector3.new((math.random() - 0.5) * 1.4, 2.2, (math.random() - 0.5) * 1.4))
 		local bb = Instance.new("BillboardGui")
-		bb.Size = UDim2.fromOffset(90, 32)
-		bb.AlwaysOnTop = true
-		bb.Parent = p
+		bb.Size = UDim2.fromOffset(90, 32); bb.AlwaysOnTop = true; bb.Parent = p
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.fromScale(1, 1)
-		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamBlack
-		lbl.TextSize = 16
-		lbl.TextColor3 = HV_PINK
-		lbl.TextStrokeTransparency = 0.2
-		lbl.TextStrokeColor3 = Color3.new(0, 0, 0)
+		lbl.Size = UDim2.fromScale(1, 1); lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.GothamBlack; lbl.TextSize = 16
+		lbl.TextColor3 = NV_PINK; lbl.TextStrokeTransparency = 0.2; lbl.TextStrokeColor3 = Color3.new(0, 0, 0)
 		lbl.Text = string.format("-%d ♥", math.max(1, math.floor(dmg + 0.5)))
 		lbl.Parent = bb
 		table.insert(activeDmgLabels, {
@@ -3474,22 +3567,17 @@ do
 	end
 
 	local function spawnHitParticles(pos, count)
-		local glyph = (state.hvParticleStyle == "hearts" and "♥") or (state.hvParticleStyle == "cross" and "✦") or "★"
+		local glyph = (state.hitParticleStyle == "hearts" and "♥") or (state.hitParticleStyle == "cross" and "✦") or "★"
 		for _ = 1, (count or 10) do
-			local p = makeVolumePart("HV_HitP", Vector3.new(0.2, 0.2, 0.2), hvFolder)
+			local p = makeVolumePart("NullVisuals_HitP", Vector3.new(0.2, 0.2, 0.2), extraFolder)
 			p.CFrame = CFrame.new(pos)
 			local bb = Instance.new("BillboardGui")
-			bb.Size = UDim2.fromOffset(24, 24)
-			bb.AlwaysOnTop = true
-			bb.Parent = p
+			bb.Size = UDim2.fromOffset(24, 24); bb.AlwaysOnTop = true; bb.Parent = p
 			local lbl = Instance.new("TextLabel")
-			lbl.Size = UDim2.fromScale(1, 1)
-			lbl.BackgroundTransparency = 1
-			lbl.Font = Enum.Font.GothamBold
-			lbl.TextSize = 18
-			lbl.TextColor3 = (math.random() > 0.5) and HV_PURPLE or HV_PINK
-			lbl.Text = glyph
-			lbl.Parent = bb
+			lbl.Size = UDim2.fromScale(1, 1); lbl.BackgroundTransparency = 1
+			lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 18
+			lbl.TextColor3 = (math.random() > 0.5) and NV_PURPLE or NV_PINK
+			lbl.Text = glyph; lbl.Parent = bb
 			table.insert(activeHitParticles, {
 				Part = p, Label = lbl, Pos = pos,
 				Vel = Vector3.new((math.random() - 0.5) * 14, math.random(5, 13), (math.random() - 0.5) * 14),
@@ -3500,12 +3588,9 @@ do
 
 	local function flashHitColor(char)
 		local hl = Instance.new("Highlight")
-		hl.FillColor = HV_MAGENTA
-		hl.OutlineColor = HV_PINK
-		hl.FillTransparency = 0.15
-		hl.OutlineTransparency = 0
-		hl.Adornee = char
-		hl.Parent = hvFolder
+		hl.FillColor = NV_MAGENTA; hl.OutlineColor = NV_PINK
+		hl.FillTransparency = 0.15; hl.OutlineTransparency = 0
+		hl.Adornee = char; hl.Parent = extraFolder
 		local tw = TweenService:Create(hl, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 			FillTransparency = 1, OutlineTransparency = 1,
 		})
@@ -3527,20 +3612,20 @@ do
 				if diff <= 0.5 then return end
 				local root = char:FindFirstChild("HumanoidRootPart")
 				if not root then return end
-				local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-				if myRoot and (myRoot.Position - root.Position).Magnitude > 140 then return end
-				if state.hvHitColor then flashHitColor(char) end
-				if state.hvDmgNumbers then spawnDamageNumber(root.Position, diff) end
-				if state.hvHitParticles then spawnHitParticles(root.Position, 8) end
-				playHvSound("rbxassetid://160432334", 0.55)
+				local myRoot = localRig.Root
+				if myRoot and myRoot.Parent and (myRoot.Position - root.Position).Magnitude > 140 then return end
+				if state.hitFlash then flashHitColor(char) end
+				if state.dmgNumbers then spawnDamageNumber(root.Position, diff) end
+				if state.hitParticles then spawnHitParticles(root.Position, 8) end
+				playExtraSound("rbxassetid://160432334", 0.55)
 			end)
 			hum.Died:Connect(function()
 				local root = char:FindFirstChild("HumanoidRootPart")
 				if not root then return end
-				local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-				if myRoot and (myRoot.Position - root.Position).Magnitude > 160 then return end
-				if state.hvKillEffects then spawnHitParticles(root.Position, 20) end
-				playHvSound("rbxassetid://4590657391", 0.75)
+				local myRoot = localRig.Root
+				if myRoot and myRoot.Parent and (myRoot.Position - root.Position).Magnitude > 160 then return end
+				if state.killFx then spawnHitParticles(root.Position, 20) end
+				playExtraSound("rbxassetid://4590657391", 0.75)
 			end)
 		end
 		if other.Character then task.spawn(bindChar, other.Character) end
@@ -3549,78 +3634,74 @@ do
 	for _, p in ipairs(Players:GetPlayers()) do hookPlayerEffects(p) end
 	Players.PlayerAdded:Connect(hookPlayerEffects)
 
-	-- Local player jump & damage hooks
-	local function bindLocalHv(char)
+	-- Local player hooks
+	local function bindLocalExtra(char)
 		local hum = char:WaitForChild("Humanoid", 5)
 		if not hum then return end
 		local lastLocalHp = hum.Health
 		hum.Jumping:Connect(function(active)
 			if not active then return end
-			local root = char:FindFirstChild("HumanoidRootPart")
-			if state.hvBlink then spawnBlinkGhost(char) end
-			if state.hvJumpCircle and root then spawnJumpCircle(root.Position) end
+			local root = localRig.Root or char:FindFirstChild("HumanoidRootPart")
+			if state.jumpGhosts then spawnJumpGhost(char) end
+			if state.jumpCircle and root then spawnJumpCircle(root.Position) end
 		end)
 		hum.HealthChanged:Connect(function(newHp)
-			if newHp < lastLocalHp and state.hvVignette then
+			if newHp < lastLocalHp and state.screenVignette then
 				vigStroke.Transparency = 0.15
 			end
 			lastLocalHp = newHp
 		end)
-		if state.hvBabyLol then task.defer(function() applyBabyLol(true); rebuildCosmetics() end) end
-		if state.hvTrails then task.defer(function() updatePlayerTrail(true) end) end
+		if state.miniChar then task.defer(function() nvExtra.applyMiniChar(true); rebuildCosmetics() end) end
+		if state.ribbonTrail then task.defer(function() nvExtra.updateRibbonTrail(true) end) end
 	end
-	if player.Character then task.spawn(bindLocalHv, player.Character) end
-	player.CharacterAdded:Connect(bindLocalHv)
+	if player.Character then task.spawn(bindLocalExtra, player.Character) end
+	nvExtra.onCharAdded = bindLocalExtra
 
-	-- 13. TargetESP Orbital Ring
+	-- 12. Target Ring
 	local targetMarkers = {}
 	for i = 1, 4 do
-		local mp = makeVolumePart("HV_TargM_" .. i, Vector3.new(0.28, 0.28, 0.28), hvFolder)
+		local mp = makeVolumePart("NullVisuals_TargM_" .. i, Vector3.new(0.28, 0.28, 0.28), extraFolder)
 		mp.Material = Enum.Material.Neon
-		mp.Color = (i % 2 == 0) and HV_PINK or HV_PURPLE
+		mp.Color = (i % 2 == 0) and NV_PINK or NV_PURPLE
 		mp.Shape = Enum.PartType.Ball
 		mp.Transparency = 1
 		table.insert(targetMarkers, mp)
 	end
+	local targetScanTimer = 0
+	local cachedTargetRoot = nil
 
-	-- 14. Projectile Trails
+	-- 13. Projectile Trails
 	Workspace.DescendantAdded:Connect(function(obj)
-		if not state.hvProjTrails then return end
+		if not state.projTrails then return end
 		if not obj:IsA("BasePart") or obj:IsDescendantOf(visualFolder) then return end
 		task.defer(function()
 			if not obj or not obj.Parent or obj.Anchored then return end
 			if obj.AssemblyLinearVelocity.Magnitude < 25 then return end
-			if obj:FindFirstAncestorOfClass("Model") and Players:GetPlayerFromCharacter(obj:FindFirstAncestorOfClass("Model")) then return end
+			local mdl = obj:FindFirstAncestorOfClass("Model")
+			if mdl and Players:GetPlayerFromCharacter(mdl) then return end
 			local a0 = Instance.new("Attachment"); a0.Position = Vector3.new(0, 0.15, 0); a0.Parent = obj
 			local a1 = Instance.new("Attachment"); a1.Position = Vector3.new(0, -0.15, 0); a1.Parent = obj
 			local tr = Instance.new("Trail")
-			tr.Attachment0 = a0; tr.Attachment1 = a1; tr.LightEmission = 1; tr.Lifetime = 0.4
-			tr.Color = ColorSequence.new(HV_PURPLE, HV_PINK)
+			tr.Attachment0 = a0; tr.Attachment1 = a1; tr.LightEmission = 0.9; tr.Lifetime = 0.4
+			tr.Color = ColorSequence.new(NV_PURPLE, NV_PINK)
 			tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
 			tr.Parent = obj
 		end)
 	end)
 
-	-- 15. WorldLyrics
-	local lyricsTimer, lyricsIdx = 0, 0
-	local function spawnWorldLyric(pos, text)
-		local p = makeVolumePart("HV_Lyric", Vector3.new(0.2, 0.2, 0.2), hvFolder)
+	-- 14. World Text
+	local textTimer, textIdx = 0, 0
+	local function spawnWorldText(pos, text)
+		local p = makeVolumePart("NullVisuals_Text", Vector3.new(0.2, 0.2, 0.2), extraFolder)
 		p.CFrame = CFrame.new(pos)
 		local bb = Instance.new("BillboardGui")
-		bb.Size = UDim2.fromOffset(260, 40)
-		bb.AlwaysOnTop = false
-		bb.Parent = p
+		bb.Size = UDim2.fromOffset(260, 40); bb.AlwaysOnTop = false; bb.Parent = p
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.fromScale(1, 1)
-		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamBlack
-		lbl.TextSize = 18
+		lbl.Size = UDim2.fromScale(1, 1); lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.GothamBlack; lbl.TextSize = 18
 		lbl.TextColor3 = Color3.fromRGB(244, 220, 255)
-		lbl.TextStrokeColor3 = HV_PURPLE
-		lbl.TextStrokeTransparency = 0.25
-		lbl.TextTransparency = 1
-		lbl.Text = text
-		lbl.Parent = bb
+		lbl.TextStrokeColor3 = NV_PURPLE; lbl.TextStrokeTransparency = 0.25; lbl.TextTransparency = 1
+		lbl.Text = text; lbl.Parent = bb
 		TweenService:Create(lbl, TweenInfo.new(0.2), { TextTransparency = 0 }):Play()
 		TweenService:Create(p, TweenInfo.new(2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { CFrame = CFrame.new(pos + Vector3.new(0, 1.4, 0)) }):Play()
 		task.delay(1.9, function()
@@ -3632,7 +3713,7 @@ do
 		end)
 	end
 
-	-- 16. Input hooks for HUDKeyStrokes & SmoothTabList
+	-- 15. Input hooks
 	UserInputService.InputBegan:Connect(function(input, gp)
 		if input.KeyCode == Enum.KeyCode.Tab then
 			tabKeyHeld = true
@@ -3652,7 +3733,7 @@ do
 	UserInputService.InputEnded:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.Tab then
 			tabKeyHeld = false
-			if not state.hvTabList then setTabListVisible(false) end
+			if not state.smoothTab then setTabListVisible(false) end
 		end
 		if input.KeyCode == Enum.KeyCode.W then setKeyCapState("W", false)
 		elseif input.KeyCode == Enum.KeyCode.A then setKeyCapState("A", false)
@@ -3663,118 +3744,113 @@ do
 		elseif input.UserInputType == Enum.UserInputType.MouseButton2 then setKeyCapState("RMB", false) end
 	end)
 
-	-- 17. RenderStepped loop for HV effects
-	RunService.RenderStepped:Connect(function(dt)
-		local safeDt = math.min(dt, 0.05)
+	nvExtra.resetAll = function()
+		keyHud.Visible = false
+		setTabListVisible(false)
+		vignetteFrame.Visible = false
+		nvExtra.applyMiniChar(false)
+		nvExtra.updateRibbonTrail(false)
+		nvExtra.applyWorldShaders(false)
+		nvExtra.applyPurpleAmbience(false)
+		nvExtra.rebuildPetDog(false)
+		if nvExtra.stopEmotes then nvExtra.stopEmotes(true) end
+	end
 
-		-- SmoothTabList toggle sync
-		local wantTab = state.hvTabList or tabKeyHeld
+	-- 16. Шаг обновления (вызывается из единого RenderStepped)
+	nvExtra.Step = function(safeDt, tNow, cam, rig)
+		local wantTab = state.smoothTab or tabKeyHeld
 		if wantTab ~= tabShown then
 			if wantTab then refreshTabListRows() end
 			setTabListVisible(wantTab)
 		end
 		if tabShown then
 			tabRefreshTimer += safeDt
-			if tabRefreshTimer >= 0.75 then
+			if tabRefreshTimer >= 0.8 then
 				tabRefreshTimer = 0
 				refreshTabListRows()
 			end
 		end
 
-		-- Vignette pulse
-		vignetteFrame.Visible = state.hvVignette
-		if state.hvVignette then
-			vigStroke.Transparency = 0.35 + 0.15 * math.sin(elapsed * 4.5)
+		vignetteFrame.Visible = state.screenVignette
+		if state.screenVignette then
+			vigStroke.Transparency = 0.35 + 0.15 * math.sin(tNow * 4.5)
 		end
 
-		-- Taksa companion animation
-		local myChar = player.Character
-		local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-		if state.hvTaksa and taksaModel and myRoot then
-			local targetPos = (myRoot.CFrame * CFrame.new(2.8, -1.9, 1.8)).Position
-			local delta = targetPos - taksaPos
-			local dist = delta.Magnitude
-			local moving = dist > 0.25
-			taksaPos = taksaPos:Lerp(targetPos, math.clamp(safeDt * 4.5, 0, 1))
-			local hop = moving and math.abs(math.sin(elapsed * 10)) * 0.45 or 0
+		local myRoot = (rig.Root and rig.Root.Parent) and rig.Root or nil
+		if state.petDog and dogModel and dogModel.PrimaryPart and myRoot then
+			local targetPos = (myRoot.CFrame * CFrame.new(2.8, -1.5, 1.8)).Position
+			local delta = targetPos - dogPos
+			local flatDelta = Vector3.new(delta.X, 0, delta.Z)
+			local moving = delta.Magnitude > 0.25
+			local obstacleLift = 0
+			if moving and flatDelta.Magnitude > 0.05 then
+				local excl = { dogModel, visualFolder }
+				if rig.Char then table.insert(excl, rig.Char) end
+				dogRayParams.FilterDescendantsInstances = excl
+				local hit = Workspace:Raycast(dogPos + Vector3.new(0, 0.35, 0), flatDelta.Unit * math.min(flatDelta.Magnitude, 3.2), dogRayParams)
+				if hit then
+					obstacleLift = 1.6
+				end
+			end
+			dogObstacleBoost += (obstacleLift - dogObstacleBoost) * math.clamp(safeDt * 10, 0, 1)
+			dogPos = dogPos:Lerp(targetPos, math.clamp(safeDt * 4.8, 0, 1))
+			local hop = moving and math.abs(math.sin(tNow * 10)) * 0.4 or math.sin(tNow * 2.5) * 0.08
 			if moving then
-				taksaYaw = math.atan2(-delta.X, -delta.Z)
+				dogYaw = math.atan2(-delta.X, -delta.Z)
 			end
-			local baseCF = CFrame.new(taksaPos + Vector3.new(0, hop, 0)) * CFrame.Angles(0, taksaYaw, 0)
-			taksaModel.Body.CFrame = baseCF
-			taksaModel.Collar.CFrame = baseCF * CFrame.new(0, 0.05, -0.95)
-			taksaModel.Tail.CFrame = baseCF * CFrame.new(0, 0.15, 1.25) * CFrame.Angles(math.rad(25), math.sin(elapsed * 12) * 0.4, 0)
-
-			local lookAtOwner = CFrame.lookAt((baseCF * CFrame.new(0, 0.45, -1.25)).Position, myRoot.Position + Vector3.new(0, 1.5, 0))
-			local headCF = lookAtOwner
-			taksaModel.Head.CFrame = headCF
-			taksaModel.Snout.CFrame = headCF * CFrame.new(0, -0.1, -0.58)
-			taksaModel.EarL.CFrame = headCF * CFrame.new(-0.42, -0.05, 0.08) * CFrame.Angles(0, 0, math.rad(-14))
-			taksaModel.EarR.CFrame = headCF * CFrame.new(0.42, -0.05, 0.08) * CFrame.Angles(0, 0, math.rad(14))
-			taksaModel.EyeL.CFrame = headCF * CFrame.new(-0.18, 0.1, -0.43)
-			taksaModel.EyeR.CFrame = headCF * CFrame.new(0.18, 0.1, -0.43)
-			taksaModel.PropStem.CFrame = headCF * CFrame.new(0, 0.48, 0)
-			taksaModel.PropBlade.CFrame = headCF * CFrame.new(0, 0.65, 0) * CFrame.Angles(0, elapsed * ((math.pi * 2) / 0.3), 0)
-
-			local swing = moving and (math.sin(elapsed * 14) * 0.6) or 0
-			local legOffsets = {
-				{ Vector3.new(-0.32, -0.5, -0.75), swing },
-				{ Vector3.new(0.32, -0.5, -0.75), -swing },
-				{ Vector3.new(-0.32, -0.5, 0.75), -swing },
-				{ Vector3.new(0.32, -0.5, 0.75), swing },
-			}
-			for idx, leg in ipairs(taksaLegs) do
-				leg.CFrame = baseCF * CFrame.new(legOffsets[idx][1]) * CFrame.Angles(legOffsets[idx][2], 0, 0)
-			end
+			dogModel.PrimaryPart.CFrame = CFrame.new(dogPos + Vector3.new(0, hop + dogObstacleBoost, 0)) * CFrame.Angles(0, dogYaw, 0)
 		end
 
-		-- TargetESP orbital markers
-		if state.hvTargetEsp and myRoot then
-			local bestRoot, bestDist = nil, 80
-			for _, p in ipairs(Players:GetPlayers()) do
-				if p ~= player and p.Character then
-					local h = p.Character:FindFirstChildOfClass("Humanoid")
-					local r = p.Character:FindFirstChild("HumanoidRootPart")
-					if h and h.Health > 0 and r then
-						local d = (r.Position - myRoot.Position).Magnitude
-						if d < bestDist then bestDist = d; bestRoot = r end
+		if state.targetRing and myRoot then
+			targetScanTimer += safeDt
+			if targetScanTimer >= 0.15 or (cachedTargetRoot and not cachedTargetRoot.Parent) then
+				targetScanTimer = 0
+				cachedTargetRoot = nil
+				local bestDist = 80
+				for _, p in ipairs(Players:GetPlayers()) do
+					if p ~= player and p.Character then
+						local h = p.Character:FindFirstChildOfClass("Humanoid")
+						local r = p.Character:FindFirstChild("HumanoidRootPart")
+						if h and h.Health > 0 and r then
+							local d = (r.Position - myRoot.Position).Magnitude
+							if d < bestDist then bestDist = d; cachedTargetRoot = r end
+						end
 					end
 				end
 			end
-			if bestRoot then
-				local yOsc = math.sin(elapsed * (math.pi * 2 / 1.2)) * 2.2
+			if cachedTargetRoot then
+				local yOsc = math.sin(tNow * (math.pi * 2 / 1.2)) * 2.2
 				for i, mp in ipairs(targetMarkers) do
-					local ang = elapsed * 4.2 + (i * math.pi / 2)
+					local ang = tNow * 4.2 + (i * math.pi / 2)
 					mp.Transparency = 0.1
-					mp.CFrame = CFrame.new(bestRoot.Position + Vector3.new(math.cos(ang) * 2.2, yOsc, math.sin(ang) * 2.2))
+					mp.CFrame = CFrame.new(cachedTargetRoot.Position + Vector3.new(math.cos(ang) * 2.2, yOsc, math.sin(ang) * 2.2))
 				end
 			else
 				for _, mp in ipairs(targetMarkers) do mp.Transparency = 1 end
 			end
-		else
+		elseif cachedTargetRoot then
+			cachedTargetRoot = nil
 			for _, mp in ipairs(targetMarkers) do mp.Transparency = 1 end
 		end
 
-		-- WorldLyrics spawn
-		if state.hvWorldLyrics and myRoot then
-			lyricsTimer += safeDt
-			if lyricsTimer >= 2.2 then
-				lyricsTimer = 0
+		if state.worldText and myRoot then
+			textTimer += safeDt
+			if textTimer >= 2.2 then
+				textTimer = 0
 				local parts = {}
-				for seg in string.gmatch(state.hvLyricsText, "[^•]+") do
+				for seg in string.gmatch(state.worldTextLines, "[^•]+") do
 					local trimmed = seg:gsub("^%s+", ""):gsub("%s+$", "")
 					if trimmed ~= "" then table.insert(parts, trimmed) end
 				end
 				if #parts > 0 then
-					lyricsIdx = (lyricsIdx % #parts) + 1
-					local look = camera and camera.CFrame.LookVector or myRoot.CFrame.LookVector
+					textIdx = (textIdx % #parts) + 1
+					local look = cam and cam.CFrame.LookVector or myRoot.CFrame.LookVector
 					local spawnPos = myRoot.Position + look * 7 + Vector3.new((math.random() - 0.5) * 4, 2.2 + (math.random() - 0.5), (math.random() - 0.5) * 4)
-					spawnWorldLyric(spawnPos, parts[lyricsIdx])
+					spawnWorldText(spawnPos, parts[textIdx])
 				end
 			end
 		end
 
-		-- Active DamageNumbers update (EaseOutQuad)
 		for i = #activeDmgLabels, 1, -1 do
 			local d = activeDmgLabels[i]
 			d.Age += safeDt
@@ -3790,7 +3866,6 @@ do
 			end
 		end
 
-		-- Active HitParticles update (gravity + fade)
 		for i = #activeHitParticles, 1, -1 do
 			local pt = activeHitParticles[i]
 			pt.Age += safeDt
@@ -3805,5 +3880,5 @@ do
 				pt.Label.TextTransparency = alpha
 			end
 		end
-	end)
+	end
 end
