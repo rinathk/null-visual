@@ -24,6 +24,7 @@ for _, name in ipairs({ "NullVisualsEffects", "ClientVisualEffects" }) do
 	local oldEffects = Workspace:FindFirstChild(name)
 	if oldEffects then oldEffects:Destroy() end
 end
+pcall(function() RunService:UnbindFromRenderStep("NullVisuals_AspectRatio") end)
 
 NV.Orig.Lighting = {
 	ClockTime = Lighting.ClockTime,
@@ -134,6 +135,23 @@ local DEFAULT_CONFIG = {
 	petDog = false,
 	hudKeys = false,
 	smoothTab = false,
+	hudHotkeys = true,
+	toastEnabled = true,
+	bindInspectKey = Enum.KeyCode.F,
+	bindPointersKey = Enum.KeyCode.R,
+	bindAspectKey = Enum.KeyCode.Z,
+	bindFullBrightKey = Enum.KeyCode.B,
+	espPointers = false,
+	shaderHands = false,
+	vmOffsetX = 0.0,
+	vmOffsetY = 0.0,
+	vmOffsetZ = 0.0,
+	vmScale = 1.0,
+	aspectRatio = "16:9",
+	fullBright = false,
+	seeInvisibles = false,
+	removals = false,
+	predictions = false,
 }
 
 local state = {}
@@ -2630,6 +2648,7 @@ do
 		F.applyLowTextures(false)
 		F.applyNoWorldFx(false)
 		if nvExtra.resetAll then nvExtra.resetAll() end
+		if nvExtra.resetDelta then nvExtra.resetDelta() end
 		C.rebuild()
 		mainScale.Scale = state.uiScale
 		FX.applyAllVisuals(); refreshUI()
@@ -2690,7 +2709,7 @@ do
 			setMenuOpen(not menuOpen)
 			return
 		end
-		if input.KeyCode == Enum.KeyCode.F and state.cosmHand ~= "none" then
+		if input.KeyCode == (state.bindInspectKey or Enum.KeyCode.F) and state.cosmHand ~= "none" then
 			C.InspectTimer = 1.40
 			C.SwingTimer = 0
 			C.HeavySwingTimer = 0
@@ -3085,7 +3104,7 @@ do
 					local bobCF = CFrame.new(bobX, bobY, 0) * CFrame.Angles(0, 0, math.cos(C.VmBobPhase * 0.5) * math.rad(1.8) * C.VmBobAmp)
 
 					local vmBase = (cfg and cfg.VmAngles) or CFrame.Angles(math.rad(-12), math.rad(-160), math.rad(10))
-					handSlot.Primary.CFrame = camera.CFrame * CFrame.new(0.65, -0.58, -1.25) * vmBase * swayCF * bobCF * C.CurHandCF
+					handSlot.Primary.CFrame = camera.CFrame * CFrame.new(0.65 + (state.vmOffsetX or 0), -0.58 + (state.vmOffsetY or 0), -1.25 + (state.vmOffsetZ or 0)) * vmBase * swayCF * bobCF * C.CurHandCF
 					nvExtra.KnifeArmPose = nil
 				else
 					if handSlot.InFirstPerson and handSlot.Primary and handSlot.Primary.Parent then
@@ -3261,6 +3280,9 @@ do
 		end
 		if nvExtra.Step then
 			nvExtra.Step(safeDt, elapsed, camera, localRig)
+		end
+		if nvExtra.StepDelta then
+			nvExtra.StepDelta(safeDt, elapsed, camera, localRig)
 		end
 	end)
 end
@@ -4133,4 +4155,710 @@ do
 			end
 		end
 	end
+end
+
+-- ==========================================
+-- 7. DELTA-STYLE VISUAL, VIEWMODEL & HUD EXTENSIONS
+-- ==========================================
+do
+	local U = NV.UI
+	local UI = U.Colors
+	local FX = NV.FX
+	local C = NV.Cosm
+	local E = NV.ESP
+	local screenGui = U.ScreenGui
+	local visualFolder = FX.visualFolder
+	local makeVolumePart = FX.makeVolumePart
+	local addCorner, addStroke, addBounce, makeDraggable = U.addCorner, U.addStroke, U.addBounce, U.makeDraggable
+
+	local DELTA_PURPLE = Color3.fromRGB(168, 85, 247)
+	local DELTA_PINK = Color3.fromRGB(236, 72, 153)
+	local isRU = (state.lang ~= "EN")
+
+	local DEFAULTS_EXT = {
+		hudHotkeys = true,
+		toastEnabled = true,
+		bindInspectKey = Enum.KeyCode.F,
+		bindPointersKey = Enum.KeyCode.R,
+		bindAspectKey = Enum.KeyCode.Z,
+		bindFullBrightKey = Enum.KeyCode.B,
+		espPointers = false,
+		shaderHands = false,
+		vmOffsetX = 0.0,
+		vmOffsetY = 0.0,
+		vmOffsetZ = 0.0,
+		vmScale = 1.0,
+		aspectRatio = "16:9",
+		fullBright = false,
+		seeInvisibles = false,
+		removals = false,
+		predictions = false,
+	}
+	for k, v in pairs(DEFAULTS_EXT) do
+		if state[k] == nil then state[k] = v end
+	end
+
+	local deltaFolder = Instance.new("Folder")
+	deltaFolder.Name = "NullVisuals_DeltaModules"
+	deltaFolder.Parent = visualFolder
+
+	-- A. Toast Notifications
+	local toastHolder = Instance.new("Frame")
+	toastHolder.Name = "NullVisuals_Toasts"
+	toastHolder.AnchorPoint = Vector2.new(1, 1)
+	toastHolder.Size = UDim2.fromOffset(250, 220)
+	toastHolder.Position = UDim2.new(1, -16, 1, -16)
+	toastHolder.BackgroundTransparency = 1
+	toastHolder.ZIndex = 40
+	toastHolder.Parent = screenGui
+
+	local toastLayout = Instance.new("UIListLayout")
+	toastLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	toastLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	toastLayout.Padding = UDim.new(0, 6)
+	toastLayout.Parent = toastHolder
+
+	local function notifyToast(titleText, isOn)
+		if not state.toastEnabled then return end
+		local card = Instance.new("Frame")
+		card.Size = UDim2.fromOffset(236, 38)
+		card.BackgroundColor3 = UI.ShellBg
+		card.BackgroundTransparency = 0.08
+		card.BorderSizePixel = 0
+		card.ClipsDescendants = true
+		card.Parent = toastHolder
+		addCorner(card, 10)
+		local accent = isOn and DELTA_PURPLE or Color3.fromRGB(100, 116, 139)
+		addStroke(card, 0.25, accent, 1.2)
+
+		local dot = Instance.new("Frame")
+		dot.Size = UDim2.fromOffset(8, 8)
+		dot.Position = UDim2.fromOffset(10, 14)
+		dot.BackgroundColor3 = isOn and Color3.fromRGB(52, 211, 153) or Color3.fromRGB(244, 63, 94)
+		dot.BorderSizePixel = 0
+		dot.Parent = card
+		addCorner(dot, 99)
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, -68, 0, 34)
+		lbl.Position = UDim2.fromOffset(24, 0)
+		lbl.BackgroundTransparency = 1
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 11
+		lbl.TextColor3 = UI.Text
+		lbl.TextTruncate = Enum.TextTruncate.AtEnd
+		lbl.Text = titleText
+		lbl.Parent = card
+
+		local statusLbl = Instance.new("TextLabel")
+		statusLbl.Size = UDim2.fromOffset(38, 34)
+		statusLbl.Position = UDim2.new(1, -44, 0, 0)
+		statusLbl.BackgroundTransparency = 1
+		statusLbl.TextXAlignment = Enum.TextXAlignment.Right
+		statusLbl.Font = Enum.Font.Code
+		statusLbl.TextSize = 10
+		statusLbl.TextColor3 = isOn and Color3.fromRGB(52, 211, 153) or Color3.fromRGB(244, 63, 94)
+		statusLbl.Text = isOn and "ON" or "OFF"
+		statusLbl.Parent = card
+
+		local bar = Instance.new("Frame")
+		bar.Size = UDim2.new(1, 0, 0, 2)
+		bar.Position = UDim2.new(0, 0, 1, -2)
+		bar.BackgroundColor3 = accent
+		bar.BorderSizePixel = 0
+		bar.Parent = card
+
+		local sc = Instance.new("UIScale"); sc.Scale = 0.88; sc.Parent = card
+		TweenService:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		local barTw = TweenService:Create(bar, TweenInfo.new(2.0, Enum.EasingStyle.Linear), { Size = UDim2.new(0, 0, 0, 2) })
+		barTw:Play()
+		barTw.Completed:Connect(function()
+			if card and card.Parent then
+				local outTw = TweenService:Create(sc, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.85 })
+				outTw:Play()
+				outTw.Completed:Connect(function() if card then card:Destroy() end end)
+			end
+		end)
+	end
+
+	-- B. Виджет активных биндов (Hot-keys HUD)
+	local hkPanel = Instance.new("Frame")
+	hkPanel.Name = "NullVisuals_Hotkeys"
+	hkPanel.Size = UDim2.fromOffset(172, 0)
+	hkPanel.AutomaticSize = Enum.AutomaticSize.Y
+	hkPanel.Position = UDim2.new(0, 16, 0.5, -60)
+	hkPanel.BackgroundColor3 = UI.ShellBg
+	hkPanel.BackgroundTransparency = 0.14
+	hkPanel.BorderSizePixel = 0
+	hkPanel.Visible = false
+	hkPanel.ZIndex = 22
+	hkPanel.Parent = screenGui
+	addCorner(hkPanel, 11)
+	addStroke(hkPanel, 0.28, DELTA_PURPLE, 1.2)
+	makeDraggable(hkPanel, hkPanel)
+
+	local hkPad = Instance.new("UIPadding")
+	hkPad.PaddingTop = UDim.new(0, 7); hkPad.PaddingBottom = UDim.new(0, 7)
+	hkPad.PaddingLeft = UDim.new(0, 9); hkPad.PaddingRight = UDim.new(0, 9)
+	hkPad.Parent = hkPanel
+
+	local hkLayout = Instance.new("UIListLayout")
+	hkLayout.Padding = UDim.new(0, 4)
+	hkLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	hkLayout.Parent = hkPanel
+
+	local hkHeader = Instance.new("TextLabel")
+	hkHeader.Size = UDim2.new(1, 0, 0, 15)
+	hkHeader.BackgroundTransparency = 1
+	hkHeader.TextXAlignment = Enum.TextXAlignment.Left
+	hkHeader.Font = Enum.Font.GothamBold
+	hkHeader.TextSize = 10
+	hkHeader.TextColor3 = DELTA_PURPLE
+	hkHeader.Text = "HOT-KEYS"
+	hkHeader.LayoutOrder = 0
+	hkHeader.Parent = hkPanel
+
+	local hkRows = {}
+	local function syncHotkeysHud()
+		if not state.hudHotkeys then
+			hkPanel.Visible = false
+			return
+		end
+		local activeList = {
+			{ Name = "Menu", Key = "M" },
+		}
+		if state.cosmHand ~= "none" then
+			table.insert(activeList, { Name = "Inspect", Key = state.bindInspectKey.Name })
+		end
+		if state.espPointers then
+			table.insert(activeList, { Name = "Pointers", Key = state.bindPointersKey.Name })
+		end
+		if state.aspectRatio ~= "16:9" then
+			table.insert(activeList, { Name = "Aspect " .. state.aspectRatio, Key = state.bindAspectKey.Name })
+		end
+		if state.fullBright then
+			table.insert(activeList, { Name = "Full Bright", Key = state.bindFullBrightKey.Name })
+		end
+		if state.macroEnabled then
+			table.insert(activeList, { Name = "Macro", Key = state.macroTriggerKey.Name })
+		end
+
+		hkPanel.Visible = (#activeList > 0)
+		for i, item in ipairs(activeList) do
+			local row = hkRows[i]
+			if not row then
+				local f = Instance.new("Frame")
+				f.Size = UDim2.new(1, 0, 0, 20)
+				f.BackgroundColor3 = UI.CardBg
+				f.BackgroundTransparency = 0.42
+				f.BorderSizePixel = 0
+				f.LayoutOrder = i
+				f.Parent = hkPanel
+				addCorner(f, 6)
+
+				local nLbl = Instance.new("TextLabel")
+				nLbl.Size = UDim2.new(1, -46, 1, 0)
+				nLbl.Position = UDim2.fromOffset(7, 0)
+				nLbl.BackgroundTransparency = 1
+				nLbl.TextXAlignment = Enum.TextXAlignment.Left
+				nLbl.Font = Enum.Font.GothamMedium
+				nLbl.TextSize = 10
+				nLbl.TextColor3 = UI.Text
+				nLbl.Parent = f
+
+				local kLbl = Instance.new("TextLabel")
+				kLbl.Size = UDim2.fromOffset(36, 14)
+				kLbl.Position = UDim2.new(1, -40, 0.5, -7)
+				kLbl.BackgroundColor3 = UI.SubCardBg
+				kLbl.Font = Enum.Font.Code
+				kLbl.TextSize = 9
+				kLbl.TextColor3 = DELTA_PURPLE
+				kLbl.BorderSizePixel = 0
+				kLbl.Parent = f
+				addCorner(kLbl, 4)
+
+				row = { Frame = f, NameLbl = nLbl, KeyLbl = kLbl }
+				hkRows[i] = row
+			end
+			row.Frame.Visible = true
+			row.NameLbl.Text = item.Name
+			row.KeyLbl.Text = "[" .. item.Key .. "]"
+		end
+		for i = #activeList + 1, #hkRows do
+			hkRows[i].Frame.Visible = false
+		end
+	end
+
+	-- C. Pointers (Стрелки-радар вокруг прицела)
+	local pointerGui = Instance.new("Frame")
+	pointerGui.Name = "NullVisuals_Pointers"
+	pointerGui.Size = UDim2.fromScale(1, 1)
+	pointerGui.BackgroundTransparency = 1
+	pointerGui.ZIndex = 18
+	pointerGui.Parent = screenGui
+
+	local pointerPool = {}
+	local function getPointerArrow(idx)
+		if pointerPool[idx] then return pointerPool[idx] end
+		local holder = Instance.new("Frame")
+		holder.AnchorPoint = Vector2.new(0.5, 0.5)
+		holder.Size = UDim2.fromOffset(18, 18)
+		holder.BackgroundTransparency = 1
+		holder.Visible = false
+		holder.Parent = pointerGui
+
+		local arrow = Instance.new("TextLabel")
+		arrow.Size = UDim2.fromScale(1, 1)
+		arrow.BackgroundTransparency = 1
+		arrow.Font = Enum.Font.GothamBlack
+		arrow.TextSize = 15
+		arrow.Text = "▲"
+		arrow.TextColor3 = DELTA_PURPLE
+		arrow.TextStrokeTransparency = 0.35
+		arrow.TextStrokeColor3 = Color3.new(0, 0, 0)
+		arrow.Parent = holder
+
+		pointerPool[idx] = { Holder = holder, Arrow = arrow }
+		return pointerPool[idx]
+	end
+
+	-- D. Shader Hands + Full Bright + See Invisibles
+	local handShaderHl = Instance.new("Highlight")
+	handShaderHl.Name = "NullVisuals_ShaderHands"
+	handShaderHl.DepthMode = Enum.HighlightDepthMode.Occluded
+	handShaderHl.FillColor = DELTA_PURPLE
+	handShaderHl.OutlineColor = DELTA_PINK
+	handShaderHl.FillTransparency = 0.45
+	handShaderHl.OutlineTransparency = 0.15
+	handShaderHl.Enabled = false
+	handShaderHl.Parent = deltaFolder
+
+	local function applyFullBright(enable)
+		if enable then
+			Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+			Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+			Lighting.Brightness = 2.2
+			Lighting.GlobalShadows = false
+			Lighting.FogEnd = 100000
+		else
+			Lighting.GlobalShadows = state.fpsNoShadows and false or NV.Orig.Lighting.GlobalShadows
+			FX.applyAllVisuals()
+		end
+	end
+
+	local invisHighlights = {}
+	local function clearInvisibles()
+		for p, rec in pairs(invisHighlights) do
+			if rec.Hl then rec.Hl:Destroy() end
+			for _, part in ipairs(rec.Parts) do
+				if part and part.Parent then part.LocalTransparencyModifier = 0 end
+			end
+			invisHighlights[p] = nil
+		end
+	end
+
+	-- E. Predictions (3D-траектория полёта снарядов)
+	local activePredictions = {}
+	local function trackProjectilePrediction(obj)
+		local pFolder = Instance.new("Folder"); pFolder.Name = "ProjPred"; pFolder.Parent = deltaFolder
+		local segs = 12
+		local nodes = {}
+		local colSeq = ColorSequence.new(DELTA_PURPLE, DELTA_PINK)
+		for i = 0, segs do
+			local pt = makeVolumePart("PredPt_" .. i, Vector3.new(0.15, 0.15, 0.15), pFolder)
+			local att = Instance.new("Attachment"); att.Parent = pt
+			nodes[i + 1] = { Part = pt, Att = att }
+			if i > 0 then
+				local bm = Instance.new("Beam")
+				bm.Attachment0 = nodes[i].Att; bm.Attachment1 = att
+				bm.Width0 = 0.22; bm.Width1 = 0.14
+				bm.LightEmission = 1; bm.LightInfluence = 0; bm.FaceCamera = true
+				bm.Color = colSeq; bm.Transparency = NumberSequence.new(0.15)
+				bm.Parent = pt
+			end
+		end
+
+		local landPart = Instance.new("Part")
+		landPart.Size = Vector3.new(3.2, 0.05, 3.2)
+		landPart.Anchored = true; landPart.CanCollide = false; landPart.CanQuery = false; landPart.CanTouch = false; landPart.CastShadow = false
+		landPart.Transparency = 1; landPart.Parent = pFolder
+		local sGui = Instance.new("SurfaceGui"); sGui.Face = Enum.NormalId.Top; sGui.LightInfluence = 0; sGui.Parent = landPart
+		local ring = Instance.new("Frame"); ring.Size = UDim2.fromScale(1, 1); ring.BackgroundTransparency = 1; ring.Parent = sGui
+		local rCr = Instance.new("UICorner"); rCr.CornerRadius = UDim.new(1, 0); rCr.Parent = ring
+		addStroke(ring, 0.1, DELTA_PINK, 3)
+
+		local rayParams = RaycastParams.new()
+		rayParams.FilterType = Enum.RaycastFilterType.Exclude
+		rayParams.FilterDescendantsInstances = { deltaFolder, visualFolder }
+
+		table.insert(activePredictions, {
+			Obj = obj, Folder = pFolder, Nodes = nodes, LandPart = landPart, RayParams = rayParams,
+		})
+	end
+
+	Workspace.DescendantAdded:Connect(function(obj)
+		if not state.predictions then return end
+		if not obj:IsA("BasePart") or obj:IsDescendantOf(visualFolder) then return end
+		task.defer(function()
+			if not obj or not obj.Parent or obj.Anchored then return end
+			if obj.AssemblyLinearVelocity.Magnitude < 25 then return end
+			local mdl = obj:FindFirstAncestorOfClass("Model")
+			if mdl and Players:GetPlayerFromCharacter(mdl) then return end
+			trackProjectilePrediction(obj)
+		end)
+	end)
+
+	-- F. Пункты меню во вкладках Визуал, ESP, Косметика и Misc
+	local function addSimpleToggle(parent, order, titleTxt, subTxt, getVal, onToggle)
+		local c = U.makeCard(parent, 52, order)
+		local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -74, 0, 18); t.Position = UDim2.fromOffset(12, 8); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; t.Text = titleTxt; U.regFont(t, 12, true); t.Parent = c
+		local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -74, 0, 14); s.Position = UDim2.fromOffset(12, 28); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; s.Text = subTxt; U.regFont(s, 10, false); s.Parent = c
+		U.makeSwitch(c, UDim2.new(1, -54, 0.5, -11), getVal, function(nv)
+			onToggle(nv)
+			notifyToast(titleTxt, nv)
+		end)
+	end
+
+	local refreshAr
+	do
+		local arCard = U.makeCard(U.ColVisual, 68, 20)
+		local arTitle = Instance.new("TextLabel"); arTitle.Size = UDim2.new(1, -24, 0, 16); arTitle.Position = UDim2.fromOffset(12, 8); arTitle.BackgroundTransparency = 1; arTitle.TextXAlignment = Enum.TextXAlignment.Left; arTitle.TextColor3 = UI.Text; arTitle.Text = isRU and "Aspect Ratio (Растяг экрана)" or "Aspect Ratio"; U.regFont(arTitle, 11, true); arTitle.Parent = arCard
+		local arHolder = Instance.new("Frame"); arHolder.Size = UDim2.new(1, -24, 0, 30); arHolder.Position = UDim2.fromOffset(12, 28); arHolder.BackgroundTransparency = 1; arHolder.Parent = arCard
+		local arGrid = Instance.new("UIGridLayout"); arGrid.CellSize = UDim2.new(0.25, -5, 1, 0); arGrid.CellPadding = UDim2.fromOffset(6, 6); arGrid.Parent = arHolder
+		local arBtns = {}
+		refreshAr = function()
+			for k, inf in pairs(arBtns) do
+				local act = (k == state.aspectRatio)
+				inf.Btn.BackgroundColor3 = act and Color3.fromRGB(48, 26, 76) or UI.SubCardBg
+				inf.Btn.TextColor3 = act and DELTA_PURPLE or UI.Text
+				inf.St.Color = act and DELTA_PURPLE or UI.Border
+				inf.St.Transparency = act and 0.15 or 0.88
+			end
+		end
+		for _, k in ipairs({ "16:9", "16:10", "5:4", "4:3" }) do
+			local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = k; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; U.regFont(b, 10, true); b.Parent = arHolder
+			addCorner(b, 10); local st = addStroke(b, 0.88); addBounce(b)
+			b.MouseButton1Click:Connect(function()
+				state.aspectRatio = k
+				refreshAr()
+				notifyToast("Aspect Ratio (" .. k .. ")", k ~= "16:9")
+			end)
+			arBtns[k] = { Btn = b, St = st }
+		end
+		refreshAr()
+
+		addSimpleToggle(U.ColVisual, 21, isRU and "Full Bright (Без темноты)" or "Full Bright", isRU and "Полная освещённость мира без теней" or "Full world illumination", function() return state.fullBright end, function(v) state.fullBright = v; applyFullBright(v) end)
+		addSimpleToggle(U.ColVisual, 22, isRU and "See Invisibles (Видеть невидимок)" or "See Invisibles", isRU and "Подсвечивает прозрачных и скрытых игроков" or "Highlights hidden/transparent players", function() return state.seeInvisibles end, function(v) state.seeInvisibles = v; if not v then clearInvisibles() end end)
+		addSimpleToggle(U.ColVisual, 23, isRU and "Removals (Без тряски и тумана)" or "Removals", isRU and "Убирает тряску камеры, туман и чужие вспышки" or "Removes shake, fog & flashes", function() return state.removals end, function(v) state.removals = v end)
+		addSimpleToggle(U.ColVisual, 24, isRU and "Predictions (Траектория броска)" or "Predictions", isRU and "3D-дуга полёта снарядов с точкой падения" or "Ballistic arc & landing ring", function() return state.predictions end, function(v) state.predictions = v end)
+	end
+
+	-- Вкладка ESP: Pointers
+	addSimpleToggle(U.ColEsp, 25, isRU and "Pointers (Стрелки-радар)" or "Pointers", isRU and "Неоновые стрелки вокруг прицела к игрокам" or "Radar arrows around crosshair", function() return state.espPointers end, function(v) state.espPointers = v end)
+
+	-- Вкладка Косметика: Shader Hands + ViewModel X/Y/Z/Scale
+	do
+		addSimpleToggle(U.ColCosm, 20, isRU and "Shader Hands (Шейдер рук)" or "Shader Hands", isRU and "Переливающийся неоновый шейдер на оружии/руках" or "Neon glass shader on weapon & arms", function() return state.shaderHands end, function(v) state.shaderHands = v; handShaderHl.Enabled = v end)
+
+		local vmCard = U.makeCard(U.ColCosm, 196, 21)
+		local vmHdr = Instance.new("TextLabel"); vmHdr.Size = UDim2.new(1, -24, 0, 16); vmHdr.Position = UDim2.fromOffset(12, 8); vmHdr.BackgroundTransparency = 1; vmHdr.TextXAlignment = Enum.TextXAlignment.Left; vmHdr.TextColor3 = UI.Muted; vmHdr.Text = isRU and "VIEWMODEL • ПОЗИЦИЯ ОТ 1-ГО ЛИЦА" or "VIEWMODEL • FIRST-PERSON OFFSET"; U.regFont(vmHdr, 9, true); vmHdr.Parent = vmCard
+
+		local function addVmRow(yOff, txt, minV, maxV, getFn, fmtFn, setFn)
+			local t = Instance.new("TextLabel"); t.Size = UDim2.new(0.65, 0, 0, 16); t.Position = UDim2.fromOffset(12, yOff); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; t.Text = txt; U.regFont(t, 10, true); t.Parent = vmCard
+			local vl = Instance.new("TextLabel"); vl.Size = UDim2.fromOffset(52, 16); vl.Position = UDim2.new(1, -64, 0, yOff); vl.BackgroundColor3 = UI.SubCardBg; vl.TextColor3 = DELTA_PURPLE; vl.Font = Enum.Font.Code; vl.TextSize = 10; vl.BorderSizePixel = 0; vl.Parent = vmCard; addCorner(vl, 7)
+			U.attachSlider(vmCard, yOff + 22, minV, maxV, getFn, fmtFn, setFn, vl)
+		end
+
+		addVmRow(28,  isRU and "Смещение X (Право/Лево)" or "Offset X", -0.6, 0.6, function() return state.vmOffsetX end, function(v) return string.format("%+.2f", v) end, function(v) state.vmOffsetX = v end)
+		addVmRow(70,  isRU and "Смещение Y (Вверх/Вниз)" or "Offset Y", -0.6, 0.6, function() return state.vmOffsetY end, function(v) return string.format("%+.2f", v) end, function(v) state.vmOffsetY = v end)
+		addVmRow(112, isRU and "Смещение Z (Дальность)"  or "Offset Z", -0.6, 0.6, function() return state.vmOffsetZ end, function(v) return string.format("%+.2f", v) end, function(v) state.vmOffsetZ = v end)
+		addVmRow(154, isRU and "Масштаб ViewModel"       or "VM Scale",  0.6, 1.6, function() return state.vmScale end,   function(v) return string.format("%.2fx", v) end, function(v) state.vmScale = v end)
+	end
+
+	-- Вкладка Misc: Hot-keys HUD + Тост-уведомления + Перебинд клавиш
+	local refreshBindLabels
+	do
+		addSimpleToggle(U.ColMisc, 20, isRU and "Виджет активных биндов" or "Active Keybinds HUD", isRU and "Панель включённых функций с клавишами слева" or "Left HUD with active keybinds", function() return state.hudHotkeys end, function(v) state.hudHotkeys = v end)
+		addSimpleToggle(U.ColMisc, 21, isRU and "Тост-уведомления" or "Toast Notifications", isRU and "Всплывающие плашки при переключении функций" or "Slide-in status popups", function() return state.toastEnabled end, function(v) state.toastEnabled = v end)
+
+		local kbCard = U.makeCard(U.ColMisc, 72, 22)
+		local kbHdr = Instance.new("TextLabel"); kbHdr.Size = UDim2.new(1, -24, 0, 16); kbHdr.Position = UDim2.fromOffset(12, 8); kbHdr.BackgroundTransparency = 1; kbHdr.TextXAlignment = Enum.TextXAlignment.Left; kbHdr.TextColor3 = UI.Muted; kbHdr.Text = isRU and "БИНДЫ ФУНКЦИЙ (КЛИК -> КЛАВИША)" or "MODULE KEYBINDS"; U.regFont(kbHdr, 9, true); kbHdr.Parent = kbCard
+		local kbHolder = Instance.new("Frame"); kbHolder.Size = UDim2.new(1, -24, 0, 30); kbHolder.Position = UDim2.fromOffset(12, 28); kbHolder.BackgroundTransparency = 1; kbHolder.Parent = kbCard
+		local kbGrid = Instance.new("UIGridLayout"); kbGrid.CellSize = UDim2.new(0.25, -5, 1, 0); kbGrid.CellPadding = UDim2.fromOffset(6, 0); kbGrid.Parent = kbHolder
+
+		local bindTarget = nil
+		local bindBtns = {}
+		refreshBindLabels = function()
+			for id, info in pairs(bindBtns) do
+				info.Btn.Text = (bindTarget == id) and "..." or (info.Prefix .. ": " .. state[info.StateKey].Name)
+			end
+		end
+
+		for _, item in ipairs({
+			{ Id = "inspect",  Prefix = "Inspect",  StateKey = "bindInspectKey" },
+			{ Id = "pointers", Prefix = "Pointers", StateKey = "bindPointersKey" },
+			{ Id = "aspect",   Prefix = "Aspect",   StateKey = "bindAspectKey" },
+			{ Id = "fb",       Prefix = "Bright",   StateKey = "bindFullBrightKey" },
+		}) do
+			local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; U.regFont(b, 9, true); b.Parent = kbHolder
+			addCorner(b, 8); addStroke(b, 0.88); addBounce(b)
+			b.MouseButton1Click:Connect(function()
+				bindTarget = item.Id
+				refreshBindLabels()
+			end)
+			bindBtns[item.Id] = { Btn = b, Prefix = item.Prefix, StateKey = item.StateKey }
+		end
+		refreshBindLabels()
+
+		UserInputService.InputBegan:Connect(function(input, gp)
+			if bindTarget and input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown then
+				local info = bindBtns[bindTarget]
+				if info then state[info.StateKey] = input.KeyCode end
+				bindTarget = nil
+				refreshBindLabels()
+				return
+			end
+			if gp then return end
+			if input.KeyCode == state.bindPointersKey then
+				state.espPointers = not state.espPointers
+				if U.refreshUI then U.refreshUI() end
+				notifyToast("Pointers", state.espPointers)
+			elseif input.KeyCode == state.bindAspectKey then
+				state.aspectRatio = (state.aspectRatio == "16:9") and "4:3" or "16:9"
+				refreshAr()
+				notifyToast("Aspect Ratio (" .. state.aspectRatio .. ")", state.aspectRatio ~= "16:9")
+			elseif input.KeyCode == state.bindFullBrightKey then
+				state.fullBright = not state.fullBright
+				applyFullBright(state.fullBright)
+				if U.refreshUI then U.refreshUI() end
+				notifyToast("Full Bright", state.fullBright)
+			end
+		end)
+	end
+
+	-- G. Aspect Ratio + Шаг обновлений (вызывается из единого RenderStepped)
+	local ASPECT_SCALE = {
+		["16:9"]  = 1.0,
+		["16:10"] = 0.90,
+		["5:4"]   = 0.78,
+		["4:3"]   = 0.75,
+	}
+
+	pcall(function() RunService:UnbindFromRenderStep("NullVisuals_AspectRatio") end)
+	RunService:BindToRenderStep("NullVisuals_AspectRatio", Enum.RenderPriority.Camera.Value + 5, function()
+		local cam = Workspace.CurrentCamera
+		if not cam then return end
+		local sx = ASPECT_SCALE[state.aspectRatio] or 1.0
+		if sx ~= 1.0 then
+			cam.CFrame = cam.CFrame * CFrame.new(0, 0, 0, sx, 0, 0, 0, 1, 0, 0, 0, 1)
+		end
+	end)
+
+	nvExtra.resetDelta = function()
+		clearInvisibles()
+		handShaderHl.Enabled = false
+		applyFullBright(false)
+		for _, pr in ipairs(activePredictions) do
+			if pr.Folder then pr.Folder:Destroy() end
+		end
+		table.clear(activePredictions)
+		if refreshAr then refreshAr() end
+		if refreshBindLabels then refreshBindLabels() end
+		syncHotkeysHud()
+	end
+
+	local slowDeltaTimer = 0
+	nvExtra.StepDelta = function(safeDt, _elapsed, cam, _rig)
+		local now = os.clock()
+
+		-- Масштаб ViewModel от 1-го лица (смещения X/Y/Z применяются в Section 4 RenderStepped)
+		local hSlot = C.Slots and C.Slots.Hand
+		if hSlot and hSlot.InFirstPerson and hSlot.Primary and hSlot.Primary.Parent then
+			local targetVmScale = state.vmScale or 1.0
+			if (hSlot.AppliedVmScale or 1.0) ~= targetVmScale then
+				local ratio = targetVmScale / (hSlot.AppliedVmScale or 1.0)
+				hSlot.AppliedVmScale = targetVmScale
+				local originCF = hSlot.Primary.CFrame
+				for _, p in ipairs(hSlot.Model:GetChildren()) do
+					if p:IsA("BasePart") then
+						local rel = originCF:ToObjectSpace(p.CFrame)
+						p.Size *= ratio
+						p.CFrame = originCF * CFrame.new(rel.Position * ratio) * (rel - rel.Position)
+						for _, sm in ipairs(p:GetChildren()) do
+							if sm:IsA("SpecialMesh") then sm.Scale *= ratio end
+						end
+					end
+				end
+			end
+		elseif hSlot and not hSlot.InFirstPerson and (hSlot.AppliedVmScale or 1.0) ~= 1.0 and hSlot.Primary and hSlot.Primary.Parent then
+			local ratio = 1.0 / hSlot.AppliedVmScale
+			hSlot.AppliedVmScale = 1.0
+			local originCF = hSlot.Primary.CFrame
+			for _, p in ipairs(hSlot.Model:GetChildren()) do
+				if p:IsA("BasePart") then
+					local rel = originCF:ToObjectSpace(p.CFrame)
+					p.Size *= ratio
+					p.CFrame = originCF * CFrame.new(rel.Position * ratio) * (rel - rel.Position)
+					for _, sm in ipairs(p:GetChildren()) do
+						if sm:IsA("SpecialMesh") then sm.Scale *= ratio end
+					end
+				end
+			end
+		end
+
+		-- Shader Hands
+		if state.shaderHands then
+			handShaderHl.Enabled = true
+			local hue = (now * 0.28) % 1
+			handShaderHl.FillColor = Color3.fromHSV(hue, 0.85, 1)
+			handShaderHl.OutlineColor = Color3.fromHSV((hue + 0.15) % 1, 0.9, 1)
+			if hSlot and hSlot.Model and hSlot.Model.Parent then
+				handShaderHl.Adornee = hSlot.Model
+			elseif localRig.RHand and localRig.RHand.Parent then
+				handShaderHl.Adornee = localRig.RHand
+			end
+		elseif handShaderHl.Enabled then
+			handShaderHl.Enabled = false
+		end
+
+		-- Removals
+		if state.removals then
+			if localRig.Hum and localRig.Hum.Parent then
+				localRig.Hum.CameraOffset = Vector3.zero
+			end
+			Lighting.FogEnd = 100000
+			for _, eff in ipairs(Lighting:GetChildren()) do
+				if eff.Name ~= "NullVisuals_ColorCorrection" and eff.Name ~= "NullVisuals_MotionBlur" then
+					if eff:IsA("ColorCorrectionEffect") or eff:IsA("BlurEffect") then
+						eff.Enabled = false
+					end
+				end
+			end
+		end
+
+		-- Pointers
+		local usedPointers = 0
+		if state.espPointers and cam then
+			local vp = cam.ViewportSize
+			local cx, cy = vp.X * 0.5, vp.Y * 0.5
+			local radius = 115
+			local camCF = cam.CFrame
+			for _, other in ipairs(Players:GetPlayers()) do
+				if other ~= player and other.Character then
+					local oRoot = other.Character:FindFirstChild("HumanoidRootPart")
+					local oHum = other.Character:FindFirstChildOfClass("Humanoid")
+					if oRoot and oHum and oHum.Health > 0 then
+						local skipTeam = state.espTeamCheck and player.Team ~= nil and other.Team == player.Team
+						local dist = (oRoot.Position - camCF.Position).Magnitude
+						if not skipTeam and dist <= state.espMaxDist then
+							local rel = camCF:PointToObjectSpace(oRoot.Position)
+							local ang = math.atan2(rel.X, -rel.Z)
+							usedPointers += 1
+							local ptr = getPointerArrow(usedPointers)
+							local px = cx + math.sin(ang) * radius
+							local py = cy - math.cos(ang) * radius
+							ptr.Holder.Position = UDim2.fromOffset(px, py)
+							ptr.Holder.Rotation = math.deg(ang)
+							ptr.Arrow.TextColor3 = E.resolveColor(other, now)
+							ptr.Holder.Visible = true
+						end
+					end
+				end
+			end
+		end
+		for i = usedPointers + 1, #pointerPool do
+			pointerPool[i].Holder.Visible = false
+		end
+
+		-- Predictions
+		local grav = Workspace.Gravity
+		for i = #activePredictions, 1, -1 do
+			local pr = activePredictions[i]
+			local obj = pr.Obj
+			if not state.predictions or not obj or not obj.Parent or obj.Anchored or obj.AssemblyLinearVelocity.Magnitude < 8 then
+				pr.Folder:Destroy()
+				table.remove(activePredictions, i)
+			else
+				local p0 = obj.Position
+				local v0 = obj.AssemblyLinearVelocity
+				local landed = false
+				local landPos = p0
+				local prevP = p0
+				for s = 1, #pr.Nodes do
+					local tStep = (s - 1) * 0.08
+					local pt = p0 + v0 * tStep + Vector3.new(0, -0.5 * grav * tStep * tStep, 0)
+					if s > 1 and not landed then
+						local hit = Workspace:Raycast(prevP, pt - prevP, pr.RayParams)
+						if hit then
+							landed = true
+							landPos = hit.Position
+							pt = landPos
+						else
+							landPos = pt
+						end
+					end
+					pr.Nodes[s].Part.CFrame = CFrame.new(pt)
+					prevP = pt
+				end
+				pr.LandPart.CFrame = CFrame.new(landPos + Vector3.new(0, 0.05, 0))
+			end
+		end
+
+		-- Синхронизация Hotkeys HUD, FullBright и SeeInvisibles
+		slowDeltaTimer += safeDt
+		if slowDeltaTimer >= 0.25 then
+			slowDeltaTimer = 0
+			syncHotkeysHud()
+			if state.fullBright then
+				Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+				Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+				Lighting.Brightness = 2.2
+				Lighting.GlobalShadows = false
+			end
+			if state.seeInvisibles then
+				local seen = {}
+				for _, other in ipairs(Players:GetPlayers()) do
+					if other ~= player and other.Character then
+						local hiddenParts = {}
+						for _, part in ipairs(other.Character:GetDescendants()) do
+							if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" and part.Transparency >= 0.5 then
+								part.LocalTransparencyModifier = -0.35
+								table.insert(hiddenParts, part)
+							end
+						end
+						if #hiddenParts > 0 then
+							seen[other] = true
+							local rec = invisHighlights[other]
+							if not rec or not rec.Hl or not rec.Hl.Parent then
+								local hl = Instance.new("Highlight")
+								hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+								hl.FillColor = DELTA_PURPLE
+								hl.OutlineColor = DELTA_PINK
+								hl.FillTransparency = 0.45
+								hl.OutlineTransparency = 0
+								hl.Parent = deltaFolder
+								rec = { Hl = hl, Parts = hiddenParts }
+								invisHighlights[other] = rec
+							else
+								rec.Parts = hiddenParts
+							end
+							rec.Hl.Adornee = other.Character
+						end
+					end
+				end
+				for other, rec in pairs(invisHighlights) do
+					if not seen[other] then
+						if rec.Hl then rec.Hl:Destroy() end
+						for _, part in ipairs(rec.Parts) do
+							if part and part.Parent then part.LocalTransparencyModifier = 0 end
+						end
+						invisHighlights[other] = nil
+					end
+				end
+			end
+		end
+	end
+
+	syncHotkeysHud()
 end
