@@ -37,6 +37,7 @@ NV.Orig.Lighting = {
 	ExposureCompensation = Lighting.ExposureCompensation,
 	FogEnd = Lighting.FogEnd,
 	FogStart = Lighting.FogStart,
+	FogColor = Lighting.FogColor,
 	GlobalShadows = Lighting.GlobalShadows,
 }
 
@@ -64,13 +65,13 @@ local DEFAULT_CONFIG = {
 	density = 1.0,            -- 0.2 .. 2.5
 	wind = 1.0,               -- 0.0 .. 3.0
 	liveGusts = true,
-	motionBlur = true,
+	motionBlur = false,
 	blurStrength = 2.0,       -- 0.5 .. 6.0
 	mouseThreshold = 0.8,     -- 0.3 .. 4.0
 	gamma = 0.0,              -- -0.50 .. 0.80
 	palette = "auto",         -- "auto", "warm", "cold", "cinema", "vibrant"
 	auraColor = "purple",     -- "purple", "cyan", "rose", "emerald", "gold", "white", "rainbow"
-	softBloom = true,
+	softBloom = false,
 	particles = true,
 	playerGlow = true,
 	orbitTrails = true,
@@ -119,9 +120,12 @@ local DEFAULT_CONFIG = {
 	catalogHatId = 0,
 	catalogHairId = 0,
 	catalogFaceId = 0,
+	catalogWeaponId = 0,
 	catalogBackId = 0,
 	catalogShoulderId = 0,
 	catalogSkinKey = "none",
+	skinKorblox = false,
+	skinHeadless = false,
 	-- Доп. визуалы Null visual
 	purpleAmbience = false,
 	worldShaders = false,
@@ -133,10 +137,13 @@ local DEFAULT_CONFIG = {
 	hitFlash = false,
 	dmgNumbers = false,
 	hitParticles = false,
-	hitParticleStyle = "stars", -- "stars", "hearts", "cross"
+	hitParticleStyle = "stars", -- "stars", "hearts", "cross", "bolts", "skulls", "sparks"
+	hitParticleSize = 1.5,    -- 0.6 .. 3.0
 	projTrails = false,
 	killFx = false,
 	hitSound = false,
+	hitSoundPreset = "bell",  -- "bell", "bullet", "wood", "moan", "crystal", "metal"
+	streamMode = false,
 	miniChar = false,
 	hudKeys = false,
 	smoothTab = false,
@@ -235,6 +242,7 @@ local CosmeticAssets = {
 		Hats     = { Bone = "Head",         R6Bone = "Head",     UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.02, 0),     Offset = CFrame.new(0, 0.65, 0),      R6Offset = CFrame.new(0, 0.65, 0),      Scale = 1.0 },
 		Hair     = { Bone = "Head",         R6Bone = "Head",     UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.0, 0),      Offset = CFrame.new(0, 0.24, 0.02),   R6Offset = CFrame.new(0, 0.24, 0.02),   Scale = 1.0 },
 		Face     = { Bone = "Head",         R6Bone = "Head",     UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.0, 0),      Offset = CFrame.new(0, 0.06, -0.50),  R6Offset = CFrame.new(0, 0.06, -0.50),  Scale = 1.0 },
+		Weapons  = { Bone = "UpperTorso",   R6Bone = "Torso",    UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.04, 0.28),  Offset = CFrame.new(0.12, 0.24, 0.96), R6Offset = CFrame.new(0.12, 0.28, 1.00), Scale = 1.08 },
 		Back     = { Bone = "UpperTorso",   R6Bone = "Torso",    UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.04, 0.20),  Offset = CFrame.new(0.10, 0.22, 0.90), R6Offset = CFrame.new(0.10, 0.28, 0.94), Scale = 1.05 },
 		Shoulder = { Bone = "LeftUpperArm", R6Bone = "Left Arm", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.12, 0),     Offset = CFrame.new(-0.35, 0.92, 0),  R6Offset = CFrame.new(-0.42, 0.98, 0),  Scale = 1.0 },
 	},
@@ -299,16 +307,40 @@ local CosmeticAssets = {
 			{ Id = 116905687424394, Name = "Retro Arcade Pal" },
 		},
 		Hair = {
-			{ Id = 15598020475,     Name = "Black Orange Messy" },
-			{ Id = 14318728750,     Name = "Black Blue Anime" },
-			{ Id = 15441181510,     Name = "Messy Black Beanie" },
-			{ Id = 15497675444,     Name = "Messy Dark Hair" },
-			{ Id = 90058402530274,  Name = "Y2K Black & Gray" },
-			{ Id = 98681944127208,  Name = "Y2K Black & Blue" },
-			{ Id = 15441119708,     Name = "Blue Blonde Beanie" },
-			{ Id = 101120980060322, Name = "Black Red Demon Hair" },
-			{ Id = 87420836237933,  Name = "Blonde Cat Beanie" },
-			{ Id = 125375854409439, Name = "Rizz Blonde Cap" },
+			{ Id = 98380554005674,  Name = "Black Messy Vkai" },
+			{ Id = 114362042661913, Name = "Brown Messy Emo" },
+			{ Id = 115061344972599, Name = "Cat Ears Messy Ash" },
+			{ Id = 104436634285448, Name = "Gothic Neon Black" },
+			{ Id = 80228729237369,  Name = "Goth Pink Leopard" },
+			{ Id = 103306768884843, Name = "Goth Gray Leopard" },
+			{ Id = 109774816476642, Name = "Y2K White Fluffy" },
+			{ Id = 134774983966860, Name = "Y2K Black Red Fluffy" },
+			{ Id = 97218589347665,  Name = "Y2K Black White" },
+			{ Id = 73197023950518,  Name = "Y2K Black Pink" },
+			{ Id = 79027020386066,  Name = "Y2K Black Blue" },
+			{ Id = 88122783307722,  Name = "Scene Goth Teal" },
+			{ Id = 94442207743638,  Name = "Manga Star Black Bob" },
+			{ Id = 135792017129336, Name = "Manga Star White Bob" },
+			{ Id = 107054024774918, Name = "Manga Star Pink Bob" },
+			{ Id = 139905858555944, Name = "Manga Star Red Bob" },
+		},
+		Weapons = {
+			{ Id = 87541554664427,  Name = "Toji Split Soul Katana" },
+			{ Id = 116507637237242, Name = "Crimson Thorn Katana" },
+			{ Id = 114035279343990, Name = "Gothic Cross Katana" },
+			{ Id = 80918942859494,  Name = "Cyber Ronin Purple" },
+			{ Id = 100715741487610, Name = "Cyber Ronin White" },
+			{ Id = 95736866097461,  Name = "Cyber Ronin Crimson" },
+			{ Id = 92954695896460,  Name = "Purple Demon Scythe" },
+			{ Id = 107572874873601, Name = "Eclipse Scythe" },
+			{ Id = 139061542499956, Name = "Subzero Scythe" },
+			{ Id = 137742685863609, Name = "Dark Fantasy Scythe" },
+			{ Id = 139109385845575, Name = "Gothic Knight Sword" },
+			{ Id = 89395448163283,  Name = "Crimson Vampire Sword" },
+			{ Id = 118480230674247, Name = "Doomfang Sword" },
+			{ Id = 83909895837223,  Name = "Silver Moon Sword" },
+			{ Id = 15589171958,     Name = "Shadow Scythe" },
+			{ Id = 73313313433295,  Name = "Angelic Scythe" },
 		},
 		Face = {
 			{ Id = 136457733167605, Name = "Black Shades" },
@@ -325,12 +357,16 @@ local CosmeticAssets = {
 			{ Id = 15139628603,     Name = "Slim Glasses" },
 		},
 		Skins = {
-			{ Id = 9885231868,  Key = "cyber_void",   Name = "Cyber Void",    Shirt = 9885231868,  Pants = 6031007251,  Hair = 14318728750,     Face = 113328152087042, SkinColor = Color3.fromRGB(228, 224, 240) },
-			{ Id = 7916508544,  Key = "y2k_shadow",   Name = "Y2K Shadow",    Shirt = 7916508544,  Pants = 5450740310,  Hair = 90058402530274,  Face = 136457733167605, SkinColor = Color3.fromRGB(238, 222, 208) },
-			{ Id = 8873591321,  Key = "crimson_oni",  Name = "Crimson Oni",   Shirt = 8873591321,  Pants = 5063715156,  Hair = 101120980060322, Face = 12357839400,     SkinColor = Color3.fromRGB(230, 212, 212) },
-			{ Id = 398633584,   Key = "street_denim", Name = "Street Denim",  Shirt = 398633584,   Pants = 5450742422,  Hair = 15441181510,     Face = 73764714382181,  SkinColor = Color3.fromRGB(242, 216, 194) },
-			{ Id = 144076358,   Key = "neon_rider",   Name = "Neon Rider",    Shirt = 144076358,   Pants = 15902298448, Hair = 98681944127208,  Face = 86314641248471,  SkinColor = Color3.fromRGB(235, 220, 205) },
-			{ Id = 398634295,   Key = "pastel_star",  Name = "Pastel Star",   Shirt = 398634295,   Pants = 2627758351,  Hair = 87420836237933,  Face = 70671047184136,  SkinColor = Color3.fromRGB(245, 224, 210) },
+			{ Id = 139607718,       Key = "toggle_korblox",  Name = "Korblox Leg (Вкл/Выкл)", IsToggle = "korblox" },
+			{ Id = 134082579,       Key = "toggle_headless", Name = "Headless (Вкл/Выкл)",    IsToggle = "headless" },
+			{ Id = 87310447958834,  Key = "alt_goth_kbx",    Name = "Goth Altushka + KBX",    Shirt = 87310447958834,  Pants = 101403473852875, Hair = 104436634285448, Face = 136457733167605, Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(238, 224, 220) },
+			{ Id = 86030637549660,  Key = "pastel_alt",      Name = "Pastel Altushka + KBX",  Shirt = 86030637549660,  Pants = 125973262698361, Hair = 73197023950518,  Face = 73764714382181,  Korblox = true,  Headless = false, SkinColor = Color3.fromRGB(246, 226, 218) },
+			{ Id = 84211257369467,  Key = "vamp_alt",        Name = "Vamp Goth + Headless",   Shirt = 84211257369467,  Pants = 131331652528097, Hair = 134774983966860, Face = 12357839400,     Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(236, 218, 216) },
+			{ Id = 125120031628484, Key = "gyaru_y2k",       Name = "Gyaru Emo Y2K",          Shirt = 125120031628484, Pants = 87858593736759,  Hair = 80228729237369,  Face = 86314641248471,  Korblox = true,  Headless = false, SkinColor = Color3.fromRGB(242, 220, 206) },
+			{ Id = 107732674093247, Key = "coquette_alt",    Name = "Coquette Goth Maid",     Shirt = 107732674093247, Pants = 138964023093556, Hair = 115061344972599, Face = 70671047184136,  Korblox = false, Headless = true,  SkinColor = Color3.fromRGB(245, 228, 222) },
+			{ Id = 107262568151789, Key = "dh_white_y2k",    Name = "DH Pink Star + KBX",     Shirt = 107262568151789, Pants = 72386959338031,  Hair = 109774816476642, Face = 113328152087042, Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(240, 222, 210) },
+			{ Id = 77499648408901,  Key = "dh_street_kbx",   Name = "Da Hood Street + KBX",   Shirt = 77499648408901,  Pants = 128366438416309, Hair = 98380554005674,  Face = 131094711492331, Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(228, 212, 198) },
+			{ Id = 112919231961365, Key = "emo_boy_kbx",     Name = "Vintage Emo + KBX",      Shirt = 112919231961365, Pants = 109006028550737, Hair = 94442207743638,  Face = 14784222833,     Korblox = true,  Headless = false, SkinColor = Color3.fromRGB(234, 220, 212) },
 		},
 		Emotes = {
 			{ Id = 122545191641458, Name = "Hypno Dance" },
@@ -383,7 +419,7 @@ local LOC = {
 		worldShadersTitle = "Рельеф и блики мира", worldShadersSub = "Усиление спекуляра и диффузных отражений",
 		shaderReliefTitle = "Сила рельефа", shaderGlossTitle = "Блеск блоков",
 		jumpGhostsTitle = "Фантомы прыжка", jumpGhostsSub = "Полупрозрачный силуэт в точке отрыва (700мс)",
-		jumpCircleTitle = "Удар прыжка (Молнии)", jumpCircleSub = "Трещины земли, разряды молний и ударная волна",
+		jumpCircleTitle = "Круг при прыжке (Jump Circle)", jumpCircleSub = "Мягкое светящееся кольцо на земле в цвет ауры",
 		langTitle = "Язык интерфейса", uiScaleTitle = "Размер UI (Масштаб)", fontTitle = "Размер шрифта",
 		fontStyleTitle = "Стиль шрифта",
 		fSmall = "Мелкий", fMed = "Средний", fLarge = "Крупный",
@@ -394,6 +430,7 @@ local LOC = {
 		afkTitle = "Анти-АФК (Anti-AFK)", afkSub = "Сброс таймера бездействия • Сбросов: %d",
 		hudKeysTitle = "Виджет клавиш (WASD + мышь)", hudKeysSub = "Перетаскиваемая плашка нажатий со вспышкой",
 		smoothTabTitle = "Плавный список игроков (Tab)", smoothTabSub = "Выезд списка сверху по Tab или переключателю",
+		streamModeTitle = "Стрим-мод (Скрыть ники)", streamModeSub = "Скрывает все ники в HUD, ESP, Tab и над головами",
 		bindNone = "Нет", bindWait = "Нажми клавишу / мышь...",
 		macroTitle = "Макросы",
 		macroToggle = "Тогл", macroHold = "Удержание",
@@ -413,11 +450,15 @@ local LOC = {
 		targetRingTitle = "Орбитальная цель", targetRingSub = "Светящиеся маркеры вокруг ближайшего игрока / NPC",
 		hitFlashTitle = "Вспышка при ударе", hitFlashSub = "Мгновенная неоновая подсветка при потере HP",
 		dmgNumbersTitle = "Цифры урона", dmgNumbersSub = "Всплывающий урон с плавным затуханием",
-		hitParticlesTitle = "Частицы при ударе", hitParticlesSub = "Разлёт звёзд/сердец с гравитацией",
+		hitParticlesTitle = "Частицы при ударе", hitParticlesSub = "Крупный разлёт стилизованных частиц с гравитацией",
 		hitParticleStyle = "Стиль частиц удара", partStars = "Звёзды", partHearts = "Сердца", partCross = "Кресты",
+		partBolts = "Молнии", partSkulls = "Черепа", partSparks = "Искры",
+		hitPartSizeTitle = "Размер частиц удара",
 		projTrailsTitle = "След снарядов", projTrailsSub = "Фиолетовый шлейф за летящими объектами",
-		killFxTitle = "Эффект убийства", killFxSub = "Вспышка частиц при смерти цели рядом",
-		hitSoundTitle = "Звук удара и фрага", hitSoundSub = "Чистый звуковой отклик при попадании",
+		killFxTitle = "Эффект убийства", killFxSub = "Вспышка частиц и неоновое кольцо при смерти цели",
+		hitSoundTitle = "Звук удара и фрага", hitSoundSub = "Выбор звукового пака при попадании и фраге",
+		hitSoundPresetTitle = "Стиль звука удара и фрага",
+		sndBell = "Колокол", sndBullet = "Пули", sndWood = "Дерево", sndMoan = "Стоны", sndCrystal = "Кристалл", sndMetal = "Металл",
 		ecPurple = "Неон", ecCyan = "Циан", ecRose = "Роза", ecEmerald = "Изумр.", ecGold = "Золото", ecRainbow = "Радуга", ecTeam = "Команда", ccWhite = "Белый",
 		fpsStatTitle = "Телеметрия производительности",
 		fpsCapTitle = "Лимит FPS (setfpscap)",
@@ -470,7 +511,7 @@ local LOC = {
 		worldShadersTitle = "World Relief & Gloss", worldShadersSub = "Enhanced specular and diffuse reflections",
 		shaderReliefTitle = "Relief Strength", shaderGlossTitle = "Block Gloss",
 		jumpGhostsTitle = "Jump Phantoms", jumpGhostsSub = "Translucent jump silhouette fading over 700ms",
-		jumpCircleTitle = "Jump Impact (Lightning)", jumpCircleSub = "Ground cracks, lightning arcs & shockwave on jump",
+		jumpCircleTitle = "Jump Circle", jumpCircleSub = "Soft glowing neon ring on ground matched to aura",
 		langTitle = "Interface Language", uiScaleTitle = "UI Scale", fontTitle = "Font Size",
 		fontStyleTitle = "Font Style",
 		fSmall = "Small", fMed = "Medium", fLarge = "Large",
@@ -481,6 +522,7 @@ local LOC = {
 		afkTitle = "Anti-AFK", afkSub = "Prevents idle kick • Resets: %d",
 		hudKeysTitle = "Keystrokes HUD (WASD + Mouse)", hudKeysSub = "Draggable keystroke bar with 80ms flash",
 		smoothTabTitle = "Smooth Player List (Tab)", smoothTabSub = "Smooth slide-down list via Tab or toggle",
+		streamModeTitle = "Stream Mode (Hide Names)", streamModeSub = "Hides all names in HUD, ESP, Tab & overhead",
 		bindNone = "None", bindWait = "Press key / mouse...",
 		macroTitle = "Macros",
 		macroToggle = "Toggle", macroHold = "Hold",
@@ -500,11 +542,15 @@ local LOC = {
 		targetRingTitle = "Target Ring", targetRingSub = "Orbiting markers around nearest player / NPC",
 		hitFlashTitle = "Hit Flash", hitFlashSub = "Instant neon highlight flash on damage",
 		dmgNumbersTitle = "Damage Numbers", dmgNumbersSub = "Floating damage pop-ups with smooth fade",
-		hitParticlesTitle = "Hit Particles", hitParticlesSub = "Radial stars/hearts burst with gravity",
+		hitParticlesTitle = "Hit Particles", hitParticlesSub = "Large styled particle burst with gravity",
 		hitParticleStyle = "Hit Particle Style", partStars = "Stars", partHearts = "Hearts", partCross = "Cross",
+		partBolts = "Bolts", partSkulls = "Skulls", partSparks = "Sparks",
+		hitPartSizeTitle = "Hit Particle Size",
 		projTrailsTitle = "Projectile Trails", projTrailsSub = "Purple ribbon trail on flying objects",
-		killFxTitle = "Kill Burst", killFxSub = "Neon particle burst on nearby target death",
-		hitSoundTitle = "Hit & Kill SFX", hitSoundSub = "Crisp audio feedback on hit/kill",
+		killFxTitle = "Kill Burst", killFxSub = "Neon burst and expanding ring on target death",
+		hitSoundTitle = "Hit & Kill SFX", hitSoundSub = "Customizable audio pack on hit/kill",
+		hitSoundPresetTitle = "Hit & Kill Sound Pack",
+		sndBell = "Bell", sndBullet = "Bullet", sndWood = "Wood", sndMoan = "Moan", sndCrystal = "Crystal", sndMetal = "Metal",
 		ecPurple = "Neon", ecCyan = "Cyan", ecRose = "Rose", ecEmerald = "Emerald", ecGold = "Gold", ecRainbow = "Rainbow", ecTeam = "Team", ccWhite = "White",
 		fpsStatTitle = "Performance Telemetry",
 		fpsCapTitle = "FPS Limit (setfpscap)",
@@ -747,7 +793,7 @@ do
 	}
 
 	NV.Presets.Palette = {
-		auto = { Key = "pAuto", Dot = Color3.fromRGB(168, 85, 247), Tint = Color3.fromRGB(255, 255, 255), Sat = 0.04, Con = 0.04 },
+		auto = { Key = "pAuto", Dot = Color3.fromRGB(168, 85, 247), Tint = Color3.fromRGB(255, 255, 255), Sat = 0.0, Con = 0.0 },
 		warm = { Key = "pWarm", Dot = Color3.fromRGB(251, 191, 36), Tint = Color3.fromRGB(255, 232, 205), Sat = 0.2, Con = 0.12 },
 		cold = { Key = "pCold", Dot = Color3.fromRGB(56, 189, 248), Tint = Color3.fromRGB(208, 230, 255), Sat = -0.08, Con = 0.14 },
 		cinema = { Key = "pCinema", Dot = Color3.fromRGB(100, 116, 139), Tint = Color3.fromRGB(235, 240, 232), Sat = -0.15, Con = 0.25 },
@@ -795,11 +841,11 @@ do
 
 	local function createFogMist(parent, baseRate)
 		local e = Instance.new("ParticleEmitter")
-		e.Enabled = false; e.Rate = baseRate; e.Lifetime = NumberRange.new(5.0, 8.0); e.Speed = NumberRange.new(1.5, 3.5)
-		e.SpreadAngle = Vector2.new(180, 20); e.Drag = 0.4; e.RotSpeed = NumberRange.new(-15, 15); e.Rotation = NumberRange.new(0, 360)
-		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 6), NumberSequenceKeypoint.new(0.5, 14), NumberSequenceKeypoint.new(1, 10) })
-		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.84), NumberSequenceKeypoint.new(0.7, 0.86), NumberSequenceKeypoint.new(1, 1) })
-		e.Color = ColorSequence.new(Color3.fromRGB(205, 218, 235))
+		e.Enabled = false; e.Rate = baseRate; e.Lifetime = NumberRange.new(5.5, 9.0); e.Speed = NumberRange.new(1.2, 2.8)
+		e.SpreadAngle = Vector2.new(180, 18); e.Drag = 0.5; e.RotSpeed = NumberRange.new(-10, 10); e.Rotation = NumberRange.new(0, 360)
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 12), NumberSequenceKeypoint.new(0.5, 22), NumberSequenceKeypoint.new(1, 16) })
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.90), NumberSequenceKeypoint.new(0.7, 0.92), NumberSequenceKeypoint.new(1, 1) })
+		e.Color = ColorSequence.new(Color3.fromRGB(190, 204, 224))
 		e.Parent = parent
 		table.insert(FX.fogEmitters, { Emitter = e, BaseRate = baseRate })
 	end
@@ -810,7 +856,7 @@ do
 	createSnow(FX.farVol, 320, snowSeq, 5.0, 9.0)
 	createLeaves(FX.nearVol, 50)
 	createLeaves(FX.farVol, 90)
-	createFogMist(FX.nearVol, 22)
+	createFogMist(FX.nearVol, 12)
 
 	FX.ambientPart = makeVolumePart("PlayerAuraEmitter", Vector3.new(6.5, 6.5, 6.5))
 	FX.ambientEmitter = Instance.new("ParticleEmitter")
@@ -1761,6 +1807,7 @@ do
 		Hats     = "catalogHatId",
 		Hair     = "catalogHairId",
 		Face     = "catalogFaceId",
+		Weapons  = "catalogWeaponId",
 		Shoulder = "catalogShoulderId",
 		Back     = "catalogBackId",
 	}
@@ -1847,7 +1894,7 @@ do
 	function Cosm.rebuild()
 		cosmBuildGen += 1
 		Cosm.LastAccent = nil
-		for _, slotKey in ipairs({ "Wings", "Hats", "Hair", "Face", "Shoulder", "Back" }) do
+		for _, slotKey in ipairs({ "Wings", "Hats", "Hair", "Face", "Weapons", "Shoulder", "Back" }) do
 			Cosm.rebuildSlot(slotKey)
 		end
 		clearCosmSlot("Hand")
@@ -2117,9 +2164,63 @@ do
 
 	FX.bhSparks.Enabled = false; FX.bhSparks.Rate = 45; FX.bhSparks.Lifetime = NumberRange.new(1.5, 3.0); FX.bhSparks.Speed = NumberRange.new(8, 18); FX.bhSparks.SpreadAngle = Vector2.new(180, 25); FX.bhSparks.LightEmission = 1; FX.bhSparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4), NumberSequenceKeypoint.new(1, 0) }); FX.bhSparks.Color = ColorSequence.new(Color3.fromRGB(230, 180, 255), Color3.fromRGB(90, 170, 255)); FX.bhSparks.Parent = FX.bhDiskPivot
 
+	NV.Orig.MapAtmos = NV.Orig.MapAtmos or {}
+	local function cacheMapAtmospheres()
+		local list = {}
+		for _, ch in ipairs(Lighting:GetChildren()) do
+			if ch:IsA("Atmosphere") and ch ~= FX.atmosphere then
+				if NV.Orig.MapAtmos[ch] == nil then
+					NV.Orig.MapAtmos[ch] = {
+						Density = ch.Density,
+						Haze = ch.Haze,
+						Offset = ch.Offset,
+						Color = ch.Color,
+						Decay = ch.Decay,
+						Glare = ch.Glare,
+					}
+				end
+				table.insert(list, ch)
+			end
+		end
+		return list
+	end
+
+	local function applyAtmoValues(useCustom, dens, haze, off, col, decay, glare, tweenInfo)
+		local mapList = cacheMapAtmospheres()
+		if #mapList > 0 then
+			FX.atmosphere.Density = 0
+			FX.atmosphere.Haze = 0
+			FX.atmosphere.Glare = 0
+			if useCustom then
+				local targetAtmo = mapList[1]
+				if tweenInfo then
+					TweenService:Create(targetAtmo, tweenInfo, { Density = dens, Haze = haze, Offset = off, Color = col, Decay = decay, Glare = glare }):Play()
+				else
+					targetAtmo.Density = dens; targetAtmo.Haze = haze; targetAtmo.Offset = off; targetAtmo.Color = col; targetAtmo.Decay = decay; targetAtmo.Glare = glare
+				end
+			else
+				for _, ch in ipairs(mapList) do
+					local orig = NV.Orig.MapAtmos[ch]
+					if orig then
+						ch.Density = orig.Density; ch.Haze = orig.Haze; ch.Offset = orig.Offset; ch.Color = orig.Color; ch.Decay = orig.Decay; ch.Glare = orig.Glare
+					end
+				end
+			end
+		elseif useCustom then
+			if tweenInfo then
+				TweenService:Create(FX.atmosphere, tweenInfo, { Density = dens, Haze = haze, Offset = off, Color = col, Decay = decay, Glare = glare }):Play()
+			else
+				FX.atmosphere.Density = dens; FX.atmosphere.Haze = haze; FX.atmosphere.Offset = off; FX.atmosphere.Color = col; FX.atmosphere.Decay = decay; FX.atmosphere.Glare = glare
+			end
+		else
+			FX.atmosphere.Density = 0
+			FX.atmosphere.Haze = 0
+			FX.atmosphere.Glare = 0
+		end
+	end
+
 	function FX.applyAllVisuals()
 		local ol = NV.Orig.Lighting
-		local meta = NV.Presets.Weather[state.weather]
 		local sky = NV.Presets.Sky[state.skyMode]
 		local tPreset = NV.Presets.Time[state.timeMode]
 		local pal = NV.Presets.Palette[state.palette]
@@ -2131,13 +2232,34 @@ do
 			TweenService:Create(Lighting, ti, { ClockTime = tPreset.ClockTime, Brightness = tPreset.Brightness * (state.ultraMode and 1.15 or 1.0), Ambient = tPreset.Ambient, OutdoorAmbient = tPreset.Outdoor }):Play()
 		end
 
-		FX.clouds.Enabled = true
-		TweenService:Create(FX.clouds, ti, { Cover = sky.Cover, Density = sky.Density, Color = sky.Color }):Play()
+		FX.clouds.Enabled = (state.skyMode ~= "clear")
+		if FX.clouds.Enabled then
+			TweenService:Create(FX.clouds, ti, { Cover = sky.Cover, Density = sky.Density, Color = sky.Color }):Play()
+		end
 
 		local isFog = (state.weather == "Fog")
-		TweenService:Create(FX.atmosphere, ti, { Density = isFog and 0.68 or sky.AtmoDens, Haze = isFog and 6.5 or sky.AtmoHaze, Offset = isFog and 0.15 or 0.25, Color = isFog and Color3.fromRGB(195, 210, 230) or sky.Color, Glare = state.ultraMode and 0.45 or 0.08 }):Play()
-		Lighting.FogStart = isFog and 12 or ol.FogStart
-		Lighting.FogEnd = isFog and 145 or ol.FogEnd
+		if isFog then
+			local fogDens = math.clamp(0.56 + state.density * 0.22, 0.48, 0.92)
+			local fogHaze = math.clamp(4.5 + state.density * 3.5, 3.0, 10.0)
+			local fogCol = state.purpleAmbience and Color3.fromRGB(165, 115, 225) or Color3.fromRGB(184, 198, 220)
+			local fogDec = state.purpleAmbience and Color3.fromRGB(82, 32, 128) or Color3.fromRGB(104, 120, 144)
+			applyAtmoValues(true, fogDens, fogHaze, 0.0, fogCol, fogDec, 0, ti)
+			Lighting.FogColor = fogCol
+			Lighting.FogStart = 4
+			Lighting.FogEnd = math.clamp(140 / math.max(state.density, 0.4), 45, 220)
+		elseif state.skyMode ~= "clear" then
+			applyAtmoValues(true, sky.AtmoDens, sky.AtmoHaze, 0.25, sky.Color, Color3.fromRGB(106, 112, 125), state.ultraMode and 0.45 or 0.08, ti)
+			if not state.purpleAmbience then
+				Lighting.FogStart = ol.FogStart
+				Lighting.FogEnd = ol.FogEnd
+				Lighting.FogColor = ol.FogColor
+			end
+		elseif not state.purpleAmbience then
+			applyAtmoValues(false)
+			Lighting.FogStart = ol.FogStart
+			Lighting.FogEnd = ol.FogEnd
+			Lighting.FogColor = ol.FogColor
+		end
 
 		Lighting.EnvironmentSpecularScale = state.ultraMode and 1.0 or ol.EnvironmentSpecularScale
 		Lighting.EnvironmentDiffuseScale = state.ultraMode and 1.0 or ol.EnvironmentDiffuseScale
@@ -2145,14 +2267,24 @@ do
 		local baseExp = state.ultraMode and 0.16 or ol.ExposureCompensation
 		Lighting.ExposureCompensation = baseExp + (state.gamma * 2.4)
 
-		TweenService:Create(FX.colorCorrection, ti, { TintColor = pal.Tint, Saturation = pal.Sat + (state.ultraMode and 0.28 or 0), Contrast = pal.Con + (state.ultraMode and 0.14 or 0) }):Play()
-		FX.colorCorrection.Brightness = state.gamma * 0.45
+		local ccOn = (state.palette ~= "auto") or state.ultraMode or (math.abs(state.gamma) > 0.005)
+		FX.colorCorrection.Enabled = ccOn
+		if ccOn then
+			TweenService:Create(FX.colorCorrection, ti, { TintColor = pal.Tint, Saturation = pal.Sat + (state.ultraMode and 0.28 or 0), Contrast = pal.Con + (state.ultraMode and 0.14 or 0) }):Play()
+			FX.colorCorrection.Brightness = state.gamma * 0.45
+		else
+			FX.colorCorrection.Saturation = 0
+			FX.colorCorrection.Contrast = 0
+			FX.colorCorrection.Brightness = 0
+			FX.colorCorrection.TintColor = Color3.new(1, 1, 1)
+		end
 
-		FX.bloom.Enabled = state.softBloom or state.ultraMode or state.playerGlow or state.orbitTrails or state.espEnabled or (state.catalogWingsId or 0) > 0 or (state.catalogHatId or 0) > 0 or (state.catalogHairId or 0) > 0 or (state.catalogFaceId or 0) > 0 or (state.catalogBackId or 0) > 0 or (state.catalogShoulderId or 0) > 0
-		FX.bloom.Intensity = state.ultraMode and 0.72 or (state.softBloom and 0.52 or 0.25)
+		FX.bloom.Enabled = state.softBloom or state.ultraMode
+		FX.bloom.Intensity = state.ultraMode and 0.72 or 0.52
 		FX.bloom.Size = state.ultraMode and 30 or 24
 		FX.bloom.Threshold = state.ultraMode and 0.92 or 1.05
-		FX.sunRays.Intensity = state.ultraMode and 0.24 or 0.08
+		FX.sunRays.Enabled = state.ultraMode
+		FX.sunRays.Intensity = state.ultraMode and 0.24 or 0
 		FX.depthOfField.Enabled = state.ultraMode
 
 		if state.starrySky then
@@ -2750,7 +2882,7 @@ end
 -- === КОЛОНКА 3: ESP ===
 do
 local U = NV.UI; local UI = U.Colors; local P = NV.Presets; local uiRefs = U.Refs; local colEsp = U.ColEsp
-local makeColHeader, makeCard, regFont, regLoc, addCorner, addStroke, addBounce, attachSlider, makeToggleRowCard, makeSelectorCard = U.makeColHeader, U.makeCard, U.regFont, U.regLoc, U.addCorner, U.addStroke, U.addBounce, U.attachSlider, U.makeToggleRowCard, U.makeSelectorCard
+local makeColHeader, makeCard, regFont, regLoc, addCorner, addStroke, addBounce, attachSlider, makeToggleRowCard, makeSelectorCard, makeSliderCard = U.makeColHeader, U.makeCard, U.regFont, U.regLoc, U.addCorner, U.addStroke, U.addBounce, U.attachSlider, U.makeToggleRowCard, U.makeSelectorCard, U.makeSliderCard
 local accentElements = U.AccentElements
 local WEATHER_META, ESP_COLOR_PRESETS = P.Weather, P.EspColors
 local function refreshUI() if U.refreshUI then U.refreshUI() end end
@@ -2799,10 +2931,25 @@ uiRefs.hitPartStyleButtons = makeSelectorCard(colEsp, 18, "hitParticleStyle", {
 	{ Key = "stars", Loc = "partStars" },
 	{ Key = "hearts", Loc = "partHearts" },
 	{ Key = "cross", Loc = "partCross" },
+	{ Key = "bolts", Loc = "partBolts" },
+	{ Key = "skulls", Loc = "partSkulls" },
+	{ Key = "sparks", Loc = "partSparks" },
 }, 3, function(v) state.hitParticleStyle = v end)
+makeSliderCard(colEsp, 18.5, "hitPartSizeTitle", 0.6, 3.0, function() return state.hitParticleSize end, function(v) return string.format("%.1fx", v) end, function(v) state.hitParticleSize = v end)
 makeToggleRowCard(colEsp, 19, "projTrailsTitle", "projTrailsSub", function() return state.projTrails end, function(v) state.projTrails = v end)
 makeToggleRowCard(colEsp, 20, "killFxTitle", "killFxSub", function() return state.killFx end, function(v) state.killFx = v end)
 makeToggleRowCard(colEsp, 21, "hitSoundTitle", "hitSoundSub", function() return state.hitSound end, function(v) state.hitSound = v end)
+uiRefs.hitSoundButtons = makeSelectorCard(colEsp, 22, "hitSoundPresetTitle", {
+	{ Key = "bell", Loc = "sndBell" },
+	{ Key = "bullet", Loc = "sndBullet" },
+	{ Key = "wood", Loc = "sndWood" },
+	{ Key = "moan", Loc = "sndMoan" },
+	{ Key = "crystal", Loc = "sndCrystal" },
+	{ Key = "metal", Loc = "sndMetal" },
+}, 3, function(v)
+	state.hitSoundPreset = v
+	if nvExtra.playHitSoundPreview then nvExtra.playHitSoundPreview(v) end
+end)
 end
 
 -- === КОЛОНКА 4: КОСМЕТИКА (КАТАЛОГ + 3D ПРЕВЬЮ + ЭМОЦИИ + CS) ===
@@ -2859,8 +3006,8 @@ local csLockBadge = Instance.new("TextLabel"); csLockBadge.Size = UDim2.fromOffs
 local cosmActCard = makeCard(colCosm, 48, 8)
 local cClearBtn = Instance.new("TextButton"); cClearBtn.Size = UDim2.new(1, -24, 0, 30); cClearBtn.Position = UDim2.fromOffset(12, 9); cClearBtn.BackgroundColor3 = UI.SubCardBg; cClearBtn.TextColor3 = UI.Text; cClearBtn.AutoButtonColor = false; cClearBtn.BorderSizePixel = 0; regFont(cClearBtn, 10, true); regLoc(cClearBtn, "cClearBtn"); cClearBtn.Parent = cosmActCard; addCorner(cClearBtn, 9); addStroke(cClearBtn, 0.88); addBounce(cClearBtn)
 cClearBtn.MouseButton1Click:Connect(function()
-	state.catalogWingsId = 0; state.catalogHatId = 0; state.catalogHairId = 0; state.catalogFaceId = 0; state.catalogBackId = 0; state.catalogShoulderId = 0
-	state.catalogSkinKey = "none"; state.cosmHand = "none"; state.cosmAutoSpin = false
+	state.catalogWingsId = 0; state.catalogHatId = 0; state.catalogHairId = 0; state.catalogFaceId = 0; state.catalogWeaponId = 0; state.catalogBackId = 0; state.catalogShoulderId = 0
+	state.catalogSkinKey = "none"; state.skinKorblox = false; state.skinHeadless = false; state.cosmHand = "none"; state.cosmAutoSpin = false
 	NV.Cosm.InspectTimer = 0; NV.Cosm.SwingTimer = 0; NV.Cosm.HeavySwingTimer = 0; NV.Cosm.DrawTimer = 0
 	nvExtra.KnifeArmPose = nil
 	if nvExtra.resetSkin then nvExtra.resetSkin() end
@@ -3201,6 +3348,7 @@ attachSlider(macroCard, 182, 0.05, 2.0,
 
 makeToggleRowCard(colMisc, 8, "hudKeysTitle", "hudKeysSub", function() return state.hudKeys end, function(v) state.hudKeys = v; if nvExtra.setHudKeys then nvExtra.setHudKeys(v) end end)
 makeToggleRowCard(colMisc, 9, "smoothTabTitle", "smoothTabSub", function() return state.smoothTab end, function(v) state.smoothTab = v end)
+makeToggleRowCard(colMisc, 9.5, "streamModeTitle", "streamModeSub", function() return state.streamMode end, function(v) state.streamMode = v; if nvExtra.applyStreamMode then nvExtra.applyStreamMode(v) end end, "streamMode")
 
 end
 
@@ -3287,6 +3435,7 @@ do
 		styleGroup(uiRefs.espColorButtons, state.espColorPreset)
 		styleGroup(uiRefs.cosmColorButtons, state.cosmColor)
 		if uiRefs.hitPartStyleButtons then styleGroup(uiRefs.hitPartStyleButtons, state.hitParticleStyle) end
+		if uiRefs.hitSoundButtons then styleGroup(uiRefs.hitSoundButtons, state.hitSoundPreset) end
 		styleGroup(uiRefs.fpsCapButtons, state.fpsCap)
 		styleGroup(uiRefs.langButtons, state.lang)
 		styleGroup(uiRefs.fontButtons, state.fontSize)
@@ -3482,7 +3631,8 @@ do
 	local lastLook = camera and camera.CFrame.LookVector or Vector3.zAxis
 	local curBlur, lightningTimer, elapsed = 0, 0, 0
 	local nextLightning = math.random(5, 11)
-	local fpsFrames, fpsTimer, windTimer, espTextTimer = 0, 0, 0, 0
+	local fpsFrames, windTimer, espTextTimer = 0, 0, 0
+	local fpsLastTick = os.clock()
 
 	local function spawnSkyLightning(basePos)
 		local baseExp = (state.ultraMode and 0.16 or NV.Orig.Lighting.ExposureCompensation) + (state.gamma * 2.4)
@@ -3544,15 +3694,17 @@ do
 		end
 
 		fpsFrames += 1
-		fpsTimer += safeDt
-		if fpsTimer >= 0.5 then
-			local fps = math.floor((fpsFrames / fpsTimer) + 0.5)
-			fpsFrames, fpsTimer = 0, 0
+		local nowFpsTick = os.clock()
+		local fpsDt = nowFpsTick - fpsLastTick
+		if fpsDt >= 0.5 then
+			local fps = math.floor((fpsFrames / fpsDt) + 0.5)
+			fpsFrames = 0
+			fpsLastTick = nowFpsTick
 			local ping = getPingMs()
 			if not menuOpen then
 				topHudText.Text = string.format(
 					'<font color="#A855F7">Null visual</font>  <font color="#64748B">•</font>  %s  <font color="#64748B">•</font>  %d FPS  <font color="#64748B">•</font>  %d ms  <font color="#64748B">•</font>  %s',
-					player.Name, fps, ping, os.date("%H:%M")
+					state.streamMode and "Hidden" or player.Name, fps, ping, os.date("%H:%M")
 				)
 			elseif colFps.Visible then
 				uiRefs.fpsStatVal.Text = string.format("FPS: %d  •  Ping: %d ms  •  RAM: %d MB", fps, ping, getMemMb())
@@ -3767,6 +3919,8 @@ do
 					entry.Billboard.Enabled = state.espNames
 					if state.espNames then
 						entry.Billboard.Adornee = oChar:FindFirstChild("Head") or oRoot
+						local dispNm = state.streamMode and "Player" or other.DisplayName
+						if entry.NameLbl.Text ~= dispNm then entry.NameLbl.Text = dispNm end
 						if updateSlow then
 							local metaTxt = string.format("%d/%d HP • %dm", math.floor(oHum.Health + 0.5), math.floor(oHum.MaxHealth + 0.5), math.floor(dist + 0.5))
 							if entry.LastMeta ~= metaTxt then
@@ -3939,6 +4093,7 @@ do
 		Hats     = "catalogHatId",
 		Hair     = "catalogHairId",
 		Face     = "catalogFaceId",
+		Weapons  = "catalogWeaponId",
 		Back     = "catalogBackId",
 		Shoulder = "catalogShoulderId",
 	}
@@ -3946,8 +4101,9 @@ do
 	local CATALOG_SEARCH_META = {
 		Wings    = { Cat = 11, Sub = 25, Kw = "Wings" },
 		Hats     = { Cat = 11, Sub = 54, Kw = "" },
-		Hair     = { Cat = 11, Sub = nil, Kw = "Hair" },
+		Hair     = { Cat = 18, Sub = 20, Kw = "" },
 		Face     = { Cat = 11, Sub = 21, Kw = "" },
+		Weapons  = { Cat = 11, Sub = 25, Kw = "Katana" },
 		Back     = { Cat = 11, Sub = 25, Kw = "Sword" },
 		Shoulder = { Cat = 11, Sub = 23, Kw = "" },
 		Emotes   = { Cat = 12, Sub = 39, Kw = "" },
@@ -4216,6 +4372,82 @@ do
 		end
 	end
 
+	local origKorbloxData = setmetatable({}, { __mode = "k" })
+	local origHeadlessData = setmetatable({}, { __mode = "k" })
+
+	local function applyKorblox(ch, enable)
+		if not ch or not ch.Parent then return end
+		local oldPeg = ch:FindFirstChild("NullVisuals_KorbloxLeg")
+		if oldPeg then oldPeg:Destroy() end
+
+		local limbNames = { "RightUpperLeg", "RightLowerLeg", "RightFoot", "Right Leg" }
+		local saved = origKorbloxData[ch]
+		if not saved then
+			saved = {}
+			for _, ln in ipairs(limbNames) do
+				local lp = ch:FindFirstChild(ln)
+				if lp and lp:IsA("BasePart") then saved[lp] = lp.Transparency end
+			end
+			origKorbloxData[ch] = saved
+		end
+
+		if not enable then
+			for lp, tr in pairs(saved) do
+				if lp and lp.Parent then lp.Transparency = tr end
+			end
+			return
+		end
+
+		for lp, _ in pairs(saved) do
+			if lp and lp.Parent then lp.Transparency = 1 end
+		end
+
+		local anchorLeg = ch:FindFirstChild("RightUpperLeg") or ch:FindFirstChild("Right Leg")
+		local isR6Rig = (ch:FindFirstChild("RightUpperLeg") == nil)
+		if anchorLeg and anchorLeg:IsA("BasePart") then
+			local peg = Instance.new("Part")
+			peg.Name = "NullVisuals_KorbloxLeg"
+			peg.Size = Vector3.new(0.9, 1.8, 0.9)
+			peg.CanCollide = false; peg.CanQuery = false; peg.CanTouch = false; peg.Massless = true
+			peg.CFrame = anchorLeg.CFrame * (isR6Rig and CFrame.new(0, 0.05, 0) or CFrame.new(0, -0.55, 0))
+			local sm = Instance.new("SpecialMesh")
+			sm.MeshType = Enum.MeshType.FileMesh
+			sm.MeshId = "rbxassetid://101851696"
+			sm.TextureId = "rbxassetid://101851582"
+			sm.Scale = Vector3.new(1, 1, 1)
+			sm.Parent = peg
+			peg.Parent = ch
+			local wc = Instance.new("WeldConstraint")
+			wc.Part0 = anchorLeg; wc.Part1 = peg; wc.Parent = peg
+		end
+	end
+
+	local function applyHeadless(ch, enable)
+		if not ch or not ch.Parent then return end
+		local head = ch:FindFirstChild("Head")
+		if not head or not head:IsA("BasePart") then return end
+		local face = head:FindFirstChild("face") or head:FindFirstChildOfClass("Decal")
+		local saved = origHeadlessData[ch]
+		if not saved then
+			saved = { HeadTr = head.Transparency, Face = face, FaceTr = (face and face:IsA("Decal")) and face.Transparency or nil }
+			origHeadlessData[ch] = saved
+		end
+		if enable then
+			head.Transparency = 1
+			if face and face:IsA("Decal") then face.Transparency = 1 end
+		else
+			head.Transparency = saved.HeadTr or 0
+			if saved.Face and saved.Face.Parent and saved.FaceTr ~= nil then
+				saved.Face.Transparency = saved.FaceTr
+			end
+		end
+	end
+
+	nvExtra.applySkinExtras = function(ch)
+		if state.skinKorblox then applyKorblox(ch, true) end
+		if state.skinHeadless then applyHeadless(ch, true) end
+	end
+
 	local function resetSkin()
 		local ch = localRig.Char or player.Character
 		if ch and origSkinBackup then
@@ -4241,6 +4473,10 @@ do
 			end
 		end
 		state.catalogSkinKey = "none"
+		state.skinKorblox = false
+		state.skinHeadless = false
+		if ch then applyKorblox(ch, false); applyHeadless(ch, false) end
+		if prevChar then applyKorblox(prevChar, false); applyHeadless(prevChar, false) end
 	end
 	nvExtra.resetSkin = resetSkin
 
@@ -4260,6 +4496,12 @@ do
 			C.rebuildSlot("Face")
 			syncPreviewSlot("Face")
 		end
+		state.skinKorblox = (item.Korblox == true)
+		state.skinHeadless = (item.Headless == true)
+		applyKorblox(ch, state.skinKorblox)
+		applyHeadless(ch, state.skinHeadless)
+		applyKorblox(prevChar, state.skinKorblox)
+		applyHeadless(prevChar, state.skinHeadless)
 		NV.FX.applyAllVisuals()
 	end
 
@@ -4293,6 +4535,8 @@ do
 			end
 			prevFocusY = 0.45
 			syncPreviewAccessories()
+			applyKorblox(prevChar, state.skinKorblox)
+			applyHeadless(prevChar, state.skinHeadless)
 		end
 
 		-- Сначала ставим живой клон персонажа, затем пытаемся подгрузить R15-описание для анимаций эмоций
@@ -4425,6 +4669,7 @@ do
 		{ Key = "Hats",      RU = "Шляпы",   EN = "Hats" },
 		{ Key = "Hair",      RU = "Волосы",  EN = "Hair" },
 		{ Key = "Face",      RU = "Лицо",    EN = "Face" },
+		{ Key = "Weapons",   RU = "Оружие",  EN = "Weapons" },
 		{ Key = "Back",      RU = "Спина",   EN = "Back" },
 		{ Key = "Shoulder",  RU = "Плечо",   EN = "Shoulder" },
 		{ Key = "Skins",     RU = "Скины",   EN = "Skins" },
@@ -4523,6 +4768,8 @@ do
 			return activeEmoteId == item.Id
 		end
 		if effCat == "Skins" then
+			if item.IsToggle == "korblox" then return state.skinKorblox == true end
+			if item.IsToggle == "headless" then return state.skinHeadless == true end
 			return state.catalogSkinKey == (item.Key or tostring(item.Id))
 		end
 		local sKey = STUDIO_SLOT_STATE[effCat]
@@ -4559,6 +4806,22 @@ do
 			return
 		end
 		if effCat == "Skins" then
+			local ch = localRig.Char or player.Character
+			if item.IsToggle == "korblox" then
+				state.skinKorblox = not state.skinKorblox
+				applyKorblox(ch, state.skinKorblox)
+				applyKorblox(prevChar, state.skinKorblox)
+				vpStatusLbl.Text = (isRU and "Korblox: " or "Korblox: ") .. (state.skinKorblox and "ON" or "OFF")
+				updateCatalogCardStates()
+				return
+			elseif item.IsToggle == "headless" then
+				state.skinHeadless = not state.skinHeadless
+				applyHeadless(ch, state.skinHeadless)
+				applyHeadless(prevChar, state.skinHeadless)
+				vpStatusLbl.Text = (isRU and "Headless: " or "Headless: ") .. (state.skinHeadless and "ON" or "OFF")
+				updateCatalogCardStates()
+				return
+			end
 			local sKey = item.Key or tostring(item.Id)
 			if state.catalogSkinKey == sKey then
 				resetSkin()
@@ -4808,7 +5071,7 @@ do
 	end)
 
 	stripAllBtn.MouseButton1Click:Connect(function()
-		state.catalogWingsId = 0; state.catalogHatId = 0; state.catalogHairId = 0; state.catalogFaceId = 0; state.catalogBackId = 0; state.catalogShoulderId = 0
+		state.catalogWingsId = 0; state.catalogHatId = 0; state.catalogHairId = 0; state.catalogFaceId = 0; state.catalogWeaponId = 0; state.catalogBackId = 0; state.catalogShoulderId = 0
 		resetSkin()
 		stopAllEmotes()
 		C.rebuild()
@@ -5000,7 +5263,7 @@ do
 			nm.Font = Enum.Font.GothamMedium
 			nm.TextSize = 11
 			nm.TextColor3 = UI.Text
-			nm.Text = p.DisplayName .. " (@" .. p.Name .. ")"
+			nm.Text = state.streamMode and "Hidden Player" or (p.DisplayName .. " (@" .. p.Name .. ")")
 			nm.Parent = row
 			local hpLbl = Instance.new("TextLabel")
 			hpLbl.Size = UDim2.fromOffset(50, 22)
@@ -5185,7 +5448,7 @@ do
 		end
 	end
 
-	-- 7. Jump Impact (Трещины земли + 3D разряды молний + Двойная ударная волна)
+	-- 7. Jump Circle (Мягкое светящееся неоновое кольцо на земле в цвет ауры)
 	local jumpRayParams = RaycastParams.new()
 	jumpRayParams.FilterType = Enum.RaycastFilterType.Exclude
 	local function spawnJumpCircle(pos)
@@ -5200,166 +5463,87 @@ do
 		local ref = (math.abs(gNorm.Y) < 0.92) and Vector3.yAxis or Vector3.zAxis
 		local right = ref:Cross(gNorm).Unit
 		local back = gNorm:Cross(right).Unit
-		local groundCF = CFrame.fromMatrix(gPos + gNorm * 0.03, right, gNorm, back)
+		local groundCF = CFrame.fromMatrix(gPos + gNorm * 0.04, right, gNorm, back)
 
-		local impactFolder = Instance.new("Folder")
-		impactFolder.Name = "NullVisuals_JumpImpact"
-		impactFolder.Parent = extraFolder
+		local col = FX.resolveAuraColor(os.clock())
+		local ring = Instance.new("Part")
+		ring.Name = "NullVisuals_JumpCircle"
+		ring.Size = Vector3.new(1.4, 0.05, 1.4)
+		ring.CFrame = groundCF
+		ring.Anchored = true; ring.CanCollide = false; ring.CanQuery = false; ring.CanTouch = false; ring.CastShadow = false
+		ring.Transparency = 1
+		ring.Parent = extraFolder
 
-		-- Вспышка света и искры в точке толчка
-		local centerPt = makeVolumePart("ImpactCenter", Vector3.new(0.4, 0.2, 0.4), impactFolder)
-		centerPt.CFrame = groundCF
 		local pl = Instance.new("PointLight")
-		pl.Color = Color3.fromRGB(190, 120, 255); pl.Brightness = 3.0; pl.Range = 15; pl.Parent = centerPt
-		TweenService:Create(pl, TweenInfo.new(0.30, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0 }):Play()
+		pl.Color = col; pl.Brightness = 2.2; pl.Range = 12; pl.Parent = ring
+		TweenService:Create(pl, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0 }):Play()
 
-		local pe = Instance.new("ParticleEmitter")
-		pe.Speed = NumberRange.new(8, 18); pe.Lifetime = NumberRange.new(0.28, 0.55)
-		pe.SpreadAngle = Vector2.new(80, 80); pe.LightEmission = 1; pe.Drag = 3.5
-		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.22), NumberSequenceKeypoint.new(1, 0) })
-		pe.Color = ColorSequence.new(Color3.fromRGB(245, 225, 255), NV_PURPLE)
-		pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
-		pe.Parent = centerPt
-		pe:Emit(20)
+		local sGui = Instance.new("SurfaceGui")
+		sGui.Face = Enum.NormalId.Top
+		sGui.LightInfluence = 0
+		sGui.Brightness = 2.2
+		sGui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+		sGui.CanvasSize = Vector2.new(512, 512)
+		sGui.Parent = ring
 
-		-- Двойная ударная волна (фиолетовая + розовая)
-		for idx, wCfg in ipairs({
-			{ Max = 9.6, Dur = 0.48, Thick = 4, Col = NV_PURPLE },
-			{ Max = 6.8, Dur = 0.34, Thick = 3, Col = NV_PINK },
-		}) do
-			local ring = Instance.new("Part")
-			ring.Size = Vector3.new(1.0, 0.05, 1.0)
-			ring.CFrame = groundCF
-			ring.Anchored = true; ring.CanCollide = false; ring.CanQuery = false; ring.CanTouch = false; ring.CastShadow = false
-			ring.Transparency = 1; ring.Parent = impactFolder
-			local sGui = Instance.new("SurfaceGui")
-			sGui.Face = Enum.NormalId.Top; sGui.LightInfluence = 0
-			sGui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize; sGui.CanvasSize = Vector2.new(256, 256); sGui.Parent = ring
-			local frm = Instance.new("Frame")
-			frm.Size = UDim2.new(1, -14, 1, -14); frm.Position = UDim2.fromOffset(7, 7); frm.BackgroundTransparency = 1; frm.Parent = sGui
-			addCorner(frm, 99)
-			local st = addStroke(frm, 0.05, wCfg.Col, wCfg.Thick)
-			local twI = TweenInfo.new(wCfg.Dur, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-			TweenService:Create(ring, twI, { Size = Vector3.new(wCfg.Max, 0.05, wCfg.Max) }):Play()
-			TweenService:Create(st, twI, { Transparency = 1 }):Play()
+		local twInfo = TweenInfo.new(0.68, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		local sizeTw = TweenInfo.new(0.68, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
+		TweenService:Create(ring, sizeTw, { Size = Vector3.new(8.2, 0.05, 8.2) }):Play()
+
+		local layers = {
+			{ Inset = 44, Thick = 44, Trans = 0.74, Col = col },
+			{ Inset = 44, Thick = 26, Trans = 0.45, Col = col },
+			{ Inset = 44, Thick = 14, Trans = 0.06, Col = col:Lerp(Color3.new(1, 1, 1), 0.15) },
+			{ Inset = 44, Thick = 5,  Trans = 0.18, Col = col:Lerp(Color3.new(1, 1, 1), 0.55) },
+		}
+		for _, cfg in ipairs(layers) do
+			local f = Instance.new("Frame")
+			f.Size = UDim2.new(1, -(cfg.Inset * 2), 1, -(cfg.Inset * 2))
+			f.Position = UDim2.fromOffset(cfg.Inset, cfg.Inset)
+			f.BackgroundTransparency = 1
+			f.Parent = sGui
+			addCorner(f, 999)
+			local st = addStroke(f, cfg.Trans, cfg.Col, cfg.Thick)
+			TweenService:Create(st, twInfo, { Transparency = 1 }):Play()
 		end
 
-		-- Трещины земли (8 радиальных обсидиановых и неоновых разломов + боковые ветки)
-		for i = 1, 8 do
-			local ang = (i / 8) * math.pi * 2 + (math.random() - 0.5) * 0.35
-			local len = 3.2 + math.random() * 2.6
-			local wid = 0.16 + math.random() * 0.14
-			local rayCF = groundCF * CFrame.Angles(0, ang, 0)
-
-			local outer = Instance.new("Part")
-			outer.Material = Enum.Material.SmoothPlastic; outer.Color = Color3.fromRGB(16, 10, 26)
-			outer.Size = Vector3.new(wid * 1.5, 0.05, 0.35)
-			outer.CFrame = rayCF * CFrame.new(0, 0.01, -0.35)
-			outer.Anchored = true; outer.CanCollide = false; outer.CanQuery = false; outer.CanTouch = false; outer.CastShadow = false
-			outer.Transparency = 0.08; outer.Parent = impactFolder
-
-			local inner = Instance.new("Part")
-			inner.Material = Enum.Material.Neon; inner.Color = (i % 2 == 0) and NV_PINK or Color3.fromRGB(190, 120, 255)
-			inner.Size = Vector3.new(wid * 0.65, 0.07, 0.35)
-			inner.CFrame = rayCF * CFrame.new(0, 0.02, -0.35)
-			inner.Anchored = true; inner.CanCollide = false; inner.CanQuery = false; inner.CanTouch = false; inner.CastShadow = false
-			inner.Transparency = 0.12; inner.Parent = impactFolder
-
-			local shootInfo = TweenInfo.new(0.13, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out)
-			TweenService:Create(outer, shootInfo, { Size = Vector3.new(wid * 1.5, 0.05, len), CFrame = rayCF * CFrame.new(0, 0.01, -(len * 0.5 + 0.2)) }):Play()
-			TweenService:Create(inner, shootInfo, { Size = Vector3.new(wid * 0.65, 0.07, len * 0.92), CFrame = rayCF * CFrame.new(0, 0.02, -(len * 0.46 + 0.2)) }):Play()
-
-			if i % 2 == 1 then
-				local bSide = (math.random() > 0.5) and 1 or -1
-				local bLen = 1.4 + math.random() * 1.2
-				local branchCF = rayCF * CFrame.new(0, 0.02, -(len * 0.55)) * CFrame.Angles(0, bSide * math.rad(30 + math.random(0, 18)), 0)
-				local br = Instance.new("Part")
-				br.Material = Enum.Material.Neon; br.Color = Color3.fromRGB(168, 85, 247)
-				br.Size = Vector3.new(wid * 0.45, 0.06, bLen)
-				br.CFrame = branchCF * CFrame.new(0, 0, -bLen * 0.5)
-				br.Anchored = true; br.CanCollide = false; br.CanQuery = false; br.CanTouch = false; br.CastShadow = false
-				br.Transparency = 0.2; br.Parent = impactFolder
-				task.delay(0.18, function()
-					if br and br.Parent then
-						TweenService:Create(br, TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
-					end
-				end)
-			end
-
-			task.delay(0.18, function()
-				local fadeI = TweenInfo.new(0.75, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-				if outer and outer.Parent then TweenService:Create(outer, fadeI, { Transparency = 1 }):Play() end
-				if inner and inner.Parent then TweenService:Create(inner, fadeI, { Transparency = 1 }):Play() end
-			end)
-		end
-
-		-- 6 мерцающих 3D-разрядов молний (Beam) от ног игрока
-		local allBeams = {}
-		local arcCol = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(168, 85, 247))
-		for b = 1, 6 do
-			local ang = (b / 6) * math.pi * 2 + (math.random() - 0.5) * 0.4
-			local bLen = 4.2 + math.random() * 2.4
-			local dir = (groundCF.LookVector * math.cos(ang) + groundCF.RightVector * math.sin(ang)).Unit
-			local prevAtt = nil
-			for seg = 0, 3 do
-				local frac = seg / 3
-				local jitter = (seg == 0) and Vector3.zero or Vector3.new((math.random() - 0.5) * 0.9, math.random(2, 16) * 0.1 * (1 - frac * 0.5), (math.random() - 0.5) * 0.9)
-				local ptPos = gPos + dir * (bLen * frac) + gNorm * (0.25 + math.sin(frac * math.pi) * 1.15) + jitter
-				local node = makeVolumePart("JLightning_" .. b .. "_" .. seg, Vector3.new(0.15, 0.15, 0.15), impactFolder)
-				node.CFrame = CFrame.new(ptPos)
-				local att = Instance.new("Attachment"); att.Parent = node
-				if prevAtt then
-					local bm = Instance.new("Beam")
-					bm.Attachment0 = prevAtt; bm.Attachment1 = att
-					bm.Width0 = 0.34 - frac * 0.18; bm.Width1 = 0.24 - frac * 0.16
-					bm.LightEmission = 1; bm.LightInfluence = 0; bm.FaceCamera = true; bm.Segments = 2
-					bm.Color = arcCol; bm.Transparency = NumberSequence.new(0.05)
-					bm.Parent = node
-					table.insert(allBeams, bm)
-				end
-				prevAtt = att
-			end
-		end
-		task.delay(0.10, function()
-			for _, bm in ipairs(allBeams) do
-				if bm and bm.Parent then bm.Transparency = NumberSequence.new(0.62) end
-			end
-		end)
-		task.delay(0.18, function()
-			for _, bm in ipairs(allBeams) do
-				if bm and bm.Parent then bm.Transparency = NumberSequence.new(0.18) end
-			end
-		end)
-		task.delay(0.26, function()
-			for _, bm in ipairs(allBeams) do
-				if bm and bm.Parent then bm.Transparency = NumberSequence.new(0.82) end
-			end
-		end)
-		task.delay(0.36, function()
-			for _, bm in ipairs(allBeams) do
-				if bm and bm.Parent then bm.Enabled = false end
-			end
-		end)
-		task.delay(1.05, function()
-			if impactFolder and impactFolder.Parent then impactFolder:Destroy() end
+		task.delay(0.72, function()
+			if ring and ring.Parent then ring:Destroy() end
 		end)
 	end
 
-	-- 8. DamageNumbers + HitParticles + KillBurst + HitSound + HitFlash (Игроки + TSB Dummies / NPC)
+	-- 8. DamageNumbers + HitParticles + KillBurst + HitSound + HitFlash + StreamMode
 	local activeHitParticles = {}
 	local activeDmgLabels = {}
+	local SoundService = game:GetService("SoundService")
+	local StarterGui = game:GetService("StarterGui")
 
-	local function playExtraSound(id, vol)
-		if not state.hitSound then return end
+	local HIT_SOUND_PACKS = {
+		bell    = { Hit = "rbxassetid://9126073001", Kill = "rbxassetid://9125485591", Vol = 0.85 },
+		bullet  = { Hit = "rbxassetid://9117399569", Kill = "rbxassetid://9118173988", Vol = 0.85 },
+		wood    = { Hit = "rbxassetid://9120888980", Kill = "rbxassetid://9113225986", Vol = 0.90 },
+		moan    = { Hit = "rbxassetid://9119446673", Kill = "rbxassetid://9114399356", Vol = 0.90 },
+		crystal = { Hit = "rbxassetid://9125530803", Kill = "rbxassetid://9114590297", Vol = 0.85 },
+		metal   = { Hit = "rbxassetid://9125672726", Kill = "rbxassetid://9125675123", Vol = 0.85 },
+	}
+
+	local function playPackSound(kind, overridePreset)
+		if not overridePreset and not state.hitSound then return end
+		local key = overridePreset or state.hitSoundPreset or "bell"
+		local pack = HIT_SOUND_PACKS[key] or HIT_SOUND_PACKS.bell
+		local id = (kind == "Kill") and pack.Kill or pack.Hit
 		pcall(function()
 			local s = Instance.new("Sound")
 			s.SoundId = id
-			s.Volume = vol or 0.75
-			s.Parent = game:GetService("SoundService")
+			s.Volume = pack.Vol or 0.85
+			s.Parent = SoundService
 			s:Play()
 			s.Ended:Connect(function() s:Destroy() end)
-			task.delay(2.5, function() if s and s.Parent then s:Destroy() end end)
+			task.delay(3.0, function() if s and s.Parent then s:Destroy() end end)
 		end)
+	end
+	nvExtra.playHitSoundPreview = function(presetKey)
+		playPackSound("Hit", presetKey)
 	end
 
 	local function spawnDamageNumber(pos, dmg)
@@ -5380,24 +5564,74 @@ do
 		})
 	end
 
-	local function spawnHitParticles(pos, count)
-		local glyph = (state.hitParticleStyle == "hearts" and "♥") or (state.hitParticleStyle == "cross" and "✦") or "★"
-		for _ = 1, (count or 10) do
+	local HIT_GLYPHS = {
+		stars = "★",
+		hearts = "♥",
+		cross = "✦",
+		bolts = "⚡",
+		skulls = "☠",
+		sparks = "❖",
+	}
+
+	local function spawnHitParticles(pos, count, sizeMult)
+		local glyph = HIT_GLYPHS[state.hitParticleStyle] or "★"
+		local sz = (state.hitParticleSize or 1.5) * (sizeMult or 1.0)
+		local px = math.clamp(math.floor(42 * sz), 22, 130)
+		local txtSz = math.clamp(math.floor(34 * sz), 16, 96)
+		local auraCol = FX.resolveAuraColor(os.clock())
+		for i = 1, (count or 12) do
 			local p = makeVolumePart("NullVisuals_HitP", Vector3.new(0.2, 0.2, 0.2), extraFolder)
 			p.CFrame = CFrame.new(pos)
 			local bb = Instance.new("BillboardGui")
-			bb.Size = UDim2.fromOffset(26, 26); bb.AlwaysOnTop = true; bb.Parent = p
+			bb.Size = UDim2.fromOffset(px, px); bb.AlwaysOnTop = true; bb.Parent = p
 			local lbl = Instance.new("TextLabel")
 			lbl.Size = UDim2.fromScale(1, 1); lbl.BackgroundTransparency = 1
-			lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 20
-			lbl.TextColor3 = (math.random() > 0.5) and NV_PURPLE or NV_PINK
+			lbl.Font = Enum.Font.GothamBlack; lbl.TextSize = txtSz
+			lbl.TextColor3 = (i % 3 == 0) and auraCol or ((i % 2 == 0) and NV_PINK or NV_PURPLE)
+			lbl.TextStrokeTransparency = 0.1; lbl.TextStrokeColor3 = Color3.new(0, 0, 0)
 			lbl.Text = glyph; lbl.Parent = bb
 			table.insert(activeHitParticles, {
 				Part = p, Label = lbl, Pos = pos,
-				Vel = Vector3.new((math.random() - 0.5) * 14, math.random(5, 13), (math.random() - 0.5) * 14),
-				Age = 0, Life = 0.6,
+				Vel = Vector3.new((math.random() - 0.5) * 16, math.random(6, 15), (math.random() - 0.5) * 16),
+				Age = 0, Life = 0.72,
 			})
 		end
+	end
+
+	local function spawnKillBurst(pos)
+		spawnHitParticles(pos, 26, 1.35)
+		local auraCol = FX.resolveAuraColor(os.clock())
+		local ring = Instance.new("Part")
+		ring.Size = Vector3.new(1.6, 0.05, 1.6)
+		ring.CFrame = CFrame.new(pos)
+		ring.Anchored = true; ring.CanCollide = false; ring.CanQuery = false; ring.CanTouch = false; ring.CastShadow = false
+		ring.Transparency = 1; ring.Parent = extraFolder
+		local pl = Instance.new("PointLight")
+		pl.Color = auraCol; pl.Brightness = 4.5; pl.Range = 20; pl.Parent = ring
+		TweenService:Create(pl, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0 }):Play()
+		local sGui = Instance.new("SurfaceGui"); sGui.Face = Enum.NormalId.Top; sGui.LightInfluence = 0; sGui.Brightness = 2.5
+		sGui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize; sGui.CanvasSize = Vector2.new(256, 256); sGui.Parent = ring
+		local frm = Instance.new("Frame"); frm.Size = UDim2.new(1, -24, 1, -24); frm.Position = UDim2.fromOffset(12, 12); frm.BackgroundTransparency = 1; frm.Parent = sGui
+		addCorner(frm, 999)
+		local st = addStroke(frm, 0.05, NV_PINK, 16)
+		TweenService:Create(ring, TweenInfo.new(0.55, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { Size = Vector3.new(12, 0.05, 12) }):Play()
+		TweenService:Create(st, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 1 }):Play()
+
+		local beam = Instance.new("Part")
+		beam.Shape = Enum.PartType.Cylinder
+		beam.Material = Enum.Material.Neon
+		beam.Color = auraCol
+		beam.Size = Vector3.new(18, 1.4, 1.4)
+		beam.CFrame = CFrame.new(pos + Vector3.new(0, 7, 0)) * CFrame.Angles(0, 0, math.pi * 0.5)
+		beam.Anchored = true; beam.CanCollide = false; beam.CanQuery = false; beam.CanTouch = false; beam.CastShadow = false
+		beam.Transparency = 0.25; beam.Parent = extraFolder
+		TweenService:Create(beam, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = Vector3.new(24, 3.6, 3.6), Transparency = 1,
+		}):Play()
+		task.delay(0.65, function()
+			if ring and ring.Parent then ring:Destroy() end
+			if beam and beam.Parent then beam:Destroy() end
+		end)
 	end
 
 	local function flashHitColor(char)
@@ -5424,29 +5658,45 @@ do
 		local hum = mdl:FindFirstChildOfClass("Humanoid")
 		if not hum or hookedHums[hum] then return end
 		hookedHums[hum] = true
+		local initRoot = getModelRoot(mdl)
+		local lastPos = initRoot and initRoot.Position or Vector3.zero
 		local lastHp = hum.Health
+		local killedFired = (lastHp <= 0)
+
+		local function triggerKill()
+			if killedFired then return end
+			killedFired = true
+			local r = getModelRoot(mdl)
+			local pos = (r and r.Position) or lastPos
+			local myRoot = localRig.Root
+			if myRoot and myRoot.Parent and (myRoot.Position - pos).Magnitude > 190 then return end
+			if state.killFx then spawnKillBurst(pos) end
+			playPackSound("Kill")
+		end
+
 		hum.HealthChanged:Connect(function(newHp)
 			if player.Character and mdl == player.Character then return end
+			local root = getModelRoot(mdl)
+			if root then lastPos = root.Position end
 			local diff = lastHp - newHp
 			lastHp = newHp
+			if newHp > 1 then killedFired = false end
 			if diff <= 0.1 then return end
-			local root = getModelRoot(mdl)
-			if not root then return end
+			local pos = (root and root.Position) or lastPos
 			local myRoot = localRig.Root
-			if myRoot and myRoot.Parent and (myRoot.Position - root.Position).Magnitude > 150 then return end
+			if myRoot and myRoot.Parent and (myRoot.Position - pos).Magnitude > 170 then return end
 			if state.hitFlash then flashHitColor(mdl) end
-			if state.dmgNumbers then spawnDamageNumber(root.Position, diff) end
-			if state.hitParticles then spawnHitParticles(root.Position, 10) end
-			playExtraSound("rbxassetid://160432334", 0.7)
+			if state.dmgNumbers then spawnDamageNumber(pos, diff) end
+			if state.hitParticles then spawnHitParticles(pos, 12) end
+			if newHp <= 0.05 then
+				triggerKill()
+			else
+				playPackSound("Hit")
+			end
 		end)
 		hum.Died:Connect(function()
 			if player.Character and mdl == player.Character then return end
-			local root = getModelRoot(mdl)
-			if not root then return end
-			local myRoot = localRig.Root
-			if myRoot and myRoot.Parent and (myRoot.Position - root.Position).Magnitude > 170 then return end
-			if state.killFx then spawnHitParticles(root.Position, 22) end
-			playExtraSound("rbxassetid://4590657391", 0.8)
+			triggerKill()
 		end)
 	end
 
@@ -5461,6 +5711,61 @@ do
 	for _, p in ipairs(Players:GetPlayers()) do hookPlayerEffects(p) end
 	Players.PlayerAdded:Connect(hookPlayerEffects)
 
+	local origHumDisplay = setmetatable({}, { __mode = "k" })
+	local origGuiTexts = setmetatable({}, { __mode = "k" })
+	local function escapePat(s)
+		return (s:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1"))
+	end
+	local function applyStreamToHum(hum, enable)
+		if not hum or not hum:IsA("Humanoid") then return end
+		if enable then
+			if origHumDisplay[hum] == nil then origHumDisplay[hum] = hum.DisplayDistanceType end
+			hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		elseif origHumDisplay[hum] ~= nil then
+			hum.DisplayDistanceType = origHumDisplay[hum]
+		end
+	end
+	local function applyStreamToGuiObj(obj, enable)
+		if not obj or obj:IsDescendantOf(screenGui) then return end
+		if not (obj:IsA("TextLabel") or obj:IsA("TextButton")) then return end
+		if enable then
+			local txt = obj.Text
+			if type(txt) ~= "string" or txt == "" then return end
+			local hasName = txt:find(player.Name, 1, true) ~= nil
+			local hasDisp = (player.DisplayName ~= "") and (txt:find(player.DisplayName, 1, true) ~= nil)
+			if hasName or hasDisp then
+				if origGuiTexts[obj] == nil then origGuiTexts[obj] = txt end
+				local masked = txt
+				if hasDisp then masked = masked:gsub(escapePat(player.DisplayName), "Hidden") end
+				if hasName then masked = masked:gsub(escapePat(player.Name), "Hidden") end
+				obj.Text = masked
+			end
+		elseif origGuiTexts[obj] ~= nil then
+			obj.Text = origGuiTexts[obj]
+		end
+	end
+
+	nvExtra.applyStreamMode = function(enable)
+		pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, not enable) end)
+		for _, inst in ipairs(Workspace:GetDescendants()) do
+			if inst:IsA("Humanoid") then applyStreamToHum(inst, enable) end
+		end
+		for _, inst in ipairs(playerGui:GetDescendants()) do
+			applyStreamToGuiObj(inst, enable)
+		end
+		if not enable then
+			table.clear(origHumDisplay)
+			table.clear(origGuiTexts)
+		end
+		refreshTabListRows()
+	end
+
+	playerGui.DescendantAdded:Connect(function(obj)
+		if state.streamMode then
+			task.defer(applyStreamToGuiObj, obj, true)
+		end
+	end)
+
 	-- Скан NPC / Dummies (TSB Workspace.Live и другие плейсы)
 	for _, d in ipairs(Workspace:GetDescendants()) do
 		if d:IsA("Humanoid") and d.Parent and d.Parent:IsA("Model") then
@@ -5469,7 +5774,10 @@ do
 	end
 	Workspace.DescendantAdded:Connect(function(obj)
 		if obj:IsA("Humanoid") and obj.Parent and obj.Parent:IsA("Model") then
-			task.defer(hookHumanoidModel, obj.Parent)
+			task.defer(function()
+				hookHumanoidModel(obj.Parent)
+				if state.streamMode then applyStreamToHum(obj, true) end
+			end)
 		end
 	end)
 
@@ -5484,6 +5792,7 @@ do
 			if state.jumpCircle and root then spawnJumpCircle(root.Position) end
 		end)
 		if state.miniChar then task.defer(function() nvExtra.applyMiniChar(true); rebuildCosmetics() end) end
+		if nvExtra.applySkinExtras then task.defer(nvExtra.applySkinExtras, char) end
 	end
 	if player.Character then task.spawn(bindLocalExtra, player.Character) end
 	nvExtra.onCharAdded = bindLocalExtra
@@ -5557,6 +5866,7 @@ do
 		nvExtra.applyMiniChar(false)
 		nvExtra.applyWorldShaders(false)
 		nvExtra.applyPurpleAmbience(false)
+		nvExtra.applyStreamMode(false)
 		if nvExtra.stopEmotes then nvExtra.stopEmotes() end
 	end
 
@@ -5648,6 +5958,7 @@ do
 				pt.Pos += pt.Vel * safeDt
 				pt.Part.CFrame = CFrame.new(pt.Pos)
 				pt.Label.TextTransparency = alpha
+				pt.Label.TextStrokeTransparency = 0.1 + alpha * 0.9
 			end
 		end
 	end
@@ -5983,7 +6294,7 @@ do
 		local arCard = U.makeCard(U.ColVisual, 68, 20)
 		local arTitle = Instance.new("TextLabel"); arTitle.Size = UDim2.new(1, -84, 0, 16); arTitle.Position = UDim2.fromOffset(12, 8); arTitle.BackgroundTransparency = 1; arTitle.TextXAlignment = Enum.TextXAlignment.Left; arTitle.TextColor3 = UI.Text; arTitle.Text = isRU and "Aspect Ratio (Растяг экрана)" or "Aspect Ratio"; U.regFont(arTitle, 11, true); arTitle.Parent = arCard
 		local arHolder = Instance.new("Frame"); arHolder.Size = UDim2.new(1, -24, 0, 30); arHolder.Position = UDim2.fromOffset(12, 28); arHolder.BackgroundTransparency = 1; arHolder.Parent = arCard
-		local arGrid = Instance.new("UIGridLayout"); arGrid.CellSize = UDim2.new(0.25, -5, 1, 0); arGrid.CellPadding = UDim2.fromOffset(6, 6); arGrid.Parent = arHolder
+		local arGrid = Instance.new("UIGridLayout"); arGrid.CellSize = UDim2.new(0.2, -5, 1, 0); arGrid.CellPadding = UDim2.fromOffset(6, 6); arGrid.Parent = arHolder
 		local arBtns = {}
 		refreshAr = function()
 			for k, inf in pairs(arBtns) do
@@ -5994,7 +6305,7 @@ do
 				inf.St.Transparency = act and 0.15 or 0.88
 			end
 		end
-		for _, k in ipairs({ "16:9", "16:10", "5:4", "4:3" }) do
+		for _, k in ipairs({ "16:9", "16:10", "5:4", "4:3", "Super" }) do
 			local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = k; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; U.regFont(b, 10, true); b.Parent = arHolder
 			addCorner(b, 10); local st = addStroke(b, 0.88); addBounce(b)
 			b.MouseButton1Click:Connect(function()
@@ -6008,12 +6319,12 @@ do
 		refreshAr()
 		Binds.Register({
 			Id = "aspect",
-			NameRu = "Растяг экрана (16:9 / 4:3)",
-			NameEn = "Aspect Ratio (4:3)",
+			NameRu = "Растяг экрана (16:9 / 4:3 / Super)",
+			NameEn = "Aspect Ratio (4:3 / Super)",
 			StateKey = "bindAspectKey",
 			IsOnFn = function() return state.aspectRatio ~= "16:9" end,
 			ToggleFn = function()
-				state.aspectRatio = (state.aspectRatio == "16:9") and "4:3" or "16:9"
+				state.aspectRatio = (state.aspectRatio == "16:9") and "4:3" or ((state.aspectRatio == "4:3") and "Super" or "16:9")
 				refreshAr()
 				Binds.Notify()
 			end,
@@ -6203,6 +6514,7 @@ do
 		["16:10"] = 0.88,
 		["5:4"]   = 0.78,
 		["4:3"]   = 0.68,
+		["Super"] = 0.52,
 	}
 
 	pcall(function() RunService:UnbindFromRenderStep("NullVisuals_AspectRatio") end)
