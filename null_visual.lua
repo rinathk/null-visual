@@ -47,6 +47,12 @@ NV.Orig.Water = {
 	WaterTransparency = terrain.WaterTransparency,
 }
 
+NV.Orig.Camera = {
+	CameraMode = player.CameraMode,
+	MinZoom = player.CameraMinZoomDistance,
+	MaxZoom = player.CameraMaxZoomDistance,
+}
+
 -- ==========================================
 -- КОНФИГ ПО УМОЛЧАНИЮ
 -- ==========================================
@@ -138,9 +144,11 @@ local DEFAULT_CONFIG = {
 	hudHotkeys = true,
 	toastEnabled = true,
 	bindInspectKey = Enum.KeyCode.F,
+	bindFpKey = Enum.KeyCode.G,
 	bindPointersKey = Enum.KeyCode.R,
 	bindAspectKey = Enum.KeyCode.Z,
 	bindFullBrightKey = Enum.KeyCode.B,
+	fpViewmodel = false,
 	espPointers = false,
 	shaderHands = false,
 	vmOffsetX = 0.0,
@@ -212,19 +220,19 @@ NV.Presets.NetFlags = {
 -- ==========================================
 local CosmeticAssets = {
 	Wings = {
-		angel    = { Id = 107745618362320, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.36, 1.12), R6Offset = CFrame.new(0, 0.46, 1.15), Scale = 1.45 },
-		demon    = { Id = 72470443560312,  Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.34, 1.10), R6Offset = CFrame.new(0, 0.44, 1.14), Scale = 1.42 },
-		cyber    = { Id = 132283991604541, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.34, 1.08), R6Offset = CFrame.new(0, 0.44, 1.12), Scale = 1.40 },
-		eclipse  = { Id = 18790395773,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.36, 1.12), R6Offset = CFrame.new(0, 0.46, 1.15), Scale = 1.45 },
-		astralis = { Id = 134917790080695, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.36, 1.12), R6Offset = CFrame.new(0, 0.46, 1.15), Scale = 1.45 },
-		spider   = { Id = 6741244059,      Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0, 0.24, 1.00), R6Offset = CFrame.new(0, 0.34, 1.04), Scale = 1.40 },
+		angel    = { Id = 107745618362320, Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.04, 0.18), Offset = CFrame.new(0, 0.36, 1.12), R6Offset = CFrame.new(0, 0.46, 1.15), Scale = 1.45 },
+		demon    = { Id = 72470443560312,  Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.04, 0.18), Offset = CFrame.new(0, 0.34, 1.10), R6Offset = CFrame.new(0, 0.44, 1.14), Scale = 1.42 },
+		cyber    = { Id = 132283991604541, Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.04, 0.18), Offset = CFrame.new(0, 0.34, 1.08), R6Offset = CFrame.new(0, 0.44, 1.12), Scale = 1.40 },
+		eclipse  = { Id = 18790395773,     Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.04, 0.18), Offset = CFrame.new(0, 0.36, 1.12), R6Offset = CFrame.new(0, 0.46, 1.15), Scale = 1.45 },
+		astralis = { Id = 134917790080695, Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.04, 0.18), Offset = CFrame.new(0, 0.36, 1.12), R6Offset = CFrame.new(0, 0.46, 1.15), Scale = 1.45 },
+		spider   = { Id = 6741244059,      Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.04, 0.18), Offset = CFrame.new(0, 0.24, 1.00), R6Offset = CFrame.new(0, 0.34, 1.04), Scale = 1.40 },
 	},
 	Hats = {
-		halo           = { Id = 124173946474858, Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.95, 0), Scale = 1.0, Spin = 1.1 },
-		blackhole_halo = { Id = 125297087736168, Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.95, 0), Scale = 1.0, Spin = 2.2 },
-		crown          = { Id = 128190249657146, Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.62, 0), Scale = 1.0 },
-		horns          = { Id = 18181093613,     Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.55, -0.1), Scale = 1.0 },
-		tophat         = { Id = 133328020172360, Bone = "Head", R6Bone = "Head", Offset = CFrame.new(0, 0.65, 0), Scale = 1.0 },
+		halo           = { Id = 124173946474858, Bone = "Head", R6Bone = "Head", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.12, 0), Offset = CFrame.new(0, 0.95, 0), Scale = 1.0, Spin = 1.1 },
+		blackhole_halo = { Id = 125297087736168, Bone = "Head", R6Bone = "Head", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.12, 0), Offset = CFrame.new(0, 0.95, 0), Scale = 1.0, Spin = 2.2 },
+		crown          = { Id = 128190249657146, Bone = "Head", R6Bone = "Head", UseAutoAttach = true, AutoOffset = CFrame.new(), Offset = CFrame.new(0, 0.62, 0), Scale = 1.0 },
+		horns          = { Id = 18181093613,     Bone = "Head", R6Bone = "Head", UseAutoAttach = true, AutoOffset = CFrame.new(), Offset = CFrame.new(0, 0.55, -0.1), Scale = 1.0 },
+		tophat         = { Id = 133328020172360, Bone = "Head", R6Bone = "Head", UseAutoAttach = true, AutoOffset = CFrame.new(), Offset = CFrame.new(0, 0.65, 0), Scale = 1.0 },
 	},
 	Shoulder = {
 		demon = { ProceduralOrb = true, Bone = "LeftUpperArm", R6Bone = "Left Arm", Offset = CFrame.new(-0.42, 0.92, 0.05), R6Offset = CFrame.new(-0.48, 1.05, 0.05), Scale = 1.0 },
@@ -233,19 +241,19 @@ local CosmeticAssets = {
 		dog = { Id = 139873216588067, Scale = 1.15 },
 	},
 	Back = {
-		scythe      = { Id = 15589171958,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.14, 0.22, 0.88) * CFrame.Angles(0, 0, math.rad(-38)), R6Offset = CFrame.new(0.14, 0.30, 0.90) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
-		angelscythe = { Id = 73313313433295,  Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.14, 0.22, 0.88) * CFrame.Angles(0, 0, math.rad(-38)), R6Offset = CFrame.new(0.14, 0.30, 0.90) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
-		katana      = { Id = 16524907739,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.18, 0.24, 0.92) * CFrame.Angles(math.rad(2), 0, math.rad(-48)), R6Offset = CFrame.new(0.18, 0.32, 0.94) * CFrame.Angles(math.rad(2), 0, math.rad(-48)), Scale = 1.05 },
-		greatsword  = { Id = 18219062830,     Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.10, 0.22, 0.90) * CFrame.Angles(0, 0, math.rad(-42)), R6Offset = CFrame.new(0.10, 0.30, 0.92) * CFrame.Angles(0, 0, math.rad(-42)), Scale = 1.0 },
-		rifle       = { Id = 127237945887338, Bone = "UpperTorso", R6Bone = "Torso", Offset = CFrame.new(0.06, 0.20, 0.90) * CFrame.Angles(0, 0, math.rad(-38)), R6Offset = CFrame.new(0.06, 0.28, 0.92) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
+		scythe      = { Id = 15589171958,     Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0, 0.10), Offset = CFrame.new(0.14, 0.22, 0.88) * CFrame.Angles(0, 0, math.rad(-38)), R6Offset = CFrame.new(0.14, 0.30, 0.90) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
+		angelscythe = { Id = 73313313433295,  Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0, 0.10), Offset = CFrame.new(0.14, 0.22, 0.88) * CFrame.Angles(0, 0, math.rad(-38)), R6Offset = CFrame.new(0.14, 0.30, 0.90) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
+		katana      = { Id = 16524907739,     Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0, 0.10), Offset = CFrame.new(0.18, 0.24, 0.92) * CFrame.Angles(math.rad(2), 0, math.rad(-48)), R6Offset = CFrame.new(0.18, 0.32, 0.94) * CFrame.Angles(math.rad(2), 0, math.rad(-48)), Scale = 1.05 },
+		greatsword  = { Id = 18219062830,     Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0, 0.10), Offset = CFrame.new(0.10, 0.22, 0.90) * CFrame.Angles(0, 0, math.rad(-42)), R6Offset = CFrame.new(0.10, 0.30, 0.92) * CFrame.Angles(0, 0, math.rad(-42)), Scale = 1.0 },
+		rifle       = { Id = 127237945887338, Bone = "UpperTorso", R6Bone = "Torso", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0, 0.10), Offset = CFrame.new(0.06, 0.20, 0.90) * CFrame.Angles(0, 0, math.rad(-38)), R6Offset = CFrame.new(0.06, 0.28, 0.92) * CFrame.Angles(0, 0, math.rad(-38)), Scale = 1.0 },
 	},
 	Hand = {
-		karambit    = { Id = 113965694376526, Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.14, -0.16, -0.46) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), R6Offset = CFrame.new(0.18, -1.02, -0.52) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), VmAngles = CFrame.Angles(math.rad(-14), math.rad(-155), math.rad(18)), Scale = 1.0, IsCSKnife = true, KnifeStyle = "karambit" },
-		butterfly   = { Id = 74868690845752,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.15, -0.16, -0.50) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), R6Offset = CFrame.new(0.18, -1.02, -0.56) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), VmAngles = CFrame.Angles(math.rad(-10), math.rad(-165), math.rad(10)), Scale = 1.0, Balisong = true, IsCSKnife = true, KnifeStyle = "butterfly" },
-		m9          = { Id = 13937231284,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.16, -0.16, -0.54) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), R6Offset = CFrame.new(0.20, -1.02, -0.60) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), VmAngles = CFrame.Angles(math.rad(-12), math.rad(-160), math.rad(8)),  Scale = 1.0, IsCSKnife = true, KnifeStyle = "m9" },
-		scythe      = { Id = 15589171958,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.20, -0.18, -0.60) * CFrame.Angles(math.rad(-76), 0, math.rad(-10)), R6Offset = CFrame.new(0.24, -1.04, -0.66) * CFrame.Angles(math.rad(-76), 0, math.rad(-10)), Scale = 1.0 },
-		angelscythe = { Id = 73313313433295,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.20, -0.18, -0.60) * CFrame.Angles(math.rad(-76), 0, math.rad(-10)), R6Offset = CFrame.new(0.24, -1.04, -0.66) * CFrame.Angles(math.rad(-76), 0, math.rad(-10)), Scale = 1.0 },
-		katana      = { Id = 16524907739,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.18, -0.16, -0.62) * CFrame.Angles(math.rad(-78), 0, math.rad(-10)), R6Offset = CFrame.new(0.22, -1.02, -0.68) * CFrame.Angles(math.rad(-78), 0, math.rad(-10)), Scale = 1.0 },
+		karambit    = { Id = 113965694376526, Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.14, -0.16, -0.46) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), R6Offset = CFrame.new(0.18, -1.02, -0.52) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), VmAngles = CFrame.Angles(math.rad(-14), math.rad(-155), math.rad(18)), Scale = 1.0, IsCSKnife = true, KnifeStyle = "karambit", CenterMesh = true },
+		butterfly   = { Id = 74868690845752,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.15, -0.16, -0.50) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), R6Offset = CFrame.new(0.18, -1.02, -0.56) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), VmAngles = CFrame.Angles(math.rad(-10), math.rad(-165), math.rad(10)), Scale = 1.0, Balisong = true, IsCSKnife = true, KnifeStyle = "butterfly", CenterMesh = true },
+		m9          = { Id = 13937231284,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.16, -0.16, -0.54) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), R6Offset = CFrame.new(0.20, -1.02, -0.60) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), VmAngles = CFrame.Angles(math.rad(-12), math.rad(-160), math.rad(8)),  Scale = 1.0, IsCSKnife = true, KnifeStyle = "m9", CenterMesh = true },
+		scythe      = { Id = 15589171958,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.20, -0.18, -0.60) * CFrame.Angles(math.rad(-76), 0, math.rad(-10)), R6Offset = CFrame.new(0.24, -1.04, -0.66) * CFrame.Angles(math.rad(-76), 0, math.rad(-10)), VmAngles = CFrame.Angles(math.rad(-14), math.rad(-155), math.rad(12)), Scale = 1.0, CenterMesh = true },
+		angelscythe = { Id = 73313313433295,  Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.20, -0.18, -0.60) * CFrame.Angles(math.rad(-76), 0, math.rad(-10)), R6Offset = CFrame.new(0.24, -1.04, -0.66) * CFrame.Angles(math.rad(-76), 0, math.rad(-10)), VmAngles = CFrame.Angles(math.rad(-14), math.rad(-155), math.rad(12)), Scale = 1.0, CenterMesh = true },
+		katana      = { Id = 16524907739,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.18, -0.16, -0.62) * CFrame.Angles(math.rad(-78), 0, math.rad(-10)), R6Offset = CFrame.new(0.22, -1.02, -0.68) * CFrame.Angles(math.rad(-78), 0, math.rad(-10)), VmAngles = CFrame.Angles(math.rad(-14), math.rad(-155), math.rad(12)), Scale = 1.0, CenterMesh = true },
 	},
 }
 
@@ -716,8 +724,8 @@ do
 		return obj
 	end
 
-	function AssetLoader.ExtractModel(obj, scaleFactor)
-		if not obj then return nil end
+	function AssetLoader.ExtractModel(obj, scaleFactor, centerMesh)
+		if not obj then return nil, nil end
 		local model = Instance.new("Model")
 		model.Name = "NullCosm_Model"
 		local parts = {}
@@ -755,7 +763,7 @@ do
 
 		if #parts == 0 then
 			model:Destroy()
-			return nil
+			return nil, nil
 		end
 		if not handle then
 			local maxVol = -1
@@ -766,6 +774,20 @@ do
 		end
 
 		local sc = scaleFactor or 1
+		local attachInfo = nil
+		for _, ch in ipairs(handle:GetChildren()) do
+			if ch:IsA("Attachment") then
+				local cf = ch.CFrame
+				attachInfo = {
+					Name = ch.Name,
+					CFrame = CFrame.new(cf.Position * sc) * (cf - cf.Position),
+				}
+				if ch.Name:match("Attachment$") then
+					break
+				end
+			end
+		end
+
 		local origin = handle.CFrame
 		for _, p in ipairs(parts) do
 			for _, ch in ipairs(p:GetChildren()) do
@@ -773,6 +795,11 @@ do
 					ch:Destroy()
 				elseif ch:IsA("SpecialMesh") then
 					ch.Scale *= sc
+					if centerMesh then
+						ch.Offset = Vector3.zero
+					else
+						ch.Offset *= sc
+					end
 				end
 			end
 			local rel = origin:ToObjectSpace(p.CFrame)
@@ -792,7 +819,7 @@ do
 		end
 
 		model.PrimaryPart = handle
-		return model
+		return model, attachInfo
 	end
 
 	function AssetLoader.StyleOutline(model, accent)
@@ -807,7 +834,7 @@ do
 		return hl
 	end
 
-	function AssetLoader.AttachMotor(model, targetBone, offsetCF, accent, addTrail, isDualWing, nameTag)
+	function AssetLoader.AttachMotor(model, targetBone, offsetCF, accent, addTrail, isDualWing, nameTag, c1CF)
 		local primary = model.PrimaryPart
 		if not primary or not targetBone or not targetBone.Parent then
 			model:Destroy()
@@ -819,8 +846,9 @@ do
 			if p:IsA("BasePart") then table.insert(allParts, p) end
 		end
 
+		local useC1 = c1CF or CFrame.new()
 		local baseOriginCF = primary.CFrame
-		local targetWorldBase = targetBone.CFrame * offsetCF
+		local targetWorldBase = targetBone.CFrame * offsetCF * useC1:Inverse()
 		local function weldTo(rootPart, childPart)
 			if not rootPart or not childPart or rootPart == childPart then return end
 			local wc = Instance.new("WeldConstraint")
@@ -871,11 +899,11 @@ do
 
 				local mL = Instance.new("Motor6D")
 				mL.Name = "NullCosm_WingL"
-				mL.Part0 = targetBone; mL.Part1 = rootL; mL.C0 = offsetCF * relL; mL.C1 = CFrame.new(); mL.Parent = rootL
+				mL.Part0 = targetBone; mL.Part1 = rootL; mL.C0 = offsetCF; mL.C1 = relL:Inverse() * useC1; mL.Parent = rootL
 
 				local mR = Instance.new("Motor6D")
 				mR.Name = "NullCosm_WingR"
-				mR.Part0 = targetBone; mR.Part1 = rootR; mR.C0 = offsetCF * relR; mR.C1 = CFrame.new(); mR.Parent = rootR
+				mR.Part0 = targetBone; mR.Part1 = rootR; mR.C0 = offsetCF; mR.C1 = relR:Inverse() * useC1; mR.Parent = rootR
 
 				local mCenter = nil
 				if #centerParts > 0 then
@@ -884,7 +912,7 @@ do
 					for _, p in ipairs(centerParts) do weldTo(rootC, p) end
 					mCenter = Instance.new("Motor6D")
 					mCenter.Name = "NullCosm_WingCenter"
-					mCenter.Part0 = targetBone; mCenter.Part1 = rootC; mCenter.C0 = offsetCF * relC; mCenter.C1 = CFrame.new(); mCenter.Parent = rootC
+					mCenter.Part0 = targetBone; mCenter.Part1 = rootC; mCenter.C0 = offsetCF; mCenter.C1 = relC:Inverse() * useC1; mCenter.Parent = rootC
 				end
 
 				mainMotor = mL
@@ -897,7 +925,7 @@ do
 				model.Parent = cosmFolder
 				local m = Instance.new("Motor6D")
 				m.Name = "NullCosm_" .. (nameTag or "Wings")
-				m.Part0 = targetBone; m.Part1 = primary; m.C0 = offsetCF; m.C1 = CFrame.new(); m.Parent = primary
+				m.Part0 = targetBone; m.Part1 = primary; m.C0 = offsetCF; m.C1 = useC1; m.Parent = primary
 				mainMotor = m
 				wingMode = "single"
 				local spanX = math.max(primary.Size.X * 0.42, 1.4)
@@ -910,7 +938,7 @@ do
 
 			local m = Instance.new("Motor6D")
 			m.Name = "NullCosm_" .. (nameTag or "Joint")
-			m.Part0 = targetBone; m.Part1 = primary; m.C0 = offsetCF; m.C1 = CFrame.new()
+			m.Part0 = targetBone; m.Part1 = primary; m.C0 = offsetCF; m.C1 = useC1
 			m.Parent = primary
 			mainMotor = m
 		end
@@ -975,12 +1003,117 @@ do
 			WingMode = wingMode,
 			WingMotors = wingMotors,
 			BaseC0 = offsetCF,
+			BaseC1 = useC1,
 			Highlight = hl,
 			Trail = tr,
 			WingEmitter = wingEmitter,
 			WingTrails = wingTrails,
 			InFirstPerson = false,
 		}
+	end
+
+	-- 1st-Person CS ViewModel Right Arm (рендерится в FX.visualFolder, не скрывается Roblox)
+	local vmArmMdl = Instance.new("Model")
+	vmArmMdl.Name = "NullVisuals_VmArm"
+	vmArmMdl.Parent = NV.FX.visualFolder
+
+	local function makeVmPart(pName, col)
+		local p = Instance.new("Part")
+		p.Name = pName
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = col
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Transparency = 1
+		p.CFrame = CFrame.new(0, -10000, 0)
+		p.Parent = vmArmMdl
+		return p
+	end
+
+	local vmHand = makeVmPart("VmHand", Color3.fromRGB(40, 36, 52))
+	local vmCuff = makeVmPart("VmCuff", BRAND_PURPLE)
+	local vmSleeve = makeVmPart("VmSleeve", Color3.fromRGB(22, 20, 32))
+	local vmArmVisible = false
+
+	Cosm.VmArm = {
+		Model = vmArmMdl,
+		Hand = vmHand,
+		Cuff = vmCuff,
+		Sleeve = vmSleeve,
+	}
+
+	function Cosm.updateVmArm(visible, anchorCF, sc, accent)
+		if not visible or not anchorCF then
+			if vmArmVisible then
+				vmArmVisible = false
+				vmHand.Transparency = 1; vmCuff.Transparency = 1; vmSleeve.Transparency = 1
+				vmHand.CFrame = CFrame.new(0, -10000, 0)
+				vmCuff.CFrame = CFrame.new(0, -10000, 0)
+				vmSleeve.CFrame = CFrame.new(0, -10000, 0)
+			end
+			return
+		end
+		vmArmVisible = true
+		local s = sc or 1.0
+		local col = accent or BRAND_PURPLE
+		vmHand.Size = Vector3.new(0.36, 0.34, 0.50) * s
+		vmCuff.Size = Vector3.new(0.42, 0.40, 0.08) * s
+		vmSleeve.Size = Vector3.new(0.40, 0.38, 1.32) * s
+
+		local handCF = anchorCF * CFrame.new(0.08 * s, -0.14 * s, 0.24 * s) * CFrame.Angles(math.rad(-10), math.rad(14), math.rad(-10))
+		vmHand.CFrame = handCF
+		vmCuff.CFrame = handCF * CFrame.new(0, 0, 0.28 * s)
+		vmSleeve.CFrame = handCF * CFrame.new(0.06 * s, -0.06 * s, 0.96 * s) * CFrame.Angles(math.rad(-6), math.rad(8), 0)
+
+		if state.shaderHands then
+			vmHand.Material = Enum.Material.ForceField
+			vmSleeve.Material = Enum.Material.ForceField
+			vmCuff.Material = Enum.Material.Neon
+			vmHand.Color = col
+			vmSleeve.Color = col
+			vmCuff.Color = Color3.new(1, 1, 1)
+			vmHand.Transparency = 0.15
+			vmCuff.Transparency = 0.05
+			vmSleeve.Transparency = 0.18
+		else
+			vmHand.Material = Enum.Material.SmoothPlastic
+			vmSleeve.Material = Enum.Material.SmoothPlastic
+			vmCuff.Material = Enum.Material.Neon
+			vmHand.Color = Color3.fromRGB(40, 36, 52)
+			vmSleeve.Color = Color3.fromRGB(22, 20, 32)
+			vmCuff.Color = col
+			vmHand.Transparency = 0
+			vmCuff.Transparency = 0
+			vmSleeve.Transparency = 0
+		end
+	end
+
+	function Cosm.setFirstPerson(enable)
+		state.fpViewmodel = (enable == true)
+		if state.fpViewmodel then
+			pcall(function()
+				player.CameraMinZoomDistance = 0.5
+				player.CameraMaxZoomDistance = 0.5
+			end)
+			if state.cosmHand == "none" then
+				state.cosmHand = "karambit"
+				Cosm.rebuild()
+			elseif Cosm.Slots.Hand then
+				Cosm.DrawTimer = 0.55
+			end
+		else
+			pcall(function()
+				if NV.Orig.Camera then
+					player.CameraMinZoomDistance = NV.Orig.Camera.MinZoom
+					player.CameraMaxZoomDistance = NV.Orig.Camera.MaxZoom
+					player.CameraMode = NV.Orig.Camera.CameraMode
+				end
+			end)
+			Cosm.updateVmArm(false)
+		end
 	end
 
 	local function clearCosmSlot(slotName)
@@ -1091,14 +1224,28 @@ do
 					if raw then raw:Destroy() end
 					return
 				end
-				local model = AssetLoader.ExtractModel(raw, baseScale * (cfg.Scale or 1.0))
+				local model, attachInfo = AssetLoader.ExtractModel(raw, baseScale * (cfg.Scale or 1.0), cfg.CenterMesh)
 				if not model then return end
 				if myGen ~= cosmBuildGen or not targetBone.Parent then
 					model:Destroy(); return
 				end
-				local off = (isR6 and cfg.R6Offset) and cfg.R6Offset or cfg.Offset
-				local scaledOff = CFrame.new(off.Position * baseScale) * (off - off.Position)
-				local slot = AssetLoader.AttachMotor(model, targetBone, scaledOff, resolveCosmColor(os.clock()), addTrail, isWing, slotKey)
+				local attachBone = targetBone
+				local motorC0, motorC1
+				if cfg.UseAutoAttach and attachInfo then
+					local charAtt = targetBone:FindFirstChild(attachInfo.Name) or char:FindFirstChild(attachInfo.Name, true)
+					if charAtt and charAtt:IsA("Attachment") and charAtt.Parent and charAtt.Parent:IsA("BasePart") then
+						attachBone = charAtt.Parent
+						local autoOff = cfg.AutoOffset or CFrame.new()
+						motorC0 = charAtt.CFrame * CFrame.new(autoOff.Position * baseScale) * (autoOff - autoOff.Position)
+						motorC1 = attachInfo.CFrame
+					end
+				end
+				if not motorC0 then
+					local off = (isR6 and cfg.R6Offset) and cfg.R6Offset or cfg.Offset
+					motorC0 = CFrame.new(off.Position * baseScale) * (off - off.Position)
+					motorC1 = CFrame.new()
+				end
+				local slot = AssetLoader.AttachMotor(model, attachBone, motorC0, resolveCosmColor(os.clock()), addTrail, isWing, slotKey, motorC1)
 				if slot then
 					slot.Config = cfg
 					Cosm.Slots[slotKey] = slot
@@ -2098,7 +2245,7 @@ uiRefs.cosmHandButtons = makeCosmSelectorCard(5, "cHandTitle", {
 	{ Key = "katana", Loc = "cKatana" },
 }, 4, function(v) state.cosmHand = v end)
 
-local cosmActCard = makeCard(colCosm, 48, 6)
+local cosmActCard = makeCard(colCosm, 48, 7)
 local caHolder = Instance.new("Frame"); caHolder.Size = UDim2.new(1, -24, 0, 30); caHolder.Position = UDim2.fromOffset(12, 9); caHolder.BackgroundTransparency = 1; caHolder.Parent = cosmActCard
 local caGrid = Instance.new("UIGridLayout"); caGrid.CellSize = UDim2.new(0.5, -4, 1, 0); caGrid.CellPadding = UDim2.fromOffset(8, 0); caGrid.Parent = caHolder
 
@@ -2116,16 +2263,17 @@ cClearBtn.MouseButton1Click:Connect(function()
 	state.cosmWings = "none"; state.cosmHat = "none"; state.cosmBack = "none"; state.cosmHand = "none"; state.cosmShoulder = "none"; state.cosmAutoSpin = false
 	NV.Cosm.InspectTimer = 0; NV.Cosm.SwingTimer = 0; NV.Cosm.HeavySwingTimer = 0; NV.Cosm.DrawTimer = 0
 	nvExtra.KnifeArmPose = nil
+	if NV.Cosm.setFirstPerson then NV.Cosm.setFirstPerson(false) end
 	rebuildCosmetics(); applyAllVisuals(); refreshUI()
 end)
 
-makeToggleRowCard(colCosm, 7, "cAutoSpinTitle", "cAutoSpinSub", function() return state.cosmAutoSpin end, function(v) state.cosmAutoSpin = v end)
-makeToggleRowCard(colCosm, 7.5, "cWingGlowTitle", "cWingGlowSub", function() return state.cosmWingGlow end, function(v)
+makeToggleRowCard(colCosm, 8, "cAutoSpinTitle", "cAutoSpinSub", function() return state.cosmAutoSpin end, function(v) state.cosmAutoSpin = v end)
+makeToggleRowCard(colCosm, 9, "cWingGlowTitle", "cWingGlowSub", function() return state.cosmWingGlow end, function(v)
 	state.cosmWingGlow = v
 	if NV.Cosm.applyWingGlow then NV.Cosm.applyWingGlow() end
 end)
 
-local cosmStyleCard = makeCard(colCosm, 174, 8)
+local cosmStyleCard = makeCard(colCosm, 174, 10)
 local ccHdr = Instance.new("TextLabel"); ccHdr.Size = UDim2.new(1, -24, 0, 16); ccHdr.Position = UDim2.fromOffset(12, 8); ccHdr.BackgroundTransparency = 1; ccHdr.TextXAlignment = Enum.TextXAlignment.Left; ccHdr.TextColor3 = UI.Muted; regFont(ccHdr, 9, true); regLoc(ccHdr, "cColorTitle"); ccHdr.Parent = cosmStyleCard
 
 local ccHolder = Instance.new("Frame"); ccHolder.Size = UDim2.new(1, -24, 0, 44); ccHolder.Position = UDim2.fromOffset(12, 28); ccHolder.BackgroundTransparency = 1; ccHolder.Parent = cosmStyleCard
@@ -2148,12 +2296,12 @@ attachSlider(cosmStyleCard, 108, 0.6, 1.6, function() return state.cosmScale end
 local cspTitle = Instance.new("TextLabel"); cspTitle.Size = UDim2.new(0.65, 0, 0, 18); cspTitle.Position = UDim2.fromOffset(12, 126); cspTitle.BackgroundTransparency = 1; cspTitle.TextXAlignment = Enum.TextXAlignment.Left; cspTitle.TextColor3 = UI.Text; regFont(cspTitle, 11, true); regLoc(cspTitle, "cSpinSpeedTitle"); cspTitle.Parent = cosmStyleCard
 local cspVal = Instance.new("TextLabel"); cspVal.Size = UDim2.fromOffset(52, 18); cspVal.Position = UDim2.new(1, -64, 0, 126); cspVal.BackgroundColor3 = UI.SubCardBg; cspVal.TextColor3 = WEATHER_META[state.weather].Accent; cspVal.Font = Enum.Font.Code; cspVal.TextSize = 10; cspVal.BorderSizePixel = 0; cspVal.Parent = cosmStyleCard; addCorner(cspVal, 8); table.insert(accentElements, { Obj = cspVal, Prop = "TextColor3" })
 attachSlider(cosmStyleCard, 152, 0.4, 3.0, function() return state.cosmSpinSpeed end, function(v) return string.format("%.1fx", v) end, function(v) state.cosmSpinSpeed = v end, cspVal)
-makeToggleRowCard(colCosm, 9, "miniCharTitle", "miniCharSub", function() return state.miniChar end, function(v)
+makeToggleRowCard(colCosm, 11, "miniCharTitle", "miniCharSub", function() return state.miniChar end, function(v)
 	state.miniChar = v
 	if nvExtra.applyMiniChar then nvExtra.applyMiniChar(v) end
 	rebuildCosmetics()
 end)
-makeToggleRowCard(colCosm, 10, "petDogTitle", "petDogSub", function() return state.petDog end, function(v)
+makeToggleRowCard(colCosm, 12, "petDogTitle", "petDogSub", function() return state.petDog end, function(v)
 	state.petDog = v
 	if nvExtra.rebuildPetDog then nvExtra.rebuildPetDog(v) end
 end)
@@ -3080,8 +3228,21 @@ do
 				local armSmooth = 1 - math.exp(-18 * safeDt)
 				C.CurHandCF = (C.CurHandCF or CFrame.new()):Lerp(animCF, armSmooth)
 
+				local armVmGoal = CFrame.new()
+				if C.HeavySwingTimer > 0 then
+					armVmGoal = CFrame.new(0, -0.02, -0.14) * CFrame.Angles(math.rad(-10), 0, math.rad(12))
+				elseif C.SwingTimer > 0 then
+					armVmGoal = CFrame.new(-0.04, 0, -0.10) * CFrame.Angles(math.rad(-12), math.rad(8), math.rad(10))
+				elseif C.InspectTimer > 0 then
+					armVmGoal = CFrame.new(0, 0.04, -0.04) * CFrame.Angles(math.rad(6), math.rad(6), math.rad(-5))
+				elseif C.DrawTimer > 0 then
+					armVmGoal = CFrame.new(0, -0.04, 0.06) * CFrame.Angles(math.rad(8), 0, math.rad(-6))
+				end
+				C.CurArmVM = (C.CurArmVM or CFrame.new()):Lerp(armVmGoal, armSmooth)
+
 				local head = localRig.Head
-				local isFirstPerson = isCS and head and head.Parent and ((camera.CFrame.Position - head.Position).Magnitude < 1.8)
+				local camCF = CFrame.lookAt(camera.CFrame.Position, camera.CFrame.Position + camera.CFrame.LookVector)
+				local isFirstPerson = (state.fpViewmodel == true) or (isCS and head and head.Parent and ((camCF.Position - head.Position).Magnitude < 1.8))
 				if isFirstPerson and handSlot.Primary and handSlot.Primary.Parent then
 					if not handSlot.InFirstPerson then
 						handSlot.InFirstPerson = true
@@ -3104,13 +3265,19 @@ do
 					local bobCF = CFrame.new(bobX, bobY, 0) * CFrame.Angles(0, 0, math.cos(C.VmBobPhase * 0.5) * math.rad(1.8) * C.VmBobAmp)
 
 					local vmBase = (cfg and cfg.VmAngles) or CFrame.Angles(math.rad(-12), math.rad(-160), math.rad(10))
-					handSlot.Primary.CFrame = camera.CFrame * CFrame.new(0.65 + (state.vmOffsetX or 0), -0.58 + (state.vmOffsetY or 0), -1.25 + (state.vmOffsetZ or 0)) * vmBase * swayCF * bobCF * C.CurHandCF
+					local anchorCF = camCF * CFrame.new(0.56 + (state.vmOffsetX or 0), -0.50 + (state.vmOffsetY or 0), -1.55 + (state.vmOffsetZ or 0)) * swayCF * bobCF
+					handSlot.Primary.CFrame = anchorCF * vmBase * C.CurHandCF
+					C.updateVmArm(true, anchorCF * C.CurArmVM, state.vmScale or 1.0, C.LastAccent or BRAND_PURPLE)
 					nvExtra.KnifeArmPose = nil
 				else
+					C.updateVmArm(false)
 					if handSlot.InFirstPerson and handSlot.Primary and handSlot.Primary.Parent then
 						handSlot.InFirstPerson = false
 						handSlot.Primary.Anchored = false
 						handSlot.Motor.Enabled = true
+					end
+					if handSlot.BaseC0 then
+						handSlot.Motor.C0 = handSlot.BaseC0 * CFrame.new(state.vmOffsetX or 0, state.vmOffsetY or 0, state.vmOffsetZ or 0)
 					end
 					handSlot.Motor.Transform = C.CurHandCF
 					nvExtra.KnifeArmPose = armPose
@@ -3119,10 +3286,12 @@ do
 					handSlot.Trail.Enabled = spinOn or (C.InspectTimer > 0) or (C.SwingTimer > 0) or (C.HeavySwingTimer > 0) or (C.DrawTimer > 0)
 				end
 			else
+				C.updateVmArm(false)
 				nvExtra.KnifeArmPose = nil
 				C.CurHandCF = CFrame.new()
 			end
 		else
+			C.updateVmArm(false)
 			nvExtra.KnifeArmPose = nil
 		end
 
@@ -3317,7 +3486,7 @@ do
 		rbx3       = "rbxassetid://507777268",
 	}
 
-	local emoteCard = makeCard(colCosm, 214, 11)
+	local emoteCard = makeCard(colCosm, 214, 13)
 	local emTitle = Instance.new("TextLabel")
 	emTitle.Size = UDim2.new(1, -24, 0, 16); emTitle.Position = UDim2.fromOffset(12, 8)
 	emTitle.BackgroundTransparency = 1; emTitle.TextXAlignment = Enum.TextXAlignment.Left; emTitle.TextColor3 = UI.Text
@@ -4166,6 +4335,7 @@ do
 	local FX = NV.FX
 	local C = NV.Cosm
 	local E = NV.ESP
+	local GuiService = game:GetService("GuiService")
 	local screenGui = U.ScreenGui
 	local visualFolder = FX.visualFolder
 	local makeVolumePart = FX.makeVolumePart
@@ -4179,9 +4349,11 @@ do
 		hudHotkeys = true,
 		toastEnabled = true,
 		bindInspectKey = Enum.KeyCode.F,
+		bindFpKey = Enum.KeyCode.G,
 		bindPointersKey = Enum.KeyCode.R,
 		bindAspectKey = Enum.KeyCode.Z,
 		bindFullBrightKey = Enum.KeyCode.B,
+		fpViewmodel = false,
 		espPointers = false,
 		shaderHands = false,
 		vmOffsetX = 0.0,
@@ -4328,6 +4500,9 @@ do
 		local activeList = {
 			{ Name = "Menu", Key = "M" },
 		}
+		if state.fpViewmodel then
+			table.insert(activeList, { Name = "1st Person", Key = state.bindFpKey.Name })
+		end
 		if state.cosmHand ~= "none" then
 			table.insert(activeList, { Name = "Inspect", Key = state.bindInspectKey.Name })
 		end
@@ -4434,13 +4609,29 @@ do
 	handShaderHl.Enabled = false
 	handShaderHl.Parent = deltaFolder
 
+	local armShaderHl = Instance.new("Highlight")
+	armShaderHl.Name = "NullVisuals_ShaderArm"
+	armShaderHl.DepthMode = Enum.HighlightDepthMode.Occluded
+	armShaderHl.FillColor = DELTA_PURPLE
+	armShaderHl.OutlineColor = DELTA_PINK
+	armShaderHl.FillTransparency = 0.45
+	armShaderHl.OutlineTransparency = 0.15
+	armShaderHl.Enabled = false
+	armShaderHl.Parent = deltaFolder
+
 	local function applyFullBright(enable)
 		if enable then
+			Lighting.ClockTime = 14
 			Lighting.Ambient = Color3.fromRGB(255, 255, 255)
 			Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
-			Lighting.Brightness = 2.2
+			Lighting.Brightness = 2.4
+			Lighting.ExposureCompensation = 0.25
 			Lighting.GlobalShadows = false
 			Lighting.FogEnd = 100000
+			if FX.atmosphere then
+				FX.atmosphere.Density = 0
+				FX.atmosphere.Haze = 0
+			end
 		else
 			Lighting.GlobalShadows = state.fpsNoShadows and false or NV.Orig.Lighting.GlobalShadows
 			FX.applyAllVisuals()
@@ -4500,7 +4691,7 @@ do
 	Workspace.DescendantAdded:Connect(function(obj)
 		if not state.predictions then return end
 		if not obj:IsA("BasePart") or obj:IsDescendantOf(visualFolder) then return end
-		task.defer(function()
+		task.delay(0.03, function()
 			if not obj or not obj.Parent or obj.Anchored then return end
 			if obj.AssemblyLinearVelocity.Magnitude < 25 then return end
 			local mdl = obj:FindFirstAncestorOfClass("Model")
@@ -4557,9 +4748,29 @@ do
 	-- Вкладка ESP: Pointers
 	addSimpleToggle(U.ColEsp, 25, isRU and "Pointers (Стрелки-радар)" or "Pointers", isRU and "Неоновые стрелки вокруг прицела к игрокам" or "Radar arrows around crosshair", function() return state.espPointers end, function(v) state.espPointers = v end)
 
-	-- Вкладка Косметика: Shader Hands + ViewModel X/Y/Z/Scale
+	-- Вкладка Косметика: Кнопка 1-го лица CS + Shader Hands + ViewModel X/Y/Z/Scale
 	do
-		addSimpleToggle(U.ColCosm, 20, isRU and "Shader Hands (Шейдер рук)" or "Shader Hands", isRU and "Переливающийся неоновый шейдер на оружии/руках" or "Neon glass shader on weapon & arms", function() return state.shaderHands end, function(v) state.shaderHands = v; handShaderHl.Enabled = v end)
+		addSimpleToggle(
+			U.ColCosm,
+			6,
+			isRU and "1-е лицо • CS Ножи [G]" or "1st Person • CS Knives [G]",
+			isRU and "Включает камеру от 1-го лица + руку с ножом (осмотр F)" or "Forces 1st-person CS viewmodel arm & knife (F to inspect)",
+			function() return state.fpViewmodel end,
+			function(v)
+				if C.setFirstPerson then C.setFirstPerson(v) end
+				if U.refreshUI then U.refreshUI() end
+			end
+		)
+
+		addSimpleToggle(U.ColCosm, 20, isRU and "Shader Hands (Шейдер рук)" or "Shader Hands", isRU and "Переливающийся неоновый шейдер на оружии/руках" or "Neon glass shader on weapon & arms", function() return state.shaderHands end, function(v)
+			state.shaderHands = v
+			handShaderHl.Enabled = v
+			if not v then
+				armShaderHl.Enabled = false
+				local hSlot = C.Slots and C.Slots.Hand
+				if hSlot and hSlot.Highlight then hSlot.Highlight.Enabled = true end
+			end
+		end)
 
 		local vmCard = U.makeCard(U.ColCosm, 196, 21)
 		local vmHdr = Instance.new("TextLabel"); vmHdr.Size = UDim2.new(1, -24, 0, 16); vmHdr.Position = UDim2.fromOffset(12, 8); vmHdr.BackgroundTransparency = 1; vmHdr.TextXAlignment = Enum.TextXAlignment.Left; vmHdr.TextColor3 = UI.Muted; vmHdr.Text = isRU and "VIEWMODEL • ПОЗИЦИЯ ОТ 1-ГО ЛИЦА" or "VIEWMODEL • FIRST-PERSON OFFSET"; U.regFont(vmHdr, 9, true); vmHdr.Parent = vmCard
@@ -4582,10 +4793,10 @@ do
 		addSimpleToggle(U.ColMisc, 20, isRU and "Виджет активных биндов" or "Active Keybinds HUD", isRU and "Панель включённых функций с клавишами слева" or "Left HUD with active keybinds", function() return state.hudHotkeys end, function(v) state.hudHotkeys = v end)
 		addSimpleToggle(U.ColMisc, 21, isRU and "Тост-уведомления" or "Toast Notifications", isRU and "Всплывающие плашки при переключении функций" or "Slide-in status popups", function() return state.toastEnabled end, function(v) state.toastEnabled = v end)
 
-		local kbCard = U.makeCard(U.ColMisc, 72, 22)
+		local kbCard = U.makeCard(U.ColMisc, 104, 22)
 		local kbHdr = Instance.new("TextLabel"); kbHdr.Size = UDim2.new(1, -24, 0, 16); kbHdr.Position = UDim2.fromOffset(12, 8); kbHdr.BackgroundTransparency = 1; kbHdr.TextXAlignment = Enum.TextXAlignment.Left; kbHdr.TextColor3 = UI.Muted; kbHdr.Text = isRU and "БИНДЫ ФУНКЦИЙ (КЛИК -> КЛАВИША)" or "MODULE KEYBINDS"; U.regFont(kbHdr, 9, true); kbHdr.Parent = kbCard
-		local kbHolder = Instance.new("Frame"); kbHolder.Size = UDim2.new(1, -24, 0, 30); kbHolder.Position = UDim2.fromOffset(12, 28); kbHolder.BackgroundTransparency = 1; kbHolder.Parent = kbCard
-		local kbGrid = Instance.new("UIGridLayout"); kbGrid.CellSize = UDim2.new(0.25, -5, 1, 0); kbGrid.CellPadding = UDim2.fromOffset(6, 0); kbGrid.Parent = kbHolder
+		local kbHolder = Instance.new("Frame"); kbHolder.Size = UDim2.new(1, -24, 0, 62); kbHolder.Position = UDim2.fromOffset(12, 28); kbHolder.BackgroundTransparency = 1; kbHolder.Parent = kbCard
+		local kbGrid = Instance.new("UIGridLayout"); kbGrid.CellSize = UDim2.new(0.333, -5, 0, 28); kbGrid.CellPadding = UDim2.fromOffset(6, 6); kbGrid.Parent = kbHolder
 
 		local bindTarget = nil
 		local bindBtns = {}
@@ -4597,6 +4808,7 @@ do
 
 		for _, item in ipairs({
 			{ Id = "inspect",  Prefix = "Inspect",  StateKey = "bindInspectKey" },
+			{ Id = "fp",       Prefix = "1stP",     StateKey = "bindFpKey" },
 			{ Id = "pointers", Prefix = "Pointers", StateKey = "bindPointersKey" },
 			{ Id = "aspect",   Prefix = "Aspect",   StateKey = "bindAspectKey" },
 			{ Id = "fb",       Prefix = "Bright",   StateKey = "bindFullBrightKey" },
@@ -4620,7 +4832,11 @@ do
 				return
 			end
 			if gp then return end
-			if input.KeyCode == state.bindPointersKey then
+			if input.KeyCode == state.bindFpKey then
+				if C.setFirstPerson then C.setFirstPerson(not state.fpViewmodel) end
+				if U.refreshUI then U.refreshUI() end
+				notifyToast(isRU and "1-е лицо CS" or "1st Person CS", state.fpViewmodel)
+			elseif input.KeyCode == state.bindPointersKey then
 				state.espPointers = not state.espPointers
 				if U.refreshUI then U.refreshUI() end
 				notifyToast("Pointers", state.espPointers)
@@ -4640,24 +4856,28 @@ do
 	-- G. Aspect Ratio + Шаг обновлений (вызывается из единого RenderStepped)
 	local ASPECT_SCALE = {
 		["16:9"]  = 1.0,
-		["16:10"] = 0.90,
+		["16:10"] = 0.88,
 		["5:4"]   = 0.78,
-		["4:3"]   = 0.75,
+		["4:3"]   = 0.68,
 	}
 
 	pcall(function() RunService:UnbindFromRenderStep("NullVisuals_AspectRatio") end)
-	RunService:BindToRenderStep("NullVisuals_AspectRatio", Enum.RenderPriority.Camera.Value + 5, function()
+	RunService:BindToRenderStep("NullVisuals_AspectRatio", Enum.RenderPriority.Last.Value, function()
 		local cam = Workspace.CurrentCamera
 		if not cam then return end
-		local sx = ASPECT_SCALE[state.aspectRatio] or 1.0
-		if sx ~= 1.0 then
-			cam.CFrame = cam.CFrame * CFrame.new(0, 0, 0, sx, 0, 0, 0, 1, 0, 0, 0, 1)
+		local sy = ASPECT_SCALE[state.aspectRatio] or 1.0
+		if sy ~= 1.0 then
+			cam.CFrame = cam.CFrame * CFrame.new(0, 0, 0, 1, 0, 0, 0, sy, 0, 0, 0, 1)
 		end
 	end)
 
 	nvExtra.resetDelta = function()
 		clearInvisibles()
 		handShaderHl.Enabled = false
+		armShaderHl.Enabled = false
+		local hSlot = C.Slots and C.Slots.Hand
+		if hSlot and hSlot.Highlight then hSlot.Highlight.Enabled = true end
+		if C.setFirstPerson then C.setFirstPerson(false) end
 		applyFullBright(false)
 		for _, pr in ipairs(activePredictions) do
 			if pr.Folder then pr.Folder:Destroy() end
@@ -4711,15 +4931,32 @@ do
 		if state.shaderHands then
 			handShaderHl.Enabled = true
 			local hue = (now * 0.28) % 1
-			handShaderHl.FillColor = Color3.fromHSV(hue, 0.85, 1)
-			handShaderHl.OutlineColor = Color3.fromHSV((hue + 0.15) % 1, 0.9, 1)
+			local c1 = Color3.fromHSV(hue, 0.85, 1)
+			local c2 = Color3.fromHSV((hue + 0.15) % 1, 0.9, 1)
+			handShaderHl.FillColor = c1
+			handShaderHl.OutlineColor = c2
+			if hSlot and hSlot.Highlight and hSlot.Highlight.Enabled then
+				hSlot.Highlight.Enabled = false
+			end
 			if hSlot and hSlot.Model and hSlot.Model.Parent then
 				handShaderHl.Adornee = hSlot.Model
 			elseif localRig.RHand and localRig.RHand.Parent then
 				handShaderHl.Adornee = localRig.RHand
 			end
-		elseif handShaderHl.Enabled then
-			handShaderHl.Enabled = false
+			if hSlot and hSlot.InFirstPerson and C.VmArm and C.VmArm.Model then
+				armShaderHl.FillColor = c1
+				armShaderHl.OutlineColor = c2
+				armShaderHl.Adornee = C.VmArm.Model
+				armShaderHl.Enabled = true
+			else
+				armShaderHl.Enabled = false
+			end
+		else
+			if handShaderHl.Enabled then handShaderHl.Enabled = false end
+			if armShaderHl.Enabled then armShaderHl.Enabled = false end
+			if hSlot and hSlot.Highlight and not hSlot.Highlight.Enabled then
+				hSlot.Highlight.Enabled = true
+			end
 		end
 
 		-- Removals
@@ -4741,7 +4978,8 @@ do
 		local usedPointers = 0
 		if state.espPointers and cam then
 			local vp = cam.ViewportSize
-			local cx, cy = vp.X * 0.5, vp.Y * 0.5
+			local inset = GuiService:GetGuiInset()
+			local cx, cy = vp.X * 0.5, vp.Y * 0.5 - inset.Y * 0.5
 			local radius = 115
 			local camCF = cam.CFrame
 			for _, other in ipairs(Players:GetPlayers()) do
@@ -4805,16 +5043,28 @@ do
 			end
 		end
 
-		-- Синхронизация Hotkeys HUD, FullBright и SeeInvisibles
+		-- Синхронизация Hotkeys HUD, Zoom 1-го лица, FullBright и SeeInvisibles
 		slowDeltaTimer += safeDt
 		if slowDeltaTimer >= 0.25 then
 			slowDeltaTimer = 0
 			syncHotkeysHud()
+			if state.fpViewmodel and player.CameraMaxZoomDistance ~= 0.5 then
+				pcall(function()
+					player.CameraMinZoomDistance = 0.5
+					player.CameraMaxZoomDistance = 0.5
+				end)
+			end
 			if state.fullBright then
+				Lighting.ClockTime = 14
 				Lighting.Ambient = Color3.fromRGB(255, 255, 255)
 				Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
-				Lighting.Brightness = 2.2
+				Lighting.Brightness = 2.4
+				Lighting.ExposureCompensation = 0.25
 				Lighting.GlobalShadows = false
+				if FX.atmosphere then
+					FX.atmosphere.Density = 0
+					FX.atmosphere.Haze = 0
+				end
 			end
 			if state.seeInvisibles then
 				local seen = {}
@@ -4823,7 +5073,7 @@ do
 						local hiddenParts = {}
 						for _, part in ipairs(other.Character:GetDescendants()) do
 							if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" and part.Transparency >= 0.5 then
-								part.LocalTransparencyModifier = -0.35
+								part.LocalTransparencyModifier = -(part.Transparency - 0.25)
 								table.insert(hiddenParts, part)
 							end
 						end
