@@ -65,10 +65,11 @@ local DEFAULT_CONFIG = {
 	wind = 1.0,               -- 0.0 .. 3.0
 	liveGusts = true,
 	motionBlur = true,
-	blurStrength = 1.5,       -- 0.5 .. 6.0
-	mouseThreshold = 1.2,     -- 0.3 .. 4.0
+	blurStrength = 2.0,       -- 0.5 .. 6.0
+	mouseThreshold = 0.8,     -- 0.3 .. 4.0
 	gamma = 0.0,              -- -0.50 .. 0.80
 	palette = "auto",         -- "auto", "warm", "cold", "cinema", "vibrant"
+	auraColor = "purple",     -- "purple", "cyan", "rose", "emerald", "gold", "white", "rainbow"
 	softBloom = true,
 	particles = true,
 	playerGlow = true,
@@ -116,8 +117,11 @@ local DEFAULT_CONFIG = {
 	cosmWingGlow = true,
 	catalogWingsId = 0,
 	catalogHatId = 0,
+	catalogHairId = 0,
+	catalogFaceId = 0,
 	catalogBackId = 0,
 	catalogShoulderId = 0,
+	catalogSkinKey = "none",
 	-- Доп. визуалы Null visual
 	purpleAmbience = false,
 	worldShaders = false,
@@ -193,6 +197,16 @@ NV.Presets.CosmColors = {
 	rainbow = { Key = "ecRainbow", Dot = Color3.fromRGB(236, 72, 153), Color = nil },
 }
 
+NV.Presets.AuraColors = {
+	purple  = { Key = "ecPurple",  Dot = Color3.fromRGB(168, 85, 247),  Color = Color3.fromRGB(168, 85, 247) },
+	cyan    = { Key = "ecCyan",    Dot = Color3.fromRGB(56, 189, 248),  Color = Color3.fromRGB(56, 189, 248) },
+	rose    = { Key = "ecRose",    Dot = Color3.fromRGB(244, 63, 94),   Color = Color3.fromRGB(244, 63, 94) },
+	emerald = { Key = "ecEmerald", Dot = Color3.fromRGB(52, 211, 153),  Color = Color3.fromRGB(52, 211, 153) },
+	gold    = { Key = "ecGold",    Dot = Color3.fromRGB(251, 191, 36),  Color = Color3.fromRGB(251, 191, 36) },
+	white   = { Key = "ccWhite",   Dot = Color3.fromRGB(245, 248, 255), Color = Color3.fromRGB(245, 248, 255) },
+	rainbow = { Key = "ecRainbow", Dot = Color3.fromRGB(236, 72, 153),  Color = nil },
+}
+
 NV.Presets.FpsFlags = {
 	{ "DFIntTaskSchedulerTargetFps", "999" },
 	{ "FFlagDebugGraphicsPreferD3D11", "True" },
@@ -213,58 +227,18 @@ NV.Presets.NetFlags = {
 }
 
 -- ==========================================
--- УНИВЕРСАЛЬНЫЕ БИНДЫ (КЛАВИШИ + МЫШЬ)
--- ==========================================
-do
-	local Binds = { CaptureId = nil, ArmedAt = 0 }
-	NV.Binds = Binds
-
-	function Binds.Format(b)
-		if not b then return L("bindNone") end
-		if b == Enum.UserInputType.MouseButton1 then return "LMB" end
-		if b == Enum.UserInputType.MouseButton2 then return "RMB" end
-		if b == Enum.UserInputType.MouseButton3 then return "MMB" end
-		local ok, nm = pcall(function() return b.Name end)
-		return (ok and nm) or tostring(b)
-	end
-
-	function Binds.Matches(input, b)
-		if not b or not input then return false end
-		local okType, et = pcall(function() return b.EnumType end)
-		if okType and et == Enum.UserInputType then
-			return input.UserInputType == b
-		end
-		return input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == b
-	end
-
-	function Binds.FromInput(input)
-		if not input then return nil end
-		local ut = input.UserInputType
-		if ut == Enum.UserInputType.MouseButton1 or ut == Enum.UserInputType.MouseButton2 or ut == Enum.UserInputType.MouseButton3 then
-			return ut
-		end
-		if ut == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown then
-			return input.KeyCode
-		end
-		return nil
-	end
-end
-
--- ==========================================
 -- КОНФИГ 3D UGC АССЕТОВ + КАТАЛОГ ROBLOX
 -- ==========================================
 local CosmeticAssets = {
 	SlotTemplates = {
 		Wings    = { Bone = "UpperTorso",   R6Bone = "Torso",    UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.05, 0.22),  Offset = CFrame.new(0, 0.34, 1.08),   R6Offset = CFrame.new(0, 0.42, 1.12),   Scale = 1.32, IsWing = true },
 		Hats     = { Bone = "Head",         R6Bone = "Head",     UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.02, 0),     Offset = CFrame.new(0, 0.65, 0),      R6Offset = CFrame.new(0, 0.65, 0),      Scale = 1.0 },
+		Hair     = { Bone = "Head",         R6Bone = "Head",     UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.0, 0),      Offset = CFrame.new(0, 0.24, 0.02),   R6Offset = CFrame.new(0, 0.24, 0.02),   Scale = 1.0 },
+		Face     = { Bone = "Head",         R6Bone = "Head",     UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.0, 0),      Offset = CFrame.new(0, 0.06, -0.50),  R6Offset = CFrame.new(0, 0.06, -0.50),  Scale = 1.0 },
 		Back     = { Bone = "UpperTorso",   R6Bone = "Torso",    UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.04, 0.20),  Offset = CFrame.new(0.10, 0.22, 0.90), R6Offset = CFrame.new(0.10, 0.28, 0.94), Scale = 1.05 },
 		Shoulder = { Bone = "LeftUpperArm", R6Bone = "Left Arm", UseAutoAttach = true, AutoOffset = CFrame.new(0, 0.12, 0),     Offset = CFrame.new(-0.35, 0.92, 0),  R6Offset = CFrame.new(-0.42, 0.98, 0),  Scale = 1.0 },
 	},
-	Hand = {
-		karambit  = { Id = 10356742558,    FallbackId = 113965694376526, Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.14, -0.16, -0.46) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), R6Offset = CFrame.new(0.18, -1.02, -0.52) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), VmAngles = CFrame.Angles(math.rad(8), math.rad(18), math.rad(-18)),   Scale = 1.0, IsCSKnife = true, KnifeStyle = "karambit",  CenterMesh = true },
-		butterfly = { Id = 74868690845752, Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.15, -0.16, -0.50) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), R6Offset = CFrame.new(0.18, -1.02, -0.56) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), VmAngles = CFrame.Angles(math.rad(-16), math.rad(28), math.rad(-38)), Scale = 1.0, Balisong = true, IsCSKnife = true, KnifeStyle = "butterfly", CenterMesh = true },
-		m9        = { Id = 13937231284,    FallbackId = 10439380600,     Bone = "RightHand", R6Bone = "Right Arm", Offset = CFrame.new(0.16, -0.16, -0.54) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), R6Offset = CFrame.new(0.20, -1.02, -0.60) * CFrame.Angles(math.rad(-82), 0, math.rad(-8)), VmAngles = CFrame.Angles(math.rad(-12), math.rad(24), math.rad(-40)), Scale = 1.0, IsCSKnife = true, KnifeStyle = "m9",        CenterMesh = true },
-	},
+	Hand = {},
 	Catalog = {
 		Wings = {
 			{ Id = 107745618362320, Name = "Angel Wings" },
@@ -324,6 +298,40 @@ local CosmeticAssets = {
 			{ Id = 150381051,       Name = "Spring Fairy" },
 			{ Id = 116905687424394, Name = "Retro Arcade Pal" },
 		},
+		Hair = {
+			{ Id = 15598020475,     Name = "Black Orange Messy" },
+			{ Id = 14318728750,     Name = "Black Blue Anime" },
+			{ Id = 15441181510,     Name = "Messy Black Beanie" },
+			{ Id = 15497675444,     Name = "Messy Dark Hair" },
+			{ Id = 90058402530274,  Name = "Y2K Black & Gray" },
+			{ Id = 98681944127208,  Name = "Y2K Black & Blue" },
+			{ Id = 15441119708,     Name = "Blue Blonde Beanie" },
+			{ Id = 101120980060322, Name = "Black Red Demon Hair" },
+			{ Id = 87420836237933,  Name = "Blonde Cat Beanie" },
+			{ Id = 125375854409439, Name = "Rizz Blonde Cap" },
+		},
+		Face = {
+			{ Id = 136457733167605, Name = "Black Shades" },
+			{ Id = 70671047184136,  Name = "Pixel Shades" },
+			{ Id = 86314641248471,  Name = "Anime Glasses" },
+			{ Id = 73764714382181,  Name = "Y2K Star Glasses" },
+			{ Id = 113328152087042, Name = "Cyber Mask" },
+			{ Id = 12357839400,     Name = "Shadow Mask" },
+			{ Id = 131094711492331, Name = "Obsidian Mask" },
+			{ Id = 14131643911,     Name = "Tactical Mask" },
+			{ Id = 14784222833,     Name = "Ghost Mask" },
+			{ Id = 376526673,       Name = "Stylish Aviators" },
+			{ Id = 12599820721,     Name = "Clean Frames" },
+			{ Id = 15139628603,     Name = "Slim Glasses" },
+		},
+		Skins = {
+			{ Id = 9885231868,  Key = "cyber_void",   Name = "Cyber Void",    Shirt = 9885231868,  Pants = 6031007251,  Hair = 14318728750,     Face = 113328152087042, SkinColor = Color3.fromRGB(228, 224, 240) },
+			{ Id = 7916508544,  Key = "y2k_shadow",   Name = "Y2K Shadow",    Shirt = 7916508544,  Pants = 5450740310,  Hair = 90058402530274,  Face = 136457733167605, SkinColor = Color3.fromRGB(238, 222, 208) },
+			{ Id = 8873591321,  Key = "crimson_oni",  Name = "Crimson Oni",   Shirt = 8873591321,  Pants = 5063715156,  Hair = 101120980060322, Face = 12357839400,     SkinColor = Color3.fromRGB(230, 212, 212) },
+			{ Id = 398633584,   Key = "street_denim", Name = "Street Denim",  Shirt = 398633584,   Pants = 5450742422,  Hair = 15441181510,     Face = 73764714382181,  SkinColor = Color3.fromRGB(242, 216, 194) },
+			{ Id = 144076358,   Key = "neon_rider",   Name = "Neon Rider",    Shirt = 144076358,   Pants = 15902298448, Hair = 98681944127208,  Face = 86314641248471,  SkinColor = Color3.fromRGB(235, 220, 205) },
+			{ Id = 398634295,   Key = "pastel_star",  Name = "Pastel Star",   Shirt = 398634295,   Pants = 2627758351,  Hair = 87420836237933,  Face = 70671047184136,  SkinColor = Color3.fromRGB(245, 224, 210) },
+		},
 		Emotes = {
 			{ Id = 122545191641458, Name = "Hypno Dance" },
 			{ Id = 92849748107049,  Name = "Rampage Dance" },
@@ -364,8 +372,8 @@ local LOC = {
 		density = "Плотность осадков", wind = "Сила ветра", gusts = "● Живые порывы",
 		timeTitle = "Время суток (отдельно от погоды)",
 		blurTitle = "Настраиваемый Motion Blur", blurStr = "Сила блюра", blurThr = "Порог мыши",
-		gammaTitle = "Гамма (Яркость)", palTitle = "ПАЛИТРА (5 РЕЖИМОВ)", bloom = "● Мягкий Bloom",
-		partTitle = "Искры вокруг игрока", partSub = "Светлячки, меняющие цвет под погоду",
+		gammaTitle = "Гамма (Яркость)", palTitle = "ПАЛИТРА (5 РЕЖИМОВ)", auraColorTitle = "ЦВЕТ АУРЫ ИГРОКА (7 РЕЖИМОВ)", bloom = "● Мягкий Bloom",
+		partTitle = "Искры вокруг игрока", partSub = "Светлячки в цвет выбранной ауры игрока",
 		glowTitle = "Свечение игрока (Glow)", glowSub = "Яркая неоновая обводка контура персонажа",
 		orbitTitle = "Неоновые ленты вокруг игрока", orbitSub = "Хаотичные светящиеся полоски огибают персонажа",
 		auroraTitle = "Северное сияние (Aurora)", auroraSub = "Переливающиеся волны сияния в небе",
@@ -425,6 +433,7 @@ local LOC = {
 		ffCustomTitle = "Свой FastFlag (setfflag)", ffApply = "Применить",
 		ffStatusOk = "Применено: %d", ffStatusNo = "setfflag недоступен",
 		cHandTitle = "Нож CS в руке (1-е лицо / Осмотр [F])",
+		csLockTitle = "CS 1-е лицо • Ножи и Перчатки", csLockSub = "Временно заморожено до загрузки новых 3D-ассетов",
 		cColorTitle = "ЦВЕТ ПОДСВЕТКИ (7 РЕЖИМОВ)", cScaleTitle = "Размер косметики", cSpinSpeedTitle = "Скорость кручения",
 		cAutoSpinTitle = "Постоянное кручение ножа", cAutoSpinSub = "Непрерывный спин ножа в руке со шлейфом",
 		cWingGlowTitle = "Мягкое свечение крыльев", cWingGlowSub = "Прозрачная аура, лёгкие частицы и шлейф в цвет темы",
@@ -450,8 +459,8 @@ local LOC = {
 		density = "Precipitation Density", wind = "Wind Strength", gusts = "● Live Gusts",
 		timeTitle = "Time of Day (independent)",
 		blurTitle = "Motion Blur", blurStr = "Blur Strength", blurThr = "Mouse Threshold",
-		gammaTitle = "Gamma (Brightness)", palTitle = "PALETTE (5 MODES)", bloom = "● Soft Bloom",
-		partTitle = "Player Sparkles", partSub = "Glowing sparkles matched to weather",
+		gammaTitle = "Gamma (Brightness)", palTitle = "PALETTE (5 MODES)", auraColorTitle = "PLAYER AURA COLOR (7 MODES)", bloom = "● Soft Bloom",
+		partTitle = "Player Sparkles", partSub = "Glowing sparkles matched to aura color",
 		glowTitle = "Player Neon Glow", glowSub = "Bright neon outline around character",
 		orbitTitle = "Orbiting Energy Ribbons", orbitSub = "Chaotic glowing tubes swirling around player",
 		auroraTitle = "Aurora Borealis", auroraSub = "Shimmering northern lights across the sky",
@@ -511,6 +520,7 @@ local LOC = {
 		ffCustomTitle = "Custom FastFlag (setfflag)", ffApply = "Apply",
 		ffStatusOk = "Applied: %d", ffStatusNo = "setfflag unavailable",
 		cHandTitle = "CS Knife in Hand (1st Person / Inspect [F])",
+		csLockTitle = "CS 1st Person • Knives & Gloves", csLockSub = "Temporarily frozen until custom 3D assets arrive",
 		cColorTitle = "OUTLINE COLOR (7 MODES)", cScaleTitle = "Cosmetic Scale", cSpinSpeedTitle = "Spin Speed",
 		cAutoSpinTitle = "Auto-Spin Knife", cAutoSpinSub = "Continuous CS-style spin with glowing trail",
 		cWingGlowTitle = "Soft Wing Glow & Aura", cWingGlowSub = "Transparent highlight, subtle particles & wing-tip trails",
@@ -521,6 +531,160 @@ local LOC = {
 }
 
 local function L(key) return LOC[state.lang][key] or key end
+
+-- ==========================================
+-- УНИВЕРСАЛЬНЫЕ БИНДЫ (КЛАВИШИ + МЫШЬ + СКМ ПО КАРТОЧКАМ)
+-- ==========================================
+do
+	local Binds = {
+		Features = {},
+		ById = {},
+		Bindings = {},
+		CaptureId = nil,
+		ArmedAt = 0,
+		OnChanged = {},
+	}
+	NV.Binds = Binds
+
+	function Binds.Format(b)
+		if not b then return L("bindNone") end
+		if b == Enum.UserInputType.MouseButton1 then return "LMB" end
+		if b == Enum.UserInputType.MouseButton2 then return "RMB" end
+		if b == Enum.UserInputType.MouseButton3 then return "MMB" end
+		local ok, nm = pcall(function() return b.Name end)
+		return (ok and nm) or tostring(b)
+	end
+
+	function Binds.Matches(input, b)
+		if not b or not input then return false end
+		local okType, et = pcall(function() return b.EnumType end)
+		if okType and et == Enum.UserInputType then
+			return input.UserInputType == b
+		end
+		return input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == b
+	end
+
+	function Binds.FromInput(input)
+		if not input then return nil end
+		local ut = input.UserInputType
+		if ut == Enum.UserInputType.MouseButton1 or ut == Enum.UserInputType.MouseButton2 or ut == Enum.UserInputType.MouseButton3 then
+			return ut
+		end
+		if ut == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown then
+			return input.KeyCode
+		end
+		return nil
+	end
+
+	function Binds.Register(def)
+		if not def or not def.Id then return end
+		local prev = Binds.ById[def.Id]
+		if prev then
+			for k, v in pairs(def) do prev[k] = v end
+			return prev
+		end
+		if not def.StateKey and Binds.Bindings[def.Id] == nil then
+			Binds.Bindings[def.Id] = def.DefaultBind or false
+		end
+		Binds.ById[def.Id] = def
+		table.insert(Binds.Features, def)
+		return def
+	end
+
+	function Binds.Get(id)
+		local def = Binds.ById[id]
+		if def and def.StateKey then
+			return state[def.StateKey]
+		end
+		return Binds.Bindings[id] or false
+	end
+
+	function Binds.Notify()
+		for _, fn in ipairs(Binds.OnChanged) do
+			pcall(fn)
+		end
+	end
+
+	function Binds.Set(id, val)
+		local def = Binds.ById[id]
+		local norm = val or false
+		if def and def.StateKey then
+			state[def.StateKey] = norm
+		else
+			Binds.Bindings[id] = norm
+		end
+		Binds.Notify()
+	end
+
+	function Binds.StartCapture(id)
+		if not Binds.ById[id] then return end
+		Binds.CaptureId = id
+		Binds.ArmedAt = os.clock() + 0.18
+		Binds.Notify()
+	end
+
+	function Binds.ResetAll()
+		Binds.CaptureId = nil
+		for _, def in ipairs(Binds.Features) do
+			if not def.StateKey then
+				Binds.Bindings[def.Id] = def.DefaultBind or false
+			end
+		end
+		Binds.Notify()
+	end
+
+	function Binds.AttachCard(card, id, rightPad, topY)
+		if not card or not id or not NV.UI then return end
+		local U = NV.UI
+		local UI = U.Colors
+		local offX = rightPad or 116
+		local pill = Instance.new("TextButton")
+		pill.Size = UDim2.fromOffset(52, 20)
+		pill.Position = topY and UDim2.new(1, -offX, 0, topY) or UDim2.new(1, -offX, 0.5, -10)
+		pill.BackgroundColor3 = UI.SubCardBg
+		pill.TextColor3 = UI.Muted
+		pill.Font = Enum.Font.Code
+		pill.TextSize = 9
+		pill.AutoButtonColor = false
+		pill.BorderSizePixel = 0
+		pill.Visible = false
+		pill.ZIndex = 4
+		pill.Parent = card
+		local cr = Instance.new("UICorner"); cr.CornerRadius = UDim.new(0, 6); cr.Parent = pill
+		local st = Instance.new("UIStroke"); st.Color = UI.Border; st.Transparency = 0.85; st.Thickness = 1; st.Parent = pill
+
+		local function syncPill()
+			local cap = (Binds.CaptureId == id)
+			local cur = Binds.Get(id)
+			if cap then
+				pill.Visible = true
+				pill.Text = "..."
+				pill.BackgroundColor3 = BRAND_PURPLE_DARK
+				pill.TextColor3 = BRAND_PURPLE
+				st.Color = BRAND_PURPLE
+				st.Transparency = 0.15
+			elseif cur then
+				pill.Visible = true
+				pill.Text = "[" .. Binds.Format(cur) .. "]"
+				pill.BackgroundColor3 = UI.SubCardBg
+				pill.TextColor3 = BRAND_PURPLE
+				st.Color = BRAND_PURPLE
+				st.Transparency = 0.45
+			else
+				pill.Visible = false
+			end
+		end
+
+		table.insert(Binds.OnChanged, syncPill)
+		pill.MouseButton1Click:Connect(function() Binds.StartCapture(id) end)
+		card.InputBegan:Connect(function(inp)
+			if inp.UserInputType == Enum.UserInputType.MouseButton3 then
+				Binds.StartCapture(id)
+			end
+		end)
+		syncPill()
+	end
+end
 
 -- ==========================================
 -- 1 & 2. ОСВЕЩЕНИЕ, ПОГОДА, АУРА
@@ -554,11 +718,19 @@ do
 	FX.depthOfField.FarIntensity = 0.16
 
 	NV.Presets.Weather = {
-		Clear = { Key = "wClear", Accent = BRAND_PURPLE, AccentBg = BRAND_PURPLE_DARK, AmbientColor = ColorSequence.new(Color3.fromRGB(190, 130, 255), Color3.fromRGB(120, 200, 255)) },
-		Snow = { Key = "wSnow", Accent = Color3.fromRGB(103, 232, 249), AccentBg = Color3.fromRGB(18, 52, 62), AmbientColor = ColorSequence.new(Color3.fromRGB(215, 248, 255), Color3.fromRGB(125, 205, 255)) },
-		Leaves = { Key = "wLeaves", Accent = Color3.fromRGB(251, 146, 60), AccentBg = Color3.fromRGB(62, 34, 16), AmbientColor = ColorSequence.new(Color3.fromRGB(255, 200, 110), Color3.fromRGB(255, 140, 75)) },
-		Fog = { Key = "wFog", Accent = Color3.fromRGB(165, 180, 215), AccentBg = Color3.fromRGB(36, 44, 62), AmbientColor = ColorSequence.new(Color3.fromRGB(200, 215, 235), Color3.fromRGB(150, 170, 200)) },
+		Clear = { Key = "wClear", Accent = BRAND_PURPLE, AccentBg = BRAND_PURPLE_DARK },
+		Snow = { Key = "wSnow", Accent = BRAND_PURPLE, AccentBg = BRAND_PURPLE_DARK },
+		Leaves = { Key = "wLeaves", Accent = BRAND_PURPLE, AccentBg = BRAND_PURPLE_DARK },
+		Fog = { Key = "wFog", Accent = BRAND_PURPLE, AccentBg = BRAND_PURPLE_DARK },
 	}
+
+	function FX.resolveAuraColor(t)
+		if state.auraColor == "rainbow" then
+			return Color3.fromHSV(((t or os.clock()) * 0.22) % 1, 0.85, 1)
+		end
+		local pr = NV.Presets.AuraColors[state.auraColor]
+		return (pr and pr.Color) or BRAND_PURPLE
+	end
 
 	NV.Presets.Sky = {
 		clear = { Key = "sClear", Cover = 0.22, Density = 0.35, Color = Color3.fromRGB(245, 248, 255), AtmoDens = 0.18, AtmoHaze = 0.8 },
@@ -764,12 +936,25 @@ do
 	end
 	Cosm.resolveColor = resolveCosmColor
 
+	AssetLoader.InFlight = AssetLoader.InFlight or {}
+
 	function AssetLoader.Load(assetId)
 		local key = tostring(assetId)
 		local cached = AssetLoader.Cache[key]
 		if cached then
 			return cached:Clone()
 		end
+		if AssetLoader.InFlight[key] then
+			local waited = 0
+			while AssetLoader.InFlight[key] and waited < 8 do
+				task.wait(0.03)
+				waited += 0.03
+			end
+			if AssetLoader.Cache[key] then
+				return AssetLoader.Cache[key]:Clone()
+			end
+		end
+		AssetLoader.InFlight[key] = true
 		local obj = nil
 		local ok, objs = pcall(function()
 			return game:GetObjects("rbxassetid://" .. key)
@@ -787,6 +972,7 @@ do
 				end
 			end
 		end
+		AssetLoader.InFlight[key] = nil
 		if not obj then return nil end
 		AssetLoader.Cache[key] = obj:Clone()
 		return obj
@@ -1494,32 +1680,16 @@ do
 		end
 	end
 
-	function Cosm.setFirstPerson(enable)
-		state.fpViewmodel = (enable == true)
-		if state.fpViewmodel then
-			pcall(function()
-				player.CameraMinZoomDistance = 0.5
-				player.CameraMaxZoomDistance = 0.5
-			end)
-			if not realArmsData then
-				Cosm.loadRealArms(state.csArmsModel)
+	function Cosm.setFirstPerson(_enable)
+		state.fpViewmodel = false
+		pcall(function()
+			if NV.Orig.Camera then
+				player.CameraMinZoomDistance = NV.Orig.Camera.MinZoom
+				player.CameraMaxZoomDistance = NV.Orig.Camera.MaxZoom
+				player.CameraMode = NV.Orig.Camera.CameraMode
 			end
-			if state.cosmHand == "none" then
-				state.cosmHand = "karambit"
-				Cosm.rebuild()
-			elseif Cosm.Slots.Hand then
-				Cosm.DrawTimer = 0.72
-			end
-		else
-			pcall(function()
-				if NV.Orig.Camera then
-					player.CameraMinZoomDistance = NV.Orig.Camera.MinZoom
-					player.CameraMaxZoomDistance = NV.Orig.Camera.MaxZoom
-					player.CameraMode = NV.Orig.Camera.CameraMode
-				end
-			end)
-			Cosm.updateCSViewmodel(false)
-		end
+		end)
+		Cosm.updateCSViewmodel(false)
 	end
 
 	local function clearCosmSlot(slotName)
@@ -1585,99 +1755,102 @@ do
 		return cfg
 	end
 
-	function Cosm.rebuild()
-		cosmBuildGen += 1
-		local myGen = cosmBuildGen
-		for k in pairs(Cosm.Slots) do clearCosmSlot(k) end
-		cosmFolder:ClearAllChildren()
-		Cosm.LastAccent = nil
+	local slotBuildGen = {}
+	local SLOT_STATE_MAP = {
+		Wings    = "catalogWingsId",
+		Hats     = "catalogHatId",
+		Hair     = "catalogHairId",
+		Face     = "catalogFaceId",
+		Shoulder = "catalogShoulderId",
+		Back     = "catalogBackId",
+	}
+
+	local function spawnSingleSlot(slotKey, cfg, addTrail, isWing, isBlackHole)
+		local mySlotGen = (slotBuildGen[slotKey] or 0) + 1
+		slotBuildGen[slotKey] = mySlotGen
+		clearCosmSlot(slotKey)
+		if not cfg then return end
 
 		local char = localRig.Char
 		if not char then return end
 		local baseScale = state.cosmScale * (state.miniChar and 0.58 or 1.0)
 		local isR6 = localRig.IsR6
 
-		local function spawnSlot(slotKey, cfg, addTrail, isWing, isBlackHole)
-			if not cfg then return end
-			task.spawn(function()
-				local raw = AssetLoader.Load(cfg.Id)
-				if not raw and cfg.FallbackId then
-					raw = AssetLoader.Load(cfg.FallbackId)
+		task.spawn(function()
+			local raw = AssetLoader.Load(cfg.Id)
+			if not raw and cfg.FallbackId then
+				raw = AssetLoader.Load(cfg.FallbackId)
+			end
+			if slotBuildGen[slotKey] ~= mySlotGen or not localRig.Char or localRig.Char ~= char then
+				if raw then raw:Destroy() end
+				return
+			end
+			local boneName = isR6 and (cfg.R6Bone or cfg.Bone) or cfg.Bone
+			local targetBone = char:FindFirstChild(boneName) or localRig.Torso
+			if not targetBone then
+				if raw then raw:Destroy() end
+				return
+			end
+			local model, attachInfo = AssetLoader.ExtractModel(raw, baseScale * (cfg.Scale or 1.0), cfg.CenterMesh)
+			if not model then return end
+			if slotBuildGen[slotKey] ~= mySlotGen or not targetBone.Parent then
+				model:Destroy(); return
+			end
+			local attachBone = targetBone
+			local motorC0, motorC1
+			if cfg.UseAutoAttach and attachInfo then
+				local charAtt = targetBone:FindFirstChild(attachInfo.Name) or char:FindFirstChild(attachInfo.Name, true)
+				if charAtt and charAtt:IsA("Attachment") and charAtt.Parent and charAtt.Parent:IsA("BasePart") then
+					attachBone = charAtt.Parent
+					local autoOff = cfg.AutoOffset or CFrame.new()
+					motorC0 = charAtt.CFrame * CFrame.new(autoOff.Position * baseScale) * (autoOff - autoOff.Position)
+					motorC1 = attachInfo.CFrame
 				end
-				if myGen ~= cosmBuildGen or not localRig.Char or localRig.Char ~= char then
-					if raw then raw:Destroy() end
-					return
+			end
+			if not motorC0 then
+				local off = (isR6 and cfg.R6Offset) and cfg.R6Offset or cfg.Offset
+				motorC0 = CFrame.new(off.Position * baseScale) * (off - off.Position)
+				motorC1 = CFrame.new()
+			end
+			local slot = AssetLoader.AttachMotor(model, attachBone, motorC0, resolveCosmColor(os.clock()), addTrail, isWing, slotKey, motorC1)
+			if slot then
+				slot.Config = cfg
+				slot.VmNormScale = 1.0
+				Cosm.Slots[slotKey] = slot
+				if (isBlackHole or cfg.IsBlackHole) and model.PrimaryPart then
+					local pe = Instance.new("ParticleEmitter")
+					pe.Rate = 16; pe.Lifetime = NumberRange.new(0.8, 1.5); pe.Speed = NumberRange.new(0.3, 1.0)
+					pe.SpreadAngle = Vector2.new(180, 180); pe.LightEmission = 0.9; pe.Drag = 1.8
+					pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.14), NumberSequenceKeypoint.new(1, 0) })
+					pe.Color = ColorSequence.new(Color3.fromRGB(168, 85, 247), Color3.fromRGB(76, 29, 149))
+					pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) })
+					pe.Parent = model.PrimaryPart
 				end
-				local boneName = isR6 and (cfg.R6Bone or cfg.Bone) or cfg.Bone
-				local targetBone = char:FindFirstChild(boneName) or localRig.Torso
-				if not targetBone then
-					if raw then raw:Destroy() end
-					return
-				end
-				local model, attachInfo = AssetLoader.ExtractModel(raw, baseScale * (cfg.Scale or 1.0), cfg.CenterMesh)
-				if not model then return end
-				if myGen ~= cosmBuildGen or not targetBone.Parent then
-					model:Destroy(); return
-				end
-				local normScale = 1.0
-				if slotKey == "Hand" then
-					local okBB, _, bbSize = pcall(function() return model:GetBoundingBox() end)
-					if okBB and bbSize then
-						local maxDim = math.max(bbSize.X, bbSize.Y, bbSize.Z, 0.25)
-						normScale = math.clamp(1.10 / maxDim, 0.45, 1.8)
-					end
-				end
-				local attachBone = targetBone
-				local motorC0, motorC1
-				if cfg.UseAutoAttach and attachInfo then
-					local charAtt = targetBone:FindFirstChild(attachInfo.Name) or char:FindFirstChild(attachInfo.Name, true)
-					if charAtt and charAtt:IsA("Attachment") and charAtt.Parent and charAtt.Parent:IsA("BasePart") then
-						attachBone = charAtt.Parent
-						local autoOff = cfg.AutoOffset or CFrame.new()
-						motorC0 = charAtt.CFrame * CFrame.new(autoOff.Position * baseScale) * (autoOff - autoOff.Position)
-						motorC1 = attachInfo.CFrame
-					end
-				end
-				if not motorC0 then
-					local off = (isR6 and cfg.R6Offset) and cfg.R6Offset or cfg.Offset
-					motorC0 = CFrame.new(off.Position * baseScale) * (off - off.Position)
-					motorC1 = CFrame.new()
-				end
-				local slot = AssetLoader.AttachMotor(model, attachBone, motorC0, resolveCosmColor(os.clock()), addTrail, isWing, slotKey, motorC1)
-				if slot then
-					slot.Config = cfg
-					slot.VmNormScale = normScale
-					Cosm.Slots[slotKey] = slot
-					if cfg.IsCSKnife or cfg.Balisong then Cosm.DrawTimer = 0.72 end
-					if (isBlackHole or cfg.IsBlackHole) and model.PrimaryPart then
-						local pe = Instance.new("ParticleEmitter")
-						pe.Rate = 16; pe.Lifetime = NumberRange.new(0.8, 1.5); pe.Speed = NumberRange.new(0.3, 1.0)
-						pe.SpreadAngle = Vector2.new(180, 180); pe.LightEmission = 0.9; pe.Drag = 1.8
-						pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.14), NumberSequenceKeypoint.new(1, 0) })
-						pe.Color = ColorSequence.new(Color3.fromRGB(168, 85, 247), Color3.fromRGB(76, 29, 149))
-						pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) })
-						pe.Parent = model.PrimaryPart
-					end
-				end
-			end)
-		end
+			end
+		end)
+	end
 
-		if (state.catalogWingsId or 0) > 0 then
-			spawnSlot("Wings", Cosm.buildDynamicConfig("Wings", state.catalogWingsId), false, true, false)
+	function Cosm.rebuildSlot(slotKey)
+		local sKey = SLOT_STATE_MAP[slotKey]
+		if not sKey then return end
+		Cosm.LastAccent = nil
+		local assetId = tonumber(state[sKey]) or 0
+		if assetId <= 0 then
+			slotBuildGen[slotKey] = (slotBuildGen[slotKey] or 0) + 1
+			clearCosmSlot(slotKey)
+			return
 		end
-		if (state.catalogHatId or 0) > 0 then
-			local hCfg = Cosm.buildDynamicConfig("Hats", state.catalogHatId)
-			spawnSlot("Hats", hCfg, false, false, hCfg and hCfg.IsBlackHole)
+		local cfg = Cosm.buildDynamicConfig(slotKey, assetId)
+		spawnSingleSlot(slotKey, cfg, false, slotKey == "Wings", cfg and cfg.IsBlackHole)
+	end
+
+	function Cosm.rebuild()
+		cosmBuildGen += 1
+		Cosm.LastAccent = nil
+		for _, slotKey in ipairs({ "Wings", "Hats", "Hair", "Face", "Shoulder", "Back" }) do
+			Cosm.rebuildSlot(slotKey)
 		end
-		if (state.catalogShoulderId or 0) > 0 then
-			spawnSlot("Shoulder", Cosm.buildDynamicConfig("Shoulder", state.catalogShoulderId), false, false, false)
-		end
-		if (state.catalogBackId or 0) > 0 then
-			spawnSlot("Back", Cosm.buildDynamicConfig("Back", state.catalogBackId), false, false, false)
-		end
-		if state.cosmHand ~= "none" and CosmeticAssets.Hand[state.cosmHand] then
-			spawnSlot("Hand", CosmeticAssets.Hand[state.cosmHand], true, false, false)
-		end
+		clearCosmSlot("Hand")
 	end
 end
 
@@ -1975,7 +2148,7 @@ do
 		TweenService:Create(FX.colorCorrection, ti, { TintColor = pal.Tint, Saturation = pal.Sat + (state.ultraMode and 0.28 or 0), Contrast = pal.Con + (state.ultraMode and 0.14 or 0) }):Play()
 		FX.colorCorrection.Brightness = state.gamma * 0.45
 
-		FX.bloom.Enabled = state.softBloom or state.ultraMode or state.playerGlow or state.orbitTrails or state.espEnabled or (state.catalogWingsId or 0) > 0 or (state.catalogHatId or 0) > 0 or (state.catalogBackId or 0) > 0 or (state.catalogShoulderId or 0) > 0 or state.cosmHand ~= "none"
+		FX.bloom.Enabled = state.softBloom or state.ultraMode or state.playerGlow or state.orbitTrails or state.espEnabled or (state.catalogWingsId or 0) > 0 or (state.catalogHatId or 0) > 0 or (state.catalogHairId or 0) > 0 or (state.catalogFaceId or 0) > 0 or (state.catalogBackId or 0) > 0 or (state.catalogShoulderId or 0) > 0
 		FX.bloom.Intensity = state.ultraMode and 0.72 or (state.softBloom and 0.52 or 0.25)
 		FX.bloom.Size = state.ultraMode and 30 or 24
 		FX.bloom.Threshold = state.ultraMode and 0.92 or 1.05
@@ -1992,10 +2165,15 @@ do
 		for _, item in ipairs(FX.leafEmitters) do item.Emitter.Enabled = (state.weather == "Leaves"); item.Emitter.Rate = item.BaseRate * state.density end
 		for _, item in ipairs(FX.fogEmitters) do item.Emitter.Enabled = isFog; item.Emitter.Rate = item.BaseRate * state.density end
 
-		FX.ambientEmitter.Enabled = state.particles; FX.ambientEmitter.Color = meta.AmbientColor
-		FX.playerHighlight.Enabled = state.playerGlow; FX.playerHighlight.OutlineColor = meta.Accent
-		FX.playerLight.Enabled = state.playerGlow; FX.playerLight.Color = meta.Accent
-		for _, o in ipairs(FX.orbitNodes) do o.Trail.Enabled = state.orbitTrails end
+		local auraCol = FX.resolveAuraColor(os.clock())
+		local auraSoftSeq = ColorSequence.new(auraCol:Lerp(Color3.new(1, 1, 1), 0.35), auraCol)
+		FX.ambientEmitter.Enabled = state.particles; FX.ambientEmitter.Color = auraSoftSeq
+		FX.playerHighlight.Enabled = state.playerGlow; FX.playerHighlight.OutlineColor = auraCol; FX.playerHighlight.FillColor = auraCol
+		FX.playerLight.Enabled = state.playerGlow; FX.playerLight.Color = auraCol
+		for _, o in ipairs(FX.orbitNodes) do
+			o.Trail.Enabled = state.orbitTrails
+			o.Trail.Color = auraSoftSeq
+		end
 		for _, b in ipairs(FX.auroraBands) do b.Beam.Enabled = state.aurora end
 
 		FX.bhCore.Transparency = state.blackHole and 0 or 1
@@ -2244,6 +2422,18 @@ do
 		local ultraStroke = addStroke(ultraBtn, 0.85, Color3.fromRGB(251, 191, 36), 1.2); addBounce(ultraBtn)
 		local ultraTitle = Instance.new("TextLabel"); ultraTitle.Size = UDim2.new(1, -18, 0, 14); ultraTitle.Position = UDim2.fromOffset(12, 5); ultraTitle.BackgroundTransparency = 1; ultraTitle.Text = "ULTRA RTX"; ultraTitle.TextXAlignment = Enum.TextXAlignment.Left; ultraTitle.TextColor3 = UI.Text; regFont(ultraTitle, 11, true); ultraTitle.Parent = ultraBtn
 		local ultraSub = Instance.new("TextLabel"); ultraSub.Size = UDim2.new(1, -18, 0, 12); ultraSub.Position = UDim2.fromOffset(12, 21); ultraSub.BackgroundTransparency = 1; ultraSub.TextXAlignment = Enum.TextXAlignment.Left; ultraSub.TextColor3 = UI.Muted; regFont(ultraSub, 9, false); ultraSub.Parent = ultraBtn
+		NV.Binds.Register({
+			Id = "ultraMode",
+			NameRu = "ULTRA RTX",
+			NameEn = "ULTRA RTX",
+			IsOnFn = function() return state.ultraMode end,
+			ToggleFn = function()
+				state.ultraMode = not state.ultraMode
+				NV.FX.applyAllVisuals()
+				if U.refreshUI then U.refreshUI() end
+			end,
+		})
+		NV.Binds.AttachCard(ultraBtn, "ultraMode", 60, 11)
 		U.UltraBtn = ultraBtn
 		U.UltraStroke = ultraStroke
 		U.UltraTitle = ultraTitle
@@ -2323,11 +2513,25 @@ do
 	end
 	U.makeSwitch = makeSwitch
 
-	local function makeToggleRowCard(parent, order, titleKey, subKey, getVal, onToggle)
+	local function makeToggleRowCard(parent, order, titleKey, subKey, getVal, onToggle, bindId, bindStateKey)
 		local c = makeCard(parent, 52, order)
-		local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -74, 0, 18); t.Position = UDim2.fromOffset(12, 8); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 12, true); regLoc(t, titleKey); t.Parent = c
-		local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -74, 0, 14); s.Position = UDim2.fromOffset(12, 28); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; regFont(s, 10, false); regLoc(s, subKey); s.Parent = c
+		local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -124, 0, 18); t.Position = UDim2.fromOffset(12, 8); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; regFont(t, 12, true); regLoc(t, titleKey); t.Parent = c
+		local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -124, 0, 14); s.Position = UDim2.fromOffset(12, 28); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; regFont(s, 10, false); regLoc(s, subKey); s.Parent = c
 		makeSwitch(c, UDim2.new(1, -54, 0.5, -11), getVal, onToggle)
+		local id = bindId or titleKey
+		NV.Binds.Register({
+			Id = id,
+			NameRu = LOC.RU[titleKey] or titleKey,
+			NameEn = LOC.EN[titleKey] or titleKey,
+			StateKey = bindStateKey,
+			IsOnFn = getVal,
+			ToggleFn = function()
+				onToggle(not getVal())
+				if U.refreshUI then U.refreshUI() end
+			end,
+		})
+		NV.Binds.AttachCard(c, id, 116)
+		return c
 	end
 	U.makeToggleRowCard = makeToggleRowCard
 
@@ -2480,9 +2684,32 @@ makeToggleRowCard(colVisual, 3, "glowTitle", "glowSub", function() return state.
 makeToggleRowCard(colVisual, 4, "orbitTitle", "orbitSub", function() return state.orbitTrails end, function(v) state.orbitTrails = v; applyAllVisuals() end)
 makeToggleRowCard(colVisual, 5, "partTitle", "partSub", function() return state.particles end, function(v) state.particles = v; applyAllVisuals() end)
 
+local auraColorCard = makeCard(colVisual, 76, 5.5)
+local acHdr = Instance.new("TextLabel"); acHdr.Size = UDim2.new(1, -24, 0, 16); acHdr.Position = UDim2.fromOffset(12, 8); acHdr.BackgroundTransparency = 1; acHdr.TextXAlignment = Enum.TextXAlignment.Left; acHdr.TextColor3 = UI.Muted; regFont(acHdr, 9, true); regLoc(acHdr, "auraColorTitle"); acHdr.Parent = auraColorCard
+local acHolder = Instance.new("Frame"); acHolder.Size = UDim2.new(1, -24, 0, 42); acHolder.Position = UDim2.fromOffset(12, 26); acHolder.BackgroundTransparency = 1; acHolder.Parent = auraColorCard
+local acGrid = Instance.new("UIGridLayout"); acGrid.CellSize = UDim2.new(1 / 7, -5, 1, 0); acGrid.CellPadding = UDim2.fromOffset(5, 5); acGrid.Parent = acHolder
+uiRefs.auraColorButtons = {}
+for _, key in ipairs({ "purple", "cyan", "rose", "emerald", "gold", "white", "rainbow" }) do
+	local pr = P.AuraColors[key]
+	local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = ""; b.AutoButtonColor = false; b.BorderSizePixel = 0; b.Parent = acHolder; addCorner(b, 10)
+	local st = addStroke(b, 0.88); addBounce(b)
+	local cDot = Instance.new("Frame"); cDot.Size = UDim2.fromOffset(12, 12); cDot.AnchorPoint = Vector2.new(0.5, 0); cDot.Position = UDim2.new(0.5, 0, 0, 6); cDot.BackgroundColor3 = pr.Dot; cDot.BorderSizePixel = 0; cDot.Parent = b; addCorner(cDot, 99)
+	local pt = Instance.new("TextLabel"); pt.Size = UDim2.new(1, 0, 0, 14); pt.Position = UDim2.new(0, 0, 1, -17); pt.BackgroundTransparency = 1; pt.TextColor3 = UI.Muted; regFont(pt, 9, true); regLoc(pt, pr.Key); pt.Parent = b
+	b.MouseButton1Click:Connect(function() state.auraColor = key; applyAllVisuals(); refreshUI() end)
+	uiRefs.auraColorButtons[key] = { Btn = b, Stroke = st, Label = pt }
+end
+
 local blurCard = makeCard(colVisual, 108, 6)
-local bTitle = Instance.new("TextLabel"); bTitle.Size = UDim2.new(1, -70, 0, 18); bTitle.Position = UDim2.fromOffset(12, 10); bTitle.BackgroundTransparency = 1; bTitle.TextXAlignment = Enum.TextXAlignment.Left; bTitle.TextColor3 = UI.Text; regFont(bTitle, 12, true); regLoc(bTitle, "blurTitle"); bTitle.Parent = blurCard
+local bTitle = Instance.new("TextLabel"); bTitle.Size = UDim2.new(1, -124, 0, 18); bTitle.Position = UDim2.fromOffset(12, 10); bTitle.BackgroundTransparency = 1; bTitle.TextXAlignment = Enum.TextXAlignment.Left; bTitle.TextColor3 = UI.Text; regFont(bTitle, 12, true); regLoc(bTitle, "blurTitle"); bTitle.Parent = blurCard
 makeSwitch(blurCard, UDim2.new(1, -54, 0, 10), function() return state.motionBlur end, function(v) state.motionBlur = v end)
+NV.Binds.Register({
+	Id = "motionBlur",
+	NameRu = LOC.RU.blurTitle,
+	NameEn = LOC.EN.blurTitle,
+	IsOnFn = function() return state.motionBlur end,
+	ToggleFn = function() state.motionBlur = not state.motionBlur; refreshUI() end,
+})
+NV.Binds.AttachCard(blurCard, "motionBlur", 116, 11)
 
 local subBox1 = Instance.new("Frame"); subBox1.Size = UDim2.new(0.5, -16, 0, 54); subBox1.Position = UDim2.fromOffset(12, 42); subBox1.BackgroundColor3 = UI.SubCardBg; subBox1.BorderSizePixel = 0; subBox1.Parent = blurCard; addCorner(subBox1, 11); addStroke(subBox1, 0.9)
 local bsLbl = Instance.new("TextLabel"); bsLbl.Size = UDim2.new(0.65, 0, 0, 16); bsLbl.Position = UDim2.fromOffset(10, 8); bsLbl.BackgroundTransparency = 1; bsLbl.TextXAlignment = Enum.TextXAlignment.Left; bsLbl.TextColor3 = UI.Text; regFont(bsLbl, 10, false); regLoc(bsLbl, "blurStr"); bsLbl.Parent = subBox1
@@ -2530,7 +2757,7 @@ local function refreshUI() if U.refreshUI then U.refreshUI() end end
 local applyAllVisuals = NV.FX.applyAllVisuals
 makeColHeader(colEsp, "colEsp", "ESP", 1)
 
-makeToggleRowCard(colEsp, 2, "espMasterTitle", "espMasterSub", function() return state.espEnabled end, function(v) state.espEnabled = v; applyAllVisuals() end)
+makeToggleRowCard(colEsp, 2, "espMasterTitle", "espMasterSub", function() return state.espEnabled end, function(v) state.espEnabled = v; applyAllVisuals() end, "esp", "bindEspKey")
 makeToggleRowCard(colEsp, 3, "espChamsTitle", "espChamsSub", function() return state.espChams end, function(v) state.espChams = v end)
 makeToggleRowCard(colEsp, 4, "espOutlineTitle", "espOutlineSub", function() return state.espOutline end, function(v) state.espOutline = v end)
 makeToggleRowCard(colEsp, 5, "espThruTitle", "espThruSub", function() return state.espAlwaysOnTop end, function(v) state.espAlwaysOnTop = v end)
@@ -2624,43 +2851,24 @@ makeToggleRowCard(colCosm, 4.5, "miniCharTitle", "miniCharSub", function() retur
 	rebuildCosmetics()
 end)
 
-uiRefs.cosmHandButtons = makeSelectorCard(colCosm, 5, "cHandTitle", {
-	{ Key = "none", Loc = "cNone" },
-	{ Key = "karambit", Loc = "cKarambit" },
-	{ Key = "butterfly", Loc = "cButterfly" },
-	{ Key = "m9", Loc = "cM9" },
-}, 4, function(v)
-	state.cosmHand = v
-	rebuildCosmetics()
-	applyAllVisuals()
-end)
+local csLockedCard = makeCard(colCosm, 52, 5)
+local csLockTitle = Instance.new("TextLabel"); csLockTitle.Size = UDim2.new(1, -124, 0, 18); csLockTitle.Position = UDim2.fromOffset(12, 8); csLockTitle.BackgroundTransparency = 1; csLockTitle.TextXAlignment = Enum.TextXAlignment.Left; csLockTitle.TextColor3 = UI.Muted; regFont(csLockTitle, 12, true); regLoc(csLockTitle, "csLockTitle"); csLockTitle.Parent = csLockedCard
+local csLockSub = Instance.new("TextLabel"); csLockSub.Size = UDim2.new(1, -124, 0, 14); csLockSub.Position = UDim2.fromOffset(12, 28); csLockSub.BackgroundTransparency = 1; csLockSub.TextXAlignment = Enum.TextXAlignment.Left; csLockSub.TextColor3 = UI.Dim; regFont(csLockSub, 10, false); regLoc(csLockSub, "csLockSub"); csLockSub.Parent = csLockedCard
+local csLockBadge = Instance.new("TextLabel"); csLockBadge.Size = UDim2.fromOffset(96, 22); csLockBadge.Position = UDim2.new(1, -108, 0.5, -11); csLockBadge.BackgroundColor3 = Color3.fromRGB(58, 22, 34); csLockBadge.TextColor3 = Color3.fromRGB(251, 113, 133); csLockBadge.Text = "UNAVAILABLE"; csLockBadge.Font = Enum.Font.Code; csLockBadge.TextSize = 10; csLockBadge.BorderSizePixel = 0; csLockBadge.Parent = csLockedCard; addCorner(csLockBadge, 7); addStroke(csLockBadge, 0.45, Color3.fromRGB(244, 63, 94), 1)
 
 local cosmActCard = makeCard(colCosm, 48, 8)
-local caHolder = Instance.new("Frame"); caHolder.Size = UDim2.new(1, -24, 0, 30); caHolder.Position = UDim2.fromOffset(12, 9); caHolder.BackgroundTransparency = 1; caHolder.Parent = cosmActCard
-local caGrid = Instance.new("UIGridLayout"); caGrid.CellSize = UDim2.new(0.5, -4, 1, 0); caGrid.CellPadding = UDim2.fromOffset(8, 0); caGrid.Parent = caHolder
-
-local cInspectBtn = Instance.new("TextButton"); cInspectBtn.BackgroundColor3 = BRAND_PURPLE_DARK; cInspectBtn.TextColor3 = BRAND_PURPLE; cInspectBtn.AutoButtonColor = false; cInspectBtn.BorderSizePixel = 0; regFont(cInspectBtn, 10, true); regLoc(cInspectBtn, "cInspectBtn"); cInspectBtn.Parent = caHolder; addCorner(cInspectBtn, 9); addStroke(cInspectBtn, 0.4, BRAND_PURPLE, 1); addBounce(cInspectBtn)
-cInspectBtn.MouseButton1Click:Connect(function()
-	if state.cosmHand ~= "none" then
-		NV.Cosm.InspectTimer = 1.85
-		NV.Cosm.SwingTimer = 0
-		NV.Cosm.HeavySwingTimer = 0
-	end
-end)
-
-local cClearBtn = Instance.new("TextButton"); cClearBtn.BackgroundColor3 = UI.SubCardBg; cClearBtn.TextColor3 = UI.Text; cClearBtn.AutoButtonColor = false; cClearBtn.BorderSizePixel = 0; regFont(cClearBtn, 10, true); regLoc(cClearBtn, "cClearBtn"); cClearBtn.Parent = caHolder; addCorner(cClearBtn, 9); addStroke(cClearBtn, 0.88); addBounce(cClearBtn)
+local cClearBtn = Instance.new("TextButton"); cClearBtn.Size = UDim2.new(1, -24, 0, 30); cClearBtn.Position = UDim2.fromOffset(12, 9); cClearBtn.BackgroundColor3 = UI.SubCardBg; cClearBtn.TextColor3 = UI.Text; cClearBtn.AutoButtonColor = false; cClearBtn.BorderSizePixel = 0; regFont(cClearBtn, 10, true); regLoc(cClearBtn, "cClearBtn"); cClearBtn.Parent = cosmActCard; addCorner(cClearBtn, 9); addStroke(cClearBtn, 0.88); addBounce(cClearBtn)
 cClearBtn.MouseButton1Click:Connect(function()
-	state.catalogWingsId = 0; state.catalogHatId = 0; state.catalogBackId = 0; state.catalogShoulderId = 0
-	state.cosmHand = "none"; state.cosmAutoSpin = false
+	state.catalogWingsId = 0; state.catalogHatId = 0; state.catalogHairId = 0; state.catalogFaceId = 0; state.catalogBackId = 0; state.catalogShoulderId = 0
+	state.catalogSkinKey = "none"; state.cosmHand = "none"; state.cosmAutoSpin = false
 	NV.Cosm.InspectTimer = 0; NV.Cosm.SwingTimer = 0; NV.Cosm.HeavySwingTimer = 0; NV.Cosm.DrawTimer = 0
 	nvExtra.KnifeArmPose = nil
+	if nvExtra.resetSkin then nvExtra.resetSkin() end
 	if NV.Cosm.setFirstPerson then NV.Cosm.setFirstPerson(false) end
 	rebuildCosmetics(); applyAllVisuals(); refreshUI()
 	if nvExtra.syncPreview then nvExtra.syncPreview() end
 	if nvExtra.refreshCatalogGrid then nvExtra.refreshCatalogGrid() end
 end)
-
-makeToggleRowCard(colCosm, 9, "cAutoSpinTitle", "cAutoSpinSub", function() return state.cosmAutoSpin end, function(v) state.cosmAutoSpin = v end)
 end
 
 -- === КОЛОНКА 7: FPS, ОПТИМИЗАЦИЯ И FASTFLAGS ===
@@ -2861,6 +3069,18 @@ makeSwitch(afkCard, UDim2.new(1, -54, 0.5, -11), function() return state.antiAfk
 	state.antiAfk = v
 	updateAfkLabel()
 end)
+NV.Binds.Register({
+	Id = "antiAfk",
+	NameRu = LOC.RU.afkTitle,
+	NameEn = LOC.EN.afkTitle,
+	IsOnFn = function() return state.antiAfk end,
+	ToggleFn = function()
+		state.antiAfk = not state.antiAfk
+		updateAfkLabel()
+		refreshUI()
+	end,
+})
+NV.Binds.AttachCard(afkCard, "antiAfk", 116)
 
 player.Idled:Connect(function()
 	if not state.antiAfk then return end
@@ -3063,8 +3283,8 @@ do
 		styleGroup(uiRefs.skyButtons, state.skyMode)
 		styleGroup(uiRefs.timeButtons, state.timeMode)
 		styleGroup(uiRefs.palButtons, state.palette)
+		if uiRefs.auraColorButtons then styleGroup(uiRefs.auraColorButtons, state.auraColor) end
 		styleGroup(uiRefs.espColorButtons, state.espColorPreset)
-		if uiRefs.cosmHandButtons then styleGroup(uiRefs.cosmHandButtons, state.cosmHand) end
 		styleGroup(uiRefs.cosmColorButtons, state.cosmColor)
 		if uiRefs.hitPartStyleButtons then styleGroup(uiRefs.hitPartStyleButtons, state.hitParticleStyle) end
 		styleGroup(uiRefs.fpsCapButtons, state.fpsCap)
@@ -3097,6 +3317,7 @@ do
 
 		for _, fn in ipairs(U.SliderUpdaters) do fn() end
 		for _, fn in ipairs(U.ToggleUpdaters) do fn() end
+		NV.Binds.Notify()
 	end
 	U.refreshUI = refreshUI
 
@@ -3148,8 +3369,10 @@ do
 		nvExtra.KnifeArmPose = nil
 		F.applyLowTextures(false)
 		F.applyNoWorldFx(false)
+		if nvExtra.resetSkin then nvExtra.resetSkin() end
 		if nvExtra.resetAll then nvExtra.resetAll() end
 		if nvExtra.resetDelta then nvExtra.resetDelta() end
+		NV.Binds.ResetAll()
 		C.rebuild()
 		mainScale.Scale = state.uiScale
 		FX.applyAllVisuals(); refreshUI()
@@ -3204,26 +3427,6 @@ do
 		end
 		if NV.Binds.CaptureId then return end
 		if gp then return end
-		if input.UserInputType == Enum.UserInputType.MouseButton1 and state.cosmHand ~= "none" then
-			C.SwingSide = -(C.SwingSide or 1)
-			C.SwingTimer = 0.36
-			C.HeavySwingTimer = 0
-			C.InspectTimer = 0
-		end
-		if input.UserInputType == Enum.UserInputType.MouseButton2 and state.cosmHand ~= "none" then
-			C.HeavySwingTimer = 0.48
-			C.SwingTimer = 0
-			C.InspectTimer = 0
-		end
-		if NV.Binds.Matches(input, state.bindMenuKey) then
-			setMenuOpen(not menuOpen)
-			return
-		end
-		if NV.Binds.Matches(input, state.bindInspectKey) and state.cosmHand ~= "none" then
-			C.InspectTimer = 1.85
-			C.SwingTimer = 0
-			C.HeavySwingTimer = 0
-		end
 		if state.macroEnabled and NV.Binds.Matches(input, state.macroTriggerKey) then
 			if state.macroMode == "toggle" then
 				M.Running = not M.Running
@@ -3374,6 +3577,17 @@ do
 			FX.farVol.CFrame = CFrame.new(anchorPos + Vector3.new(0, 22, 0))
 		end
 		local inFpNow = (state.fpViewmodel == true) or (camera and localRig.Head and localRig.Head.Parent and ((camera.CFrame.Position - localRig.Head.Position).Magnitude < 1.8))
+		if state.auraColor == "rainbow" and (state.particles or state.playerGlow or state.orbitTrails) then
+			local auraCol = FX.resolveAuraColor(elapsed)
+			local auraSoftSeq = ColorSequence.new(auraCol:Lerp(Color3.new(1, 1, 1), 0.35), auraCol)
+			FX.playerHighlight.OutlineColor = auraCol
+			FX.playerHighlight.FillColor = auraCol
+			FX.playerLight.Color = auraCol
+			FX.ambientEmitter.Color = auraSoftSeq
+			for _, o in ipairs(FX.orbitNodes) do
+				o.Trail.Color = auraSoftSeq
+			end
+		end
 		if state.particles then
 			FX.ambientPart.CFrame = CFrame.new(anchorPos + Vector3.new(0, 0.5, 0))
 			FX.ambientEmitter.Enabled = not inFpNow
@@ -3464,268 +3678,8 @@ do
 				C.CurShoulderCF = (C.CurShoulderCF or CFrame.new()):Lerp(goalS, 1 - math.exp(-12 * safeDt))
 				sSlot.Motor.Transform = C.CurShoulderCF
 			end
-
-			local handSlot = C.Slots.Hand
-			if handSlot and handSlot.Motor and handSlot.Motor.Parent then
-				if C.InspectTimer > 0 then C.InspectTimer = math.max(0, C.InspectTimer - safeDt) end
-				if C.SwingTimer > 0 then C.SwingTimer = math.max(0, C.SwingTimer - safeDt) end
-				if C.HeavySwingTimer > 0 then C.HeavySwingTimer = math.max(0, C.HeavySwingTimer - safeDt) end
-				if C.DrawTimer > 0 then C.DrawTimer = math.max(0, C.DrawTimer - safeDt) end
-
-				local spinOn = state.cosmAutoSpin
-				if spinOn then
-					C.SpinAngle = (C.SpinAngle + safeDt * 11 * state.cosmSpinSpeed) % (math.pi * 2)
-				else
-					C.SpinAngle *= math.max(0, 1 - safeDt * 12)
-				end
-
-				local cfg = handSlot.Config
-				local isCS = cfg and cfg.IsCSKnife
-				local kStyle = cfg and cfg.KnifeStyle
-				local armPose = nil
-				local animCF = CFrame.new()
-				local rightGoalCF = CFrame.new()
-				local leftGoalCF = CFrame.new()
-				local trailOn = false
-
-				if C.InspectTimer > 0 then
-					local t = 1.85 - C.InspectTimer
-					local p = math.clamp(t / 1.85, 0, 1)
-					local env = (p < 0.14) and (1 - (1 - p / 0.14) ^ 2)
-						or ((p > 0.82) and (1 - ((p - 0.82) / 0.18) ^ 2) or 1)
-					trailOn = (p < 0.78)
-
-					if kStyle == "karambit" then
-						-- Быстрое кручение вокруг указательного пальца + показ лезвия + обратный прокрут
-						local ringPitch = 0
-						if p < 0.42 then
-							local sp = p / 0.42
-							ringPitch = (1 - (1 - sp) ^ 2) * math.pi * 4
-						elseif p < 0.74 then
-							ringPitch = math.pi * 4
-						else
-							local sp = (p - 0.74) / 0.26
-							ringPitch = math.pi * 4 - (sp * sp) * math.pi * 2
-						end
-						animCF = CFrame.Angles(ringPitch, math.rad(16 * env), math.rad(-18 * env))
-						rightGoalCF = CFrame.new(-0.14 * env, 0.14 * env, -0.06 * env) * CFrame.Angles(math.rad(14 * env), math.rad(18 * env), math.rad(-12 * env))
-						leftGoalCF = CFrame.new(0, -0.08 * env, 0.04 * env) * CFrame.Angles(math.rad(-8 * env), 0, 0)
-						armPose = {
-							RS = CFrame.Angles(math.rad(16 * env), math.rad(-10 * env), math.rad(6 * env)),
-							RE = CFrame.Angles(math.rad(28 * env), 0, 0),
-							RW = CFrame.Angles(math.rad(-8 * env), math.rad(18 * env), math.rad(-12 * env)),
-						}
-					elseif kStyle == "butterfly" then
-						-- Многофазный CS2 флип-осмотр бабочки: перехват + быстрые перекруты + фиксация
-						local spinPitch, rollZ, yawY = 0, 0, 0
-						if p < 0.28 then
-							local sp = p / 0.28
-							spinPitch = sp * math.pi * 2
-							rollZ = math.sin(sp * math.pi) * math.rad(28)
-						elseif p < 0.62 then
-							local sp = (p - 0.28) / 0.34
-							spinPitch = math.pi * 2 + sp * math.pi * 2
-							yawY = math.sin(sp * math.pi) * math.rad(38)
-							rollZ = math.sin(sp * math.pi * 2) * math.rad(24)
-						elseif p < 0.84 then
-							local sp = (p - 0.62) / 0.22
-							local e = 1 - (1 - sp) ^ 3
-							spinPitch = math.pi * 4
-							yawY = math.rad(20 * (1 - e))
-						else
-							spinPitch = math.pi * 4
-						end
-						animCF = CFrame.new(0, math.sin(math.clamp(p / 0.85, 0, 1) * math.pi) * 0.09, 0) * CFrame.Angles(spinPitch, yawY, rollZ)
-						rightGoalCF = CFrame.new(-0.16 * env, 0.14 * env, -0.08 * env) * CFrame.Angles(math.rad(12 * env), math.rad(14 * env), math.rad(-10 * env))
-						leftGoalCF = CFrame.new(0.04 * env, -0.06 * env, 0.04 * env) * CFrame.Angles(math.rad(-8 * env), 0, 0)
-						armPose = {
-							RS = CFrame.Angles(math.rad(12 * env), math.rad(-8 * env), 0),
-							RE = CFrame.Angles(math.rad(22 * env), 0, 0),
-						}
-					elseif kStyle == "m9" then
-						-- CS2 осмотр M9: показ лицевой стороны -> разворот запястья к зубцам -> подброс-спин
-						local wristRoll, flipLift, flipSpin = 0, 0, 0
-						if p < 0.35 then
-							local sp = p / 0.35
-							wristRoll = math.sin(sp * math.pi * 0.5) * math.rad(-35)
-						elseif p < 0.68 then
-							local sp = (p - 0.35) / 0.33
-							wristRoll = math.rad(-35) + sp * math.rad(180)
-						else
-							local sp = (p - 0.68) / 0.32
-							local e = 1 - (1 - sp) ^ 2
-							wristRoll = math.rad(145) * (1 - e)
-							flipLift = math.sin(sp * math.pi) * 0.10
-							flipSpin = e * math.pi * 2
-						end
-						animCF = CFrame.new(0, flipLift, 0) * CFrame.Angles(flipSpin, math.rad(24 * env), wristRoll)
-						rightGoalCF = CFrame.new(-0.18 * env, 0.14 * env, -0.08 * env) * CFrame.Angles(math.rad(12 * env), math.rad(18 * env), math.rad(-12 * env))
-						leftGoalCF = CFrame.new(0, -0.08 * env, 0.04 * env) * CFrame.Angles(math.rad(-10 * env), 0, 0)
-						armPose = {
-							RS = CFrame.Angles(math.rad(14 * env), math.rad(-12 * env), 0),
-							RE = CFrame.Angles(math.rad(24 * env), 0, 0),
-							RW = CFrame.Angles(math.rad(-8 * env), math.rad(16 * env), math.rad(-10 * env)),
-						}
-					else
-						local tossArc = math.sin(p * math.pi)
-						local rollZ = p * math.pi * 2 * state.cosmSpinSpeed
-						animCF = CFrame.new(0, tossArc * 0.24, -0.08 * env) * CFrame.Angles(math.rad(-20 * tossArc), math.rad(34 * math.sin(p * math.pi * 2)), rollZ)
-						rightGoalCF = CFrame.new(-0.12 * env, 0.10 * env, -0.04 * env) * CFrame.Angles(math.rad(10 * env), math.rad(14 * env), 0)
-					end
-				elseif C.DrawTimer > 0 then
-					local p = 1 - (C.DrawTimer / 0.72)
-					local e = 1 - (1 - p) ^ 3
-					trailOn = (p > 0.15 and p < 0.90)
-					if kStyle == "karambit" then
-						-- Доставание Karambit: подъем снизу + резкий прокрут кольца на пальце
-						animCF = CFrame.Angles((1 - e) * math.pi * 2, 0, math.rad(-22 * (1 - e)))
-						rightGoalCF = CFrame.new(0.10 * (1 - e), -0.34 * (1 - e), 0.20 * (1 - e)) * CFrame.Angles(math.rad(-24 * (1 - e)), 0, 0)
-						leftGoalCF = CFrame.new(0, -0.22 * (1 - e), 0.12 * (1 - e))
-					elseif kStyle == "butterfly" then
-						-- Доставание Бабочки: быстрый перекрут и фиксация в руке
-						if p < 0.55 then
-							local fp = p / 0.55
-							animCF = CFrame.new(0, math.sin(fp * math.pi) * 0.10, 0) * CFrame.Angles(fp * math.pi * 2, math.sin(fp * math.pi) * 0.85, math.rad(-20 * fp))
-						else
-							local sp = (p - 0.55) / 0.45
-							local k = 1 - sp
-							animCF = CFrame.Angles(k * math.rad(28), k * math.pi, k * math.rad(-20))
-						end
-						rightGoalCF = CFrame.new(0, -0.26 * (1 - e), 0.16 * (1 - e)) * CFrame.Angles(math.rad(-18 * (1 - e)), 0, 0)
-						leftGoalCF = CFrame.new(0, -0.20 * (1 - e), 0.10 * (1 - e))
-					elseif kStyle == "m9" then
-						-- Доставание M9: классический перехват-флип вперед
-						animCF = CFrame.Angles((1 - e) * math.pi * 2, 0, math.rad(18 * (1 - e)))
-						rightGoalCF = CFrame.new(0, -0.32 * (1 - e), 0.18 * (1 - e)) * CFrame.Angles(math.rad(-26 * (1 - e)), 0, 0)
-						leftGoalCF = CFrame.new(0, -0.22 * (1 - e), 0.12 * (1 - e))
-					else
-						local k = 1 - p
-						animCF = CFrame.Angles(math.sin(p * math.pi) * 0.85, k * math.pi * 2, k * 1.1)
-						rightGoalCF = CFrame.new(0, -0.28 * (1 - e), 0.16 * (1 - e))
-						leftGoalCF = CFrame.new(0, -0.20 * (1 - e), 0.10 * (1 - e))
-					end
-				elseif C.HeavySwingTimer > 0 then
-					-- ПКМ: Тяжёлый удар / бэкстаб в стиле CS2
-					local p = 1 - (C.HeavySwingTimer / 0.48)
-					local wind = (p < 0.24) and (p / 0.24) or math.max(0, 1 - (p - 0.24) / 0.18)
-					local hit = (p >= 0.20 and p < 0.48) and ((p - 0.20) / 0.28) or ((p >= 0.48) and (1 - ((p - 0.48) / 0.52) ^ 2) or 0)
-					local easeHit = math.sin(math.clamp(hit, 0, 1) * math.pi * 0.5)
-					trailOn = (p >= 0.18 and p <= 0.62)
-					if kStyle == "karambit" then
-						-- Резкий рубящий выпад сверху-вниз когтем керамбита
-						rightGoalCF = CFrame.new(0.10 * wind - 0.34 * easeHit, 0.16 * wind - 0.18 * easeHit, 0.16 * wind - 0.42 * easeHit)
-							* CFrame.Angles(math.rad(22 * wind - 48 * easeHit), math.rad(18 * easeHit), math.rad(18 * easeHit))
-						leftGoalCF = CFrame.new(-0.08 * easeHit, -0.06 * easeHit, 0.12 * easeHit) * CFrame.Angles(math.rad(-10 * easeHit), 0, 0)
-						animCF = CFrame.Angles(math.rad(14 * wind - 24 * easeHit), 0, math.rad(14 * easeHit))
-					else
-						-- Мощный колющий выпад в центр экрана
-						rightGoalCF = CFrame.new(0.12 * wind - 0.28 * easeHit, 0.12 * wind - 0.08 * easeHit, 0.18 * wind - 0.48 * easeHit)
-							* CFrame.Angles(math.rad(18 * wind - 28 * easeHit), math.rad(22 * easeHit), math.rad(-26 * easeHit))
-						leftGoalCF = CFrame.new(-0.08 * easeHit, -0.08 * easeHit, 0.14 * easeHit) * CFrame.Angles(math.rad(-12 * easeHit), 0, 0)
-						animCF = CFrame.Angles(math.rad(-20 * easeHit), 0, math.rad(46 * easeHit))
-					end
-				elseif C.SwingTimer > 0 then
-					-- ЛКМ: Быстрые диагональные слэши (Чередование Slash 1 / Slash 2)
-					local p = 1 - (C.SwingTimer / 0.36)
-					local side = C.SwingSide or 1
-					local strike = (p < 0.36) and (p / 0.36) or (1 - ((p - 0.36) / 0.64) ^ 2)
-					local sweep = math.sin(math.clamp(p < 0.38 and (p / 0.38) or (1 - (p - 0.38) / 0.62), 0, 1) * math.pi * 0.5)
-					trailOn = (p >= 0.05 and p <= 0.56)
-					if isCS then
-						if side == 1 then
-							rightGoalCF = CFrame.new(-0.62 * sweep, -0.14 * strike + 0.06 * (1 - sweep), -0.32 * strike)
-								* CFrame.Angles(math.rad(-26 * strike), math.rad(38 * sweep), math.rad(42 * sweep))
-							leftGoalCF = CFrame.new(-0.06 * strike, -0.05 * strike, 0.08 * strike)
-							animCF = CFrame.Angles(math.rad(-24 * strike), math.rad(22 * sweep), math.rad(28 * strike))
-						else
-							rightGoalCF = CFrame.new(-0.32 + 0.44 * sweep, -0.10 * strike, -0.26 * strike)
-								* CFrame.Angles(math.rad(-20 * strike), math.rad(-32 * sweep), math.rad(-36 * sweep))
-							leftGoalCF = CFrame.new(-0.04 * strike, -0.04 * strike, 0.06 * strike)
-							animCF = CFrame.Angles(math.rad(-18 * strike), math.rad(-24 * sweep), math.rad(-24 * strike))
-						end
-					else
-						animCF = CFrame.Angles(math.rad(-68 * strike), 0, math.rad(-28 * strike))
-						rightGoalCF = CFrame.new(-0.36 * sweep, -0.12 * strike, -0.24 * strike) * CFrame.Angles(math.rad(-32 * strike), math.rad(22 * side * sweep), 0)
-					end
-				elseif spinOn then
-					trailOn = true
-					if kStyle == "karambit" then
-						animCF = CFrame.Angles(C.SpinAngle, 0, 0)
-					elseif kStyle == "butterfly" then
-						animCF = CFrame.Angles(C.SpinAngle, math.sin(C.SpinAngle * 2) * 0.65, C.SpinAngle * 0.45)
-					else
-						animCF = CFrame.Angles(C.SpinAngle, 0, math.sin(C.SpinAngle) * 0.35)
-					end
-				end
-
-				local armSmooth = 1 - math.exp(-20 * safeDt)
-				C.CurHandCF = (C.CurHandCF or CFrame.new()):Lerp(animCF, armSmooth)
-				C.CurRightArmCF = (C.CurRightArmCF or CFrame.new()):Lerp(rightGoalCF, armSmooth)
-				C.CurLeftArmCF = (C.CurLeftArmCF or CFrame.new()):Lerp(leftGoalCF, armSmooth)
-
-				local head = localRig.Head
-				local camCF = CFrame.lookAt(camera.CFrame.Position, camera.CFrame.Position + camera.CFrame.LookVector)
-				local isFirstPerson = (state.fpViewmodel == true) or (isCS and head and head.Parent and ((camCF.Position - head.Position).Magnitude < 1.8))
-				if isFirstPerson and handSlot.Primary and handSlot.Primary.Parent then
-					if not handSlot.InFirstPerson then
-						handSlot.InFirstPerson = true
-						handSlot.Motor.Enabled = false
-						handSlot.Primary.Anchored = true
-					end
-					local md = UserInputService:GetMouseDelta()
-					local tx = math.clamp(-md.X * 0.004, -0.09, 0.09)
-					local ty = math.clamp(md.Y * 0.004, -0.07, 0.07)
-					local swayLerp = 1 - math.exp(-10 * safeDt)
-					C.VmSwayX = (C.VmSwayX or 0) + (tx - (C.VmSwayX or 0)) * swayLerp
-					C.VmSwayY = (C.VmSwayY or 0) + (ty - (C.VmSwayY or 0)) * swayLerp
-					local swayCF = CFrame.new(C.VmSwayX, C.VmSwayY, 0) * CFrame.Angles(C.VmSwayY * 1.4, -C.VmSwayX * 1.6, -C.VmSwayX * 2.2)
-
-					local isMoving = hum and hum.MoveDirection.Magnitude > 0.1 and hum.FloorMaterial ~= Enum.Material.Air
-					C.VmBobAmp = (C.VmBobAmp or 0) + ((isMoving and 1 or 0) - (C.VmBobAmp or 0)) * (1 - math.exp(-8 * safeDt))
-					C.VmBobPhase = (C.VmBobPhase or 0) + safeDt * (isMoving and 8.5 or 2.0)
-					local bobX = math.cos(C.VmBobPhase * 0.5) * 0.030 * C.VmBobAmp
-					local bobY = math.abs(math.sin(C.VmBobPhase * 0.5)) * -0.026 * C.VmBobAmp + math.sin(elapsed * 2.0) * 0.007
-					local bobCF = CFrame.new(bobX, bobY, 0) * CFrame.Angles(0, 0, math.cos(C.VmBobPhase * 0.5) * math.rad(1.6) * C.VmBobAmp)
-
-					local vmData = {
-						SwayCF = swayCF,
-						BobCF = bobCF,
-						RightArmCF = C.CurRightArmCF,
-						LeftArmCF = C.CurLeftArmCF,
-					}
-					local gripWorldCF = C.updateCSViewmodel(true, camCF, vmData, state.vmScale or 1.0, C.LastAccent or BRAND_PURPLE)
-					local fallbackCF = camCF * CFrame.new(0.52 + (state.vmOffsetX or 0), -0.46 + (state.vmOffsetY or 0), -1.38 + (state.vmOffsetZ or 0)) * swayCF * bobCF * C.CurRightArmCF
-					local knifeAnchor = gripWorldCF or fallbackCF
-					local vmBase = (cfg and cfg.VmAngles) or CFrame.Angles(math.rad(-12), math.rad(24), math.rad(-40))
-					handSlot.Primary.CFrame = knifeAnchor * vmBase * C.CurHandCF
-					if handSlot.Highlight then
-						handSlot.Highlight.Enabled = state.shaderHands
-					end
-					nvExtra.KnifeArmPose = nil
-				else
-					C.updateCSViewmodel(false)
-					if handSlot.InFirstPerson and handSlot.Primary and handSlot.Primary.Parent then
-						handSlot.InFirstPerson = false
-						handSlot.Primary.Anchored = false
-						handSlot.Motor.Enabled = true
-						if handSlot.Highlight then handSlot.Highlight.Enabled = true end
-					end
-					if handSlot.BaseC0 then
-						handSlot.Motor.C0 = handSlot.BaseC0
-					end
-					handSlot.Motor.Transform = C.CurHandCF
-					nvExtra.KnifeArmPose = armPose
-				end
-				if handSlot.Trail then
-					handSlot.Trail.Enabled = spinOn or (C.SwingTimer > 0) or (C.HeavySwingTimer > 0)
-				end
-			else
-				C.updateCSViewmodel(false)
-				nvExtra.KnifeArmPose = nil
-				C.CurHandCF = CFrame.new()
-			end
+			nvExtra.KnifeArmPose = nil
 		else
-			C.updateCSViewmodel(false)
 			nvExtra.KnifeArmPose = nil
 		end
 
@@ -3853,19 +3807,33 @@ do
 		end
 
 		if state.motionBlur or curBlur > 0.01 then
+			if not FX.motionBlur or not FX.motionBlur.Parent then
+				local b = Lighting:FindFirstChild("NullVisuals_MotionBlur")
+				if not b then
+					b = Instance.new("BlurEffect")
+					b.Name = "NullVisuals_MotionBlur"
+					b.Parent = Lighting
+				end
+				FX.motionBlur = b
+			end
 			local curLook = camera.CFrame.LookVector
-			local angSpeed = math.acos(math.clamp(lastLook:Dot(curLook), -1, 1)) / safeDt
+			local angSpeed = math.min(math.acos(math.clamp(lastLook:Dot(curLook), -1, 1)) / safeDt, 14)
 			lastLook = curLook
 
 			local targetBlur = 0
 			if state.motionBlur and angSpeed > state.mouseThreshold then
-				targetBlur = math.clamp((angSpeed - state.mouseThreshold) * state.blurStrength, 0, 18)
+				targetBlur = math.clamp((angSpeed - state.mouseThreshold) * state.blurStrength * 3.2, 0, 26)
 			end
 			curBlur += (targetBlur - curBlur) * math.clamp(safeDt * 14, 0, 1)
-			if curBlur < 0.01 then curBlur = 0 end
+			if curBlur < 0.05 then curBlur = 0 end
+			FX.motionBlur.Enabled = (curBlur > 0)
 			FX.motionBlur.Size = curBlur
 		else
 			lastLook = camera.CFrame.LookVector
+			if FX.motionBlur and FX.motionBlur.Parent then
+				FX.motionBlur.Enabled = false
+				FX.motionBlur.Size = 0
+			end
 		end
 
 		if state.macroEnabled and M.Running then
@@ -3969,6 +3937,8 @@ do
 	local STUDIO_SLOT_STATE = {
 		Wings    = "catalogWingsId",
 		Hats     = "catalogHatId",
+		Hair     = "catalogHairId",
+		Face     = "catalogFaceId",
 		Back     = "catalogBackId",
 		Shoulder = "catalogShoulderId",
 	}
@@ -3976,6 +3946,8 @@ do
 	local CATALOG_SEARCH_META = {
 		Wings    = { Cat = 11, Sub = 25, Kw = "Wings" },
 		Hats     = { Cat = 11, Sub = 54, Kw = "" },
+		Hair     = { Cat = 11, Sub = nil, Kw = "Hair" },
+		Face     = { Cat = 11, Sub = 21, Kw = "" },
 		Back     = { Cat = 11, Sub = 25, Kw = "Sword" },
 		Shoulder = { Cat = 11, Sub = 23, Kw = "" },
 		Emotes   = { Cat = 12, Sub = 39, Kw = "" },
@@ -4080,6 +4052,7 @@ do
 	local prevSlotModels = {}
 	local prevSyncGen = 0
 	local prevCharGen = 0
+	local origSkinBackup = nil
 
 	local function clearPreviewSlots()
 		for _, mdl in pairs(prevSlotModels) do
@@ -4088,72 +4061,207 @@ do
 		table.clear(prevSlotModels)
 	end
 
-	local function syncPreviewAccessories()
-		prevSyncGen += 1
-		local myGen = prevSyncGen
-		clearPreviewSlots()
+	local function syncPreviewSlot(cat)
+		local stateKey = STUDIO_SLOT_STATE[cat]
+		if not stateKey then return end
+		if prevSlotModels[cat] then
+			prevSlotModels[cat]:Destroy()
+			prevSlotModels[cat] = nil
+		end
 		if not prevChar or not prevChar.Parent then return end
+		local idNum = tonumber(state[stateKey]) or 0
+		if idNum <= 0 then return end
+
+		local myGen = prevSyncGen
 		local prevHum = prevChar:FindFirstChildOfClass("Humanoid")
 		local prevIsR6 = prevHum and (prevHum.RigType == Enum.HumanoidRigType.R6) or false
 		local baseScale = state.cosmScale
+		local cfg = C.buildDynamicConfig(cat, idNum)
+		if not cfg then return end
 
-		for cat, stateKey in pairs(STUDIO_SLOT_STATE) do
-			local idNum = tonumber(state[stateKey]) or 0
-			if idNum > 0 then
-				local cfg = C.buildDynamicConfig(cat, idNum)
-				if cfg then
-					task.spawn(function()
-						local raw = C.AssetLoader.Load(cfg.Id)
-						if not raw then return end
-						if myGen ~= prevSyncGen or not prevChar or not prevChar.Parent then
-							raw:Destroy(); return
-						end
-						local boneName = prevIsR6 and (cfg.R6Bone or cfg.Bone) or cfg.Bone
-						local targetBone = prevChar:FindFirstChild(boneName) or prevChar:FindFirstChild("UpperTorso") or prevChar:FindFirstChild("Torso") or prevRoot
-						if not targetBone then raw:Destroy(); return end
-						local model, attachInfo = C.AssetLoader.ExtractModel(raw, baseScale * (cfg.Scale or 1.0), cfg.CenterMesh)
-						if not model then return end
-						if myGen ~= prevSyncGen or not targetBone.Parent then model:Destroy(); return end
+		task.spawn(function()
+			task.wait(0.05)
+			local raw = C.AssetLoader.Load(cfg.Id)
+			if not raw then return end
+			if myGen ~= prevSyncGen or not prevChar or not prevChar.Parent then
+				raw:Destroy(); return
+			end
+			if tonumber(state[stateKey]) ~= idNum then
+				raw:Destroy(); return
+			end
+			local boneName = prevIsR6 and (cfg.R6Bone or cfg.Bone) or cfg.Bone
+			local targetBone = prevChar:FindFirstChild(boneName) or prevChar:FindFirstChild("UpperTorso") or prevChar:FindFirstChild("Torso") or prevRoot
+			if not targetBone then raw:Destroy(); return end
+			local model, attachInfo = C.AssetLoader.ExtractModel(raw, baseScale * (cfg.Scale or 1.0), cfg.CenterMesh)
+			if not model then return end
+			if myGen ~= prevSyncGen or not targetBone.Parent or tonumber(state[stateKey]) ~= idNum then
+				model:Destroy(); return
+			end
 
-						local attachBone = targetBone
-						local motorC0, motorC1
-						if cfg.UseAutoAttach and attachInfo then
-							local charAtt = targetBone:FindFirstChild(attachInfo.Name) or prevChar:FindFirstChild(attachInfo.Name, true)
-							if charAtt and charAtt:IsA("Attachment") and charAtt.Parent and charAtt.Parent:IsA("BasePart") then
-								attachBone = charAtt.Parent
-								local autoOff = cfg.AutoOffset or CFrame.new()
-								motorC0 = charAtt.CFrame * CFrame.new(autoOff.Position * baseScale) * (autoOff - autoOff.Position)
-								motorC1 = attachInfo.CFrame
-							end
-						end
-						if not motorC0 then
-							local off = (prevIsR6 and cfg.R6Offset) and cfg.R6Offset or cfg.Offset
-							motorC0 = CFrame.new(off.Position * baseScale) * (off - off.Position)
-							motorC1 = CFrame.new()
-						end
-
-						local pri = model.PrimaryPart
-						if not pri then model:Destroy(); return end
-						for _, p in ipairs(model:GetChildren()) do
-							if p:IsA("BasePart") then
-								p.Anchored = false
-								if p ~= pri then
-									local wc = Instance.new("WeldConstraint")
-									wc.Part0 = pri; wc.Part1 = p; wc.Parent = pri
-								end
-							end
-						end
-						model.Parent = prevChar
-						local m = Instance.new("Motor6D")
-						m.Name = "PrevCosm_" .. cat
-						m.Part0 = attachBone; m.Part1 = pri; m.C0 = motorC0; m.C1 = motorC1; m.Parent = pri
-						prevSlotModels[cat] = model
-					end)
+			local attachBone = targetBone
+			local motorC0, motorC1
+			if cfg.UseAutoAttach and attachInfo then
+				local charAtt = targetBone:FindFirstChild(attachInfo.Name) or prevChar:FindFirstChild(attachInfo.Name, true)
+				if charAtt and charAtt:IsA("Attachment") and charAtt.Parent and charAtt.Parent:IsA("BasePart") then
+					attachBone = charAtt.Parent
+					local autoOff = cfg.AutoOffset or CFrame.new()
+					motorC0 = charAtt.CFrame * CFrame.new(autoOff.Position * baseScale) * (autoOff - autoOff.Position)
+					motorC1 = attachInfo.CFrame
 				end
 			end
+			if not motorC0 then
+				local off = (prevIsR6 and cfg.R6Offset) and cfg.R6Offset or cfg.Offset
+				motorC0 = CFrame.new(off.Position * baseScale) * (off - off.Position)
+				motorC1 = CFrame.new()
+			end
+
+			local pri = model.PrimaryPart
+			if not pri then model:Destroy(); return end
+			for _, p in ipairs(model:GetChildren()) do
+				if p:IsA("BasePart") then
+					p.Anchored = false
+					if p ~= pri then
+						local wc = Instance.new("WeldConstraint")
+						wc.Part0 = pri; wc.Part1 = p; wc.Parent = pri
+					end
+				end
+			end
+			if prevSlotModels[cat] then
+				prevSlotModels[cat]:Destroy()
+				prevSlotModels[cat] = nil
+			end
+			model.Parent = prevChar
+			local m = Instance.new("Motor6D")
+			m.Name = "PrevCosm_" .. cat
+			m.Part0 = attachBone; m.Part1 = pri; m.C0 = motorC0; m.C1 = motorC1; m.Parent = pri
+			prevSlotModels[cat] = model
+		end)
+	end
+
+	local function syncPreviewAccessories()
+		prevSyncGen += 1
+		clearPreviewSlots()
+		if not prevChar or not prevChar.Parent then return end
+		for cat, _ in pairs(STUDIO_SLOT_STATE) do
+			syncPreviewSlot(cat)
 		end
 	end
 	nvExtra.syncPreview = syncPreviewAccessories
+
+	local function captureOrigSkin(ch)
+		if origSkinBackup or not ch then return end
+		local sh = ch:FindFirstChildOfClass("Shirt")
+		local pa = ch:FindFirstChildOfClass("Pants")
+		local bc = ch:FindFirstChildOfClass("BodyColors")
+		origSkinBackup = {
+			HasShirt = sh ~= nil,
+			ShirtTpl = sh and sh.ShirtTemplate or "",
+			HasPants = pa ~= nil,
+			PantsTpl = pa and pa.PantsTemplate or "",
+			Colors = bc and {
+				HeadColor3 = bc.HeadColor3,
+				TorsoColor3 = bc.TorsoColor3,
+				LeftArmColor3 = bc.LeftArmColor3,
+				RightArmColor3 = bc.RightArmColor3,
+				LeftLegColor3 = bc.LeftLegColor3,
+				RightLegColor3 = bc.RightLegColor3,
+			} or nil,
+		}
+	end
+
+	local function applyClothingToRig(ch, shirtId, pantsId, skinColorOrTable)
+		if not ch or not ch.Parent then return end
+		local function resolveTpl(assetId, className, propName)
+			local raw = C.AssetLoader.Load(assetId)
+			if raw then
+				local inst = raw:IsA(className) and raw or raw:FindFirstChildOfClass(className)
+				local tpl = inst and inst[propName] or nil
+				raw:Destroy()
+				if tpl and tpl ~= "" then return tpl end
+			end
+			return "rbxassetid://" .. tostring(assetId)
+		end
+
+		if shirtId and shirtId > 0 then
+			task.spawn(function()
+				local tpl = resolveTpl(shirtId, "Shirt", "ShirtTemplate")
+				if not ch or not ch.Parent then return end
+				local sh = ch:FindFirstChildOfClass("Shirt")
+				if not sh then sh = Instance.new("Shirt"); sh.Name = "NullVisuals_Shirt"; sh.Parent = ch end
+				sh.ShirtTemplate = tpl
+			end)
+		end
+		if pantsId and pantsId > 0 then
+			task.spawn(function()
+				local tpl = resolveTpl(pantsId, "Pants", "PantsTemplate")
+				if not ch or not ch.Parent then return end
+				local pa = ch:FindFirstChildOfClass("Pants")
+				if not pa then pa = Instance.new("Pants"); pa.Name = "NullVisuals_Pants"; pa.Parent = ch end
+				pa.PantsTemplate = tpl
+			end)
+		end
+		if skinColorOrTable then
+			local bc = ch:FindFirstChildOfClass("BodyColors")
+			if not bc then bc = Instance.new("BodyColors"); bc.Name = "NullVisuals_BodyColors"; bc.Parent = ch end
+			if typeof(skinColorOrTable) == "Color3" then
+				bc.HeadColor3 = skinColorOrTable
+				bc.TorsoColor3 = skinColorOrTable
+				bc.LeftArmColor3 = skinColorOrTable
+				bc.RightArmColor3 = skinColorOrTable
+				bc.LeftLegColor3 = skinColorOrTable
+				bc.RightLegColor3 = skinColorOrTable
+			elseif type(skinColorOrTable) == "table" then
+				for prop, val in pairs(skinColorOrTable) do bc[prop] = val end
+			end
+		end
+	end
+
+	local function resetSkin()
+		local ch = localRig.Char or player.Character
+		if ch and origSkinBackup then
+			local sh = ch:FindFirstChildOfClass("Shirt")
+			if origSkinBackup.HasShirt then
+				if not sh then sh = Instance.new("Shirt"); sh.Parent = ch end
+				sh.ShirtTemplate = origSkinBackup.ShirtTpl
+			elseif sh and sh.Name == "NullVisuals_Shirt" then
+				sh:Destroy()
+			end
+			local pa = ch:FindFirstChildOfClass("Pants")
+			if origSkinBackup.HasPants then
+				if not pa then pa = Instance.new("Pants"); pa.Parent = ch end
+				pa.PantsTemplate = origSkinBackup.PantsTpl
+			elseif pa and pa.Name == "NullVisuals_Pants" then
+				pa:Destroy()
+			end
+			local bc = ch:FindFirstChildOfClass("BodyColors")
+			if bc and origSkinBackup.Colors then
+				for prop, val in pairs(origSkinBackup.Colors) do bc[prop] = val end
+			elseif bc and bc.Name == "NullVisuals_BodyColors" then
+				bc:Destroy()
+			end
+		end
+		state.catalogSkinKey = "none"
+	end
+	nvExtra.resetSkin = resetSkin
+
+	local function applySkinPreset(item)
+		local ch = localRig.Char or player.Character
+		captureOrigSkin(ch)
+		state.catalogSkinKey = item.Key or tostring(item.Id)
+		applyClothingToRig(ch, item.Shirt, item.Pants, item.SkinColor)
+		applyClothingToRig(prevChar, item.Shirt, item.Pants, item.SkinColor)
+		if item.Hair and item.Hair > 0 then
+			state.catalogHairId = item.Hair
+			C.rebuildSlot("Hair")
+			syncPreviewSlot("Hair")
+		end
+		if item.Face and item.Face > 0 then
+			state.catalogFaceId = item.Face
+			C.rebuildSlot("Face")
+			syncPreviewSlot("Face")
+		end
+		NV.FX.applyAllVisuals()
+	end
 
 	local function rebuildPreviewChar()
 		prevCharGen += 1
@@ -4306,17 +4414,20 @@ do
 	addStroke(rightPane, 0.88)
 
 	local catTabBar = Instance.new("Frame")
-	catTabBar.Size = UDim2.new(1, -12, 0, 28); catTabBar.Position = UDim2.fromOffset(6, 6)
+	catTabBar.Size = UDim2.new(1, -12, 0, 52); catTabBar.Position = UDim2.fromOffset(6, 6)
 	catTabBar.BackgroundTransparency = 1; catTabBar.Parent = rightPane
 	local catTabGrid = Instance.new("UIGridLayout")
-	catTabGrid.CellSize = UDim2.new(1 / 6, -4, 1, 0); catTabGrid.CellPadding = UDim2.fromOffset(4, 0)
+	catTabGrid.CellSize = UDim2.new(0.2, -4, 0, 24); catTabGrid.CellPadding = UDim2.fromOffset(4, 4)
 	catTabGrid.Parent = catTabBar
 
 	local CAT_TABS = {
 		{ Key = "Wings",     RU = "Крылья",  EN = "Wings" },
 		{ Key = "Hats",      RU = "Шляпы",   EN = "Hats" },
+		{ Key = "Hair",      RU = "Волосы",  EN = "Hair" },
+		{ Key = "Face",      RU = "Лицо",    EN = "Face" },
 		{ Key = "Back",      RU = "Спина",   EN = "Back" },
 		{ Key = "Shoulder",  RU = "Плечо",   EN = "Shoulder" },
+		{ Key = "Skins",     RU = "Скины",   EN = "Skins" },
 		{ Key = "Emotes",    RU = "Эмоции",  EN = "Emotes" },
 		{ Key = "Favorites", RU = "★ Избр.", EN = "★ Favs" },
 	}
@@ -4326,22 +4437,22 @@ do
 	local searchResultsCache = {}
 
 	local searchBox = Instance.new("TextBox")
-	searchBox.Size = UDim2.new(0.72, -10, 0, 28); searchBox.Position = UDim2.fromOffset(6, 40)
+	searchBox.Size = UDim2.new(0.72, -10, 0, 28); searchBox.Position = UDim2.fromOffset(6, 64)
 	searchBox.BackgroundColor3 = UI.CardBg; searchBox.TextColor3 = UI.Text
-	searchBox.PlaceholderText = isRU and "Поиск в каталоге Roblox..." or "Search Roblox Catalog..."
+	searchBox.PlaceholderText = isRU and "Поиск каталога / Ник в Скинах..." or "Search catalog / Nick in Skins..."
 	searchBox.PlaceholderColor3 = UI.Dim; searchBox.Text = ""; searchBox.ClearTextOnFocus = false
 	searchBox.Font = Enum.Font.GothamMedium; searchBox.TextSize = 11; searchBox.BorderSizePixel = 0
 	searchBox.Parent = rightPane; addCorner(searchBox, 8); addStroke(searchBox, 0.88)
 
 	local searchBtn = Instance.new("TextButton")
-	searchBtn.Size = UDim2.new(0.28, -8, 0, 28); searchBtn.Position = UDim2.new(0.72, 2, 0, 40)
+	searchBtn.Size = UDim2.new(0.28, -8, 0, 28); searchBtn.Position = UDim2.new(0.72, 2, 0, 64)
 	searchBtn.BackgroundColor3 = BRAND_PURPLE_DARK; searchBtn.TextColor3 = BRAND_PURPLE
 	searchBtn.Text = isRU and "Поиск" or "Search"; searchBtn.AutoButtonColor = false; searchBtn.BorderSizePixel = 0
 	regFont(searchBtn, 10, true); searchBtn.Parent = rightPane; addCorner(searchBtn, 8); addStroke(searchBtn, 0.4, BRAND_PURPLE, 1); addBounce(searchBtn)
 
 	local catalogScroll = Instance.new("ScrollingFrame")
-	catalogScroll.Size = UDim2.new(1, -12, 1, -78)
-	catalogScroll.Position = UDim2.fromOffset(6, 74)
+	catalogScroll.Size = UDim2.new(1, -12, 1, -104)
+	catalogScroll.Position = UDim2.fromOffset(6, 98)
 	catalogScroll.BackgroundTransparency = 1; catalogScroll.BorderSizePixel = 0
 	catalogScroll.ScrollBarThickness = 4; catalogScroll.ScrollBarImageColor3 = BRAND_PURPLE
 	catalogScroll.CanvasSize = UDim2.new(0, 0, 0, 0); catalogScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -4411,8 +4522,29 @@ do
 		if effCat == "Emotes" then
 			return activeEmoteId == item.Id
 		end
+		if effCat == "Skins" then
+			return state.catalogSkinKey == (item.Key or tostring(item.Id))
+		end
 		local sKey = STUDIO_SLOT_STATE[effCat]
 		return sKey and (tonumber(state[sKey]) == item.Id) or false
+	end
+
+	local cardEntries = {}
+	local function updateCatalogCardStates()
+		local accent = WEATHER_META[state.weather].Accent
+		local accentBg = WEATHER_META[state.weather].AccentBg
+		for _, entry in ipairs(cardEntries) do
+			local act = isItemActive(entry.Item, entry.EffCat)
+			local fav = (isFavorite(entry.Item.Id, entry.EffCat) ~= nil)
+			entry.Card.BackgroundColor3 = act and accentBg or UI.CardBg
+			entry.Card.BackgroundTransparency = act and 0.25 or 0.35
+			entry.Stroke.Color = act and accent or UI.Border
+			entry.Stroke.Transparency = act and 0.15 or 0.85
+			entry.Stroke.Thickness = act and 1.4 or 1
+			entry.NameLbl.TextColor3 = act and accent or UI.Text
+			entry.FavBtn.Text = fav and "★" or "☆"
+			entry.FavBtn.TextColor3 = fav and Color3.fromRGB(251, 191, 36) or UI.Muted
+		end
 	end
 
 	local function onSelectCatalogItem(item, effCat)
@@ -4420,10 +4552,29 @@ do
 			if activeEmoteId == item.Id then
 				stopAllEmotes()
 				vpStatusLbl.Text = isRU and "Эмоция остановлена" or "Emote stopped"
-				if nvExtra.refreshCatalogGrid then nvExtra.refreshCatalogGrid() end
+				updateCatalogCardStates()
 			else
 				playCatalogEmote(item.Id, item.Name)
 			end
+			return
+		end
+		if effCat == "Skins" then
+			local sKey = item.Key or tostring(item.Id)
+			if state.catalogSkinKey == sKey then
+				resetSkin()
+				state.catalogHairId = 0
+				state.catalogFaceId = 0
+				C.rebuildSlot("Hair")
+				C.rebuildSlot("Face")
+				syncPreviewSlot("Hair")
+				syncPreviewSlot("Face")
+				NV.FX.applyAllVisuals()
+				vpStatusLbl.Text = isRU and "Скин сброшен" or "Skin reset"
+			else
+				applySkinPreset(item)
+				vpStatusLbl.Text = "✓ " .. item.Name
+			end
+			updateCatalogCardStates()
 			return
 		end
 		local sKey = STUDIO_SLOT_STATE[effCat]
@@ -4435,15 +4586,16 @@ do
 			state[sKey] = item.Id
 			vpStatusLbl.Text = "✓ " .. item.Name
 		end
-		C.rebuild()
+		C.rebuildSlot(effCat)
 		NV.FX.applyAllVisuals()
-		syncPreviewAccessories()
-		if nvExtra.refreshCatalogGrid then nvExtra.refreshCatalogGrid() end
+		syncPreviewSlot(effCat)
+		updateCatalogCardStates()
 	end
 
 	local renderSeq = 0
 	local function refreshCatalogGrid()
 		renderSeq += 1
+		table.clear(cardEntries)
 		for _, ch in ipairs(catalogScroll:GetChildren()) do
 			if ch:IsA("Frame") then ch:Destroy() end
 		end
@@ -4464,7 +4616,7 @@ do
 			card.LayoutOrder = idx
 			card.Parent = catalogScroll
 			addCorner(card, 10)
-			addStroke(card, act and 0.15 or 0.85, act and accent or UI.Border, act and 1.4 or 1)
+			local cStroke = addStroke(card, act and 0.15 or 0.85, act and accent or UI.Border, act and 1.4 or 1)
 
 			local clickBtn = Instance.new("TextButton")
 			clickBtn.Size = UDim2.fromScale(1, 1)
@@ -4511,9 +4663,17 @@ do
 			regFont(nameLbl, 9, true)
 			nameLbl.Parent = card
 
+			table.insert(cardEntries, {
+				Card = card, Stroke = cStroke, NameLbl = nameLbl, FavBtn = favBtn, Item = item, EffCat = effCat,
+			})
+
 			favBtn.MouseButton1Click:Connect(function()
 				toggleFavorite(item, effCat)
-				refreshCatalogGrid()
+				if activeCat == "Favorites" then
+					refreshCatalogGrid()
+				else
+					updateCatalogCardStates()
+				end
 			end)
 			clickBtn.MouseButton1Click:Connect(function()
 				onSelectCatalogItem(item, effCat)
@@ -4527,10 +4687,11 @@ do
 		if not meta then return end
 		local kw = (query ~= "" and query) or meta.Kw
 		local cacheKey = cat .. "|" .. string.lower(query)
-		local url = string.format(
-			"https://catalog.roblox.com/v1/search/items/details?Category=%d&Subcategory=%d&Limit=24&SortType=3&Keyword=%s",
-			meta.Cat, meta.Sub, HttpService:UrlEncode(kw)
-		)
+		local url = "https://catalog.roblox.com/v1/search/items/details?Category=" .. tostring(meta.Cat)
+			.. "&Limit=30&SortType=3&Keyword=" .. HttpService:UrlEncode(kw)
+		if meta.Sub then
+			url = url .. "&Subcategory=" .. tostring(meta.Sub)
+		end
 		task.spawn(function()
 			local body = doHttpGet(url)
 			if not body then return end
@@ -4571,10 +4732,60 @@ do
 		catBtns[tab.Key] = { Btn = b, St = st }
 	end
 
+	local function applySkinByUsername(username)
+		vpStatusLbl.Text = (isRU and "Скин: " or "Skin: ") .. username .. "..."
+		task.spawn(function()
+			local okId, uid = pcall(function() return Players:GetUserIdFromNameAsync(username) end)
+			if not okId or not uid then
+				vpStatusLbl.Text = isRU and "Игрок не найден" or "User not found"
+				return
+			end
+			local okDesc, desc = pcall(function() return Players:GetHumanoidDescriptionFromUserId(uid) end)
+			if not okDesc or not desc then
+				vpStatusLbl.Text = isRU and "Ошибка скина" or "Description error"
+				return
+			end
+			local ch = localRig.Char or player.Character
+			captureOrigSkin(ch)
+			state.catalogSkinKey = "user:" .. string.lower(username)
+			local shirtId = tonumber(desc.Shirt) or 0
+			local pantsId = tonumber(desc.Pants) or 0
+			local colTbl = {
+				HeadColor3 = desc.HeadColor,
+				TorsoColor3 = desc.TorsoColor,
+				LeftArmColor3 = desc.LeftArmColor,
+				RightArmColor3 = desc.RightArmColor,
+				LeftLegColor3 = desc.LeftLegColor,
+				RightLegColor3 = desc.RightLegColor,
+			}
+			applyClothingToRig(ch, shirtId, pantsId, colTbl)
+			applyClothingToRig(prevChar, shirtId, pantsId, colTbl)
+			local hairNum = tonumber((tostring(desc.HairAccessory):match("(%d+)")))
+			if hairNum and hairNum > 0 then
+				state.catalogHairId = hairNum
+				C.rebuildSlot("Hair")
+				syncPreviewSlot("Hair")
+			end
+			local faceNum = tonumber((tostring(desc.FaceAccessory):match("(%d+)")))
+			if faceNum and faceNum > 0 then
+				state.catalogFaceId = faceNum
+				C.rebuildSlot("Face")
+				syncPreviewSlot("Face")
+			end
+			NV.FX.applyAllVisuals()
+			updateCatalogCardStates()
+			vpStatusLbl.Text = "✓ @" .. username
+		end)
+	end
+
 	local function triggerSearch()
 		local q = searchBox.Text:gsub("^%s+", ""):gsub("%s+$", "")
+		if activeCat == "Skins" and q ~= "" and not q:find(" ") then
+			applySkinByUsername(q)
+			return
+		end
 		refreshCatalogGrid()
-		if activeCat ~= "Favorites" and q ~= "" then
+		if activeCat ~= "Favorites" and activeCat ~= "Skins" and q ~= "" then
 			fetchLiveCatalog(activeCat, q)
 		end
 	end
@@ -4586,18 +4797,19 @@ do
 	idApplyBtn.MouseButton1Click:Connect(function()
 		local idNum = tonumber((idInput.Text:gsub("%D", "")))
 		if not idNum or idNum <= 0 then return end
-		local targetCat = (activeCat == "Favorites") and "Wings" or activeCat
+		local targetCat = (activeCat == "Favorites" or activeCat == "Skins") and "Wings" or activeCat
 		onSelectCatalogItem({ Id = idNum, Name = "Custom #" .. tostring(idNum), Cat = targetCat }, targetCat)
 	end)
 
 	stopEmoteBtn.MouseButton1Click:Connect(function()
 		stopAllEmotes()
 		vpStatusLbl.Text = isRU and "Эмоция остановлена" or "Emote stopped"
-		refreshCatalogGrid()
+		updateCatalogCardStates()
 	end)
 
 	stripAllBtn.MouseButton1Click:Connect(function()
-		state.catalogWingsId = 0; state.catalogHatId = 0; state.catalogBackId = 0; state.catalogShoulderId = 0
+		state.catalogWingsId = 0; state.catalogHatId = 0; state.catalogHairId = 0; state.catalogFaceId = 0; state.catalogBackId = 0; state.catalogShoulderId = 0
+		resetSkin()
 		stopAllEmotes()
 		C.rebuild()
 		NV.FX.applyAllVisuals()
@@ -4629,27 +4841,9 @@ do
 		local hum = rig.Hum
 		if not rig.Char or not hum or hum.Health <= 0 or hum.MoveDirection.Magnitude > 0.1 then
 			stopAllEmotes()
-			refreshCatalogGrid()
+			updateCatalogCardStates()
 		end
 	end
-
-	RunService.Stepped:Connect(function()
-		if activeEmoteId ~= 0 then return end
-		local kp = nvExtra.KnifeArmPose
-		if kp and localRig.Motors then
-			if localRig.IsR6 then
-				local rs = localRig.Motors["Right Shoulder"]
-				if rs and rs.Parent and kp.RS then rs.Transform = kp.RS end
-			else
-				local rs = localRig.Motors["RightShoulder"]
-				local re = localRig.Motors["RightElbow"]
-				local rw = localRig.Motors["RightWrist"]
-				if rs and rs.Parent and kp.RS then rs.Transform = kp.RS end
-				if re and re.Parent and kp.RE then re.Transform = kp.RE end
-				if rw and rw.Parent and kp.RW then rw.Transform = kp.RW end
-			end
-		end
-	end)
 
 	refreshCatTabStyles()
 	refreshCatalogGrid()
@@ -5634,29 +5828,27 @@ do
 			return
 		end
 		local activeList = {}
-		if state.bindMenuKey then
-			table.insert(activeList, { Name = "Menu", Key = Binds.Format(state.bindMenuKey) })
-		end
-		if state.fpViewmodel and state.bindFpKey then
-			table.insert(activeList, { Name = "1st Person", Key = Binds.Format(state.bindFpKey) })
-		end
-		if state.cosmHand ~= "none" and state.bindInspectKey then
-			table.insert(activeList, { Name = "Inspect", Key = Binds.Format(state.bindInspectKey) })
-		end
-		if state.espEnabled and state.bindEspKey then
-			table.insert(activeList, { Name = "ESP", Key = Binds.Format(state.bindEspKey) })
-		end
-		if state.espPointers and state.bindPointersKey then
-			table.insert(activeList, { Name = "Pointers", Key = Binds.Format(state.bindPointersKey) })
-		end
-		if state.aspectRatio ~= "16:9" and state.bindAspectKey then
-			table.insert(activeList, { Name = "Aspect " .. state.aspectRatio, Key = Binds.Format(state.bindAspectKey) })
-		end
-		if state.fullBright and state.bindFullBrightKey then
-			table.insert(activeList, { Name = "Full Bright", Key = Binds.Format(state.bindFullBrightKey) })
-		end
-		if state.macroEnabled and state.macroTriggerKey then
-			table.insert(activeList, { Name = "Macro", Key = Binds.Format(state.macroTriggerKey) })
+		for _, def in ipairs(Binds.Features) do
+			local b = Binds.Get(def.Id)
+			if b then
+				local show = false
+				local dispName = (state.lang == "EN") and (def.NameEn or def.Id) or (def.NameRu or def.Id)
+				if def.Id == "menu" then
+					show = true
+					dispName = "Menu"
+				elseif def.Id == "macro" then
+					show = (state.macroEnabled == true)
+					dispName = "Macro"
+				elseif def.Id == "aspect" then
+					show = (state.aspectRatio ~= "16:9")
+					dispName = "Aspect " .. tostring(state.aspectRatio)
+				elseif def.IsOnFn and def.IsOnFn() then
+					show = true
+				end
+				if show then
+					table.insert(activeList, { Name = dispName, Key = Binds.Format(b) })
+				end
+			end
 		end
 
 		hkPanel.Visible = (#activeList > 0)
@@ -5739,27 +5931,7 @@ do
 		return pointerPool[idx]
 	end
 
-	-- D. Shader Hands (Только 1-е лицо) + Full Bright
-	local handShaderHl = Instance.new("Highlight")
-	handShaderHl.Name = "NullVisuals_ShaderHands"
-	handShaderHl.DepthMode = Enum.HighlightDepthMode.Occluded
-	handShaderHl.FillColor = DELTA_PURPLE
-	handShaderHl.OutlineColor = DELTA_PINK
-	handShaderHl.FillTransparency = 0.45
-	handShaderHl.OutlineTransparency = 0.15
-	handShaderHl.Enabled = false
-	handShaderHl.Parent = deltaFolder
-
-	local armShaderHl = Instance.new("Highlight")
-	armShaderHl.Name = "NullVisuals_ShaderArm"
-	armShaderHl.DepthMode = Enum.HighlightDepthMode.Occluded
-	armShaderHl.FillColor = DELTA_PURPLE
-	armShaderHl.OutlineColor = DELTA_PINK
-	armShaderHl.FillTransparency = 0.45
-	armShaderHl.OutlineTransparency = 0.15
-	armShaderHl.Enabled = false
-	armShaderHl.Parent = deltaFolder
-
+	-- D. Full Bright
 	local function applyFullBright(enable)
 		if enable then
 			Lighting.ClockTime = 14
@@ -5779,21 +5951,37 @@ do
 		end
 	end
 
-	-- E. Пункты меню во вкладках Визуал, ESP, Косметика и Misc
-	local function addSimpleToggle(parent, order, titleTxt, subTxt, getVal, onToggle)
+	-- E. Пункты меню во вкладках Визуал, ESP и Misc + СКМ-бинды
+	local function addSimpleToggle(parent, order, titleTxt, subTxt, getVal, onToggle, bindId, bindStateKey, nameRu, nameEn)
 		local c = U.makeCard(parent, 52, order)
-		local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -74, 0, 18); t.Position = UDim2.fromOffset(12, 8); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; t.Text = titleTxt; U.regFont(t, 12, true); t.Parent = c
-		local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -74, 0, 14); s.Position = UDim2.fromOffset(12, 28); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; s.Text = subTxt; U.regFont(s, 10, false); s.Parent = c
+		local t = Instance.new("TextLabel"); t.Size = UDim2.new(1, -124, 0, 18); t.Position = UDim2.fromOffset(12, 8); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; t.Text = titleTxt; U.regFont(t, 12, true); t.Parent = c
+		local s = Instance.new("TextLabel"); s.Size = UDim2.new(1, -124, 0, 14); s.Position = UDim2.fromOffset(12, 28); s.BackgroundTransparency = 1; s.TextXAlignment = Enum.TextXAlignment.Left; s.TextColor3 = UI.Muted; s.Text = subTxt; U.regFont(s, 10, false); s.Parent = c
 		U.makeSwitch(c, UDim2.new(1, -54, 0.5, -11), getVal, function(nv)
 			onToggle(nv)
 			notifyToast(titleTxt, nv)
 		end)
+		if bindId then
+			Binds.Register({
+				Id = bindId,
+				NameRu = nameRu or titleTxt,
+				NameEn = nameEn or titleTxt,
+				StateKey = bindStateKey,
+				IsOnFn = getVal,
+				ToggleFn = function()
+					local nv = not getVal()
+					onToggle(nv)
+					if U.refreshUI then U.refreshUI() end
+				end,
+			})
+			Binds.AttachCard(c, bindId, 116)
+		end
+		return c
 	end
 
 	local refreshAr
 	do
 		local arCard = U.makeCard(U.ColVisual, 68, 20)
-		local arTitle = Instance.new("TextLabel"); arTitle.Size = UDim2.new(1, -24, 0, 16); arTitle.Position = UDim2.fromOffset(12, 8); arTitle.BackgroundTransparency = 1; arTitle.TextXAlignment = Enum.TextXAlignment.Left; arTitle.TextColor3 = UI.Text; arTitle.Text = isRU and "Aspect Ratio (Растяг экрана)" or "Aspect Ratio"; U.regFont(arTitle, 11, true); arTitle.Parent = arCard
+		local arTitle = Instance.new("TextLabel"); arTitle.Size = UDim2.new(1, -84, 0, 16); arTitle.Position = UDim2.fromOffset(12, 8); arTitle.BackgroundTransparency = 1; arTitle.TextXAlignment = Enum.TextXAlignment.Left; arTitle.TextColor3 = UI.Text; arTitle.Text = isRU and "Aspect Ratio (Растяг экрана)" or "Aspect Ratio"; U.regFont(arTitle, 11, true); arTitle.Parent = arCard
 		local arHolder = Instance.new("Frame"); arHolder.Size = UDim2.new(1, -24, 0, 30); arHolder.Position = UDim2.fromOffset(12, 28); arHolder.BackgroundTransparency = 1; arHolder.Parent = arCard
 		local arGrid = Instance.new("UIGridLayout"); arGrid.CellSize = UDim2.new(0.25, -5, 1, 0); arGrid.CellPadding = UDim2.fromOffset(6, 6); arGrid.Parent = arHolder
 		local arBtns = {}
@@ -5812,178 +6000,76 @@ do
 			b.MouseButton1Click:Connect(function()
 				state.aspectRatio = k
 				refreshAr()
+				Binds.Notify()
 				notifyToast("Aspect Ratio (" .. k .. ")", k ~= "16:9")
 			end)
 			arBtns[k] = { Btn = b, St = st }
 		end
 		refreshAr()
+		Binds.Register({
+			Id = "aspect",
+			NameRu = "Растяг экрана (16:9 / 4:3)",
+			NameEn = "Aspect Ratio (4:3)",
+			StateKey = "bindAspectKey",
+			IsOnFn = function() return state.aspectRatio ~= "16:9" end,
+			ToggleFn = function()
+				state.aspectRatio = (state.aspectRatio == "16:9") and "4:3" or "16:9"
+				refreshAr()
+				Binds.Notify()
+			end,
+		})
+		Binds.AttachCard(arCard, "aspect", 64, 6)
 
-		addSimpleToggle(U.ColVisual, 21, isRU and "Full Bright (Без темноты)" or "Full Bright", isRU and "Полная освещённость мира без теней" or "Full world illumination", function() return state.fullBright end, function(v) state.fullBright = v; applyFullBright(v) end)
-		addSimpleToggle(U.ColVisual, 22, isRU and "Removals (Без тряски и тумана)" or "Removals", isRU and "Убирает тряску камеры, туман и чужие вспышки" or "Removes shake, fog & flashes", function() return state.removals end, function(v) state.removals = v end)
+		addSimpleToggle(U.ColVisual, 21, isRU and "Full Bright (Без темноты)" or "Full Bright", isRU and "Полная освещённость мира без теней" or "Full world illumination", function() return state.fullBright end, function(v) state.fullBright = v; applyFullBright(v) end, "fb", "bindFullBrightKey", "Full Bright (Яркость мира)", "Full Bright")
+		addSimpleToggle(U.ColVisual, 22, isRU and "Removals (Без тряски и тумана)" or "Removals", isRU and "Убирает тряску камеры, туман и чужие вспышки" or "Removes shake, fog & flashes", function() return state.removals end, function(v) state.removals = v end, "removals", nil, "Removals (Без тряски)", "Removals")
 	end
 
 	-- Вкладка ESP: Pointers
-	addSimpleToggle(U.ColEsp, 25, isRU and "Pointers (Стрелки-радар)" or "Pointers", isRU and "Неоновые стрелки вокруг прицела к игрокам" or "Radar arrows around crosshair", function() return state.espPointers end, function(v) state.espPointers = v end)
+	addSimpleToggle(U.ColEsp, 25, isRU and "Pointers (Стрелки-радар)" or "Pointers", isRU and "Неоновые стрелки вокруг прицела к игрокам" or "Radar arrows around crosshair", function() return state.espPointers end, function(v) state.espPointers = v end, "pointers", "bindPointersKey", "Стрелки-радар (Pointers)", "ESP Pointers")
 
-	-- Вкладка Косметика: Кнопка 1-го лица CS + Выбор CS2 Перчаток + Shader Hands (1-е лицо) + ViewModel X/Y/Z/Scale
-	local refreshGloves
-	do
-		addSimpleToggle(
-			U.ColCosm,
-			6,
-			isRU and "1-е лицо • CS Ножи [G]" or "1st Person • CS Knives [G]",
-			isRU and "Две руки в перчатках CS2 + нож, осмотр [F], ЛКМ/ПКМ удары" or "Dual CS2 gloved arms + knife, inspect [F], LMB/RMB strikes",
-			function() return state.fpViewmodel end,
-			function(v)
-				if C.setFirstPerson then C.setFirstPerson(v) end
-				if U.refreshUI then U.refreshUI() end
-			end
-		)
-
-		local glCard = U.makeCard(U.ColCosm, 134, 7)
-		local glTitle = Instance.new("TextLabel"); glTitle.Size = UDim2.new(1, -24, 0, 16); glTitle.Position = UDim2.fromOffset(12, 8); glTitle.BackgroundTransparency = 1; glTitle.TextXAlignment = Enum.TextXAlignment.Left; glTitle.TextColor3 = UI.Text; glTitle.Text = isRU and "3D Руки и Перчатки CS (1-е лицо)" or "3D ViewModel Arms & CS Gloves"; U.regFont(glTitle, 11, true); glTitle.Parent = glCard
-
-		local armPickHolder = Instance.new("Frame"); armPickHolder.Size = UDim2.new(1, -24, 0, 26); armPickHolder.Position = UDim2.fromOffset(12, 28); armPickHolder.BackgroundTransparency = 1; armPickHolder.Parent = glCard
-		local armPickGrid = Instance.new("UIGridLayout"); armPickGrid.CellSize = UDim2.new(0.5, -4, 1, 0); armPickGrid.CellPadding = UDim2.fromOffset(8, 0); armPickGrid.Parent = armPickHolder
-		local armBtns = {}
-
-		local glHolder = Instance.new("Frame"); glHolder.Size = UDim2.new(1, -24, 0, 62); glHolder.Position = UDim2.fromOffset(12, 60); glHolder.BackgroundTransparency = 1; glHolder.Parent = glCard
-		local glGrid = Instance.new("UIGridLayout"); glGrid.CellSize = UDim2.new(0.25, -5, 0, 28); glGrid.CellPadding = UDim2.fromOffset(6, 6); glGrid.Parent = glHolder
-
-		local glBtns = {}
-		refreshGloves = function()
-			for k, inf in pairs(armBtns) do
-				local act = (k == state.csArmsModel)
-				inf.Btn.BackgroundColor3 = act and Color3.fromRGB(48, 26, 76) or UI.SubCardBg
-				inf.Btn.TextColor3 = act and DELTA_PURPLE or UI.Text
-				inf.St.Color = act and DELTA_PURPLE or UI.Border
-				inf.St.Transparency = act and 0.15 or 0.88
-			end
-			for k, inf in pairs(glBtns) do
-				local act = (k == state.csGloves)
-				inf.Btn.BackgroundColor3 = act and Color3.fromRGB(48, 26, 76) or UI.SubCardBg
-				inf.Btn.TextColor3 = act and DELTA_PURPLE or UI.Text
-				inf.St.Color = act and DELTA_PURPLE or UI.Border
-				inf.St.Transparency = act and 0.15 or 0.88
-			end
-		end
-
-		for _, am in ipairs({
-			{ Key = "cb_ct", Name = "Counter Blox CT" },
-			{ Key = "csgo",  Name = "CS:GO Fingerless" },
-		}) do
-			local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = am.Name; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; U.regFont(b, 10, true); b.Parent = armPickHolder
-			addCorner(b, 8); local st = addStroke(b, 0.88); addBounce(b)
-			b.MouseButton1Click:Connect(function()
-				state.csArmsModel = am.Key
-				refreshGloves()
-				if C.loadRealArms then C.loadRealArms(am.Key) end
-				notifyToast((isRU and "Модель рук: " or "Arms: ") .. am.Name, true)
-			end)
-			armBtns[am.Key] = { Btn = b, St = st }
-		end
-
-		for _, g in ipairs({
-			{ Key = "default",        Name = "Orig",    Col = Color3.fromRGB(160, 140, 110) },
-			{ Key = "pandora",        Name = "Pandora", Col = Color3.fromRGB(168, 85, 247) },
-			{ Key = "vice",           Name = "Vice",    Col = Color3.fromRGB(244, 72, 168) },
-			{ Key = "crimson",        Name = "Kimono",  Col = Color3.fromRGB(220, 38, 38) },
-			{ Key = "superconductor", Name = "Superc.", Col = Color3.fromRGB(56, 189, 248) },
-			{ Key = "fade",           Name = "Fade",    Col = Color3.fromRGB(251, 191, 36) },
-			{ Key = "nocts",          Name = "Nocts",   Col = Color3.fromRGB(90, 96, 110) },
-		}) do
-			local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = "   " .. g.Name; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; U.regFont(b, 10, true); b.Parent = glHolder
-			addCorner(b, 8); local st = addStroke(b, 0.88); addBounce(b)
-			local dot = Instance.new("Frame"); dot.Size = UDim2.fromOffset(7, 7); dot.Position = UDim2.fromOffset(7, 10); dot.BackgroundColor3 = g.Col; dot.BorderSizePixel = 0; dot.Parent = b; addCorner(dot, 99)
-			b.MouseButton1Click:Connect(function()
-				state.csGloves = g.Key
-				refreshGloves()
-				notifyToast((isRU and "Оттенок перчаток: " or "Gloves: ") .. g.Name, true)
-			end)
-			glBtns[g.Key] = { Btn = b, St = st }
-		end
-		refreshGloves()
-
-		addSimpleToggle(U.ColCosm, 20, isRU and "Shader Hands (1-е лицо)" or "Shader Hands (1st Person)", isRU and "Неоновый шейдер на руках и ноже только от 1-го лица" or "Neon shader on arms & knife only in 1st person", function() return state.shaderHands end, function(v)
-			state.shaderHands = v
-			if not v then
-				handShaderHl.Enabled = false
-				armShaderHl.Enabled = false
-				local hSlot = C.Slots and C.Slots.Hand
-				if hSlot and hSlot.Highlight then hSlot.Highlight.Enabled = true end
-			end
-		end)
-
-		local vmCard = U.makeCard(U.ColCosm, 200, 21)
-		local vmHdr = Instance.new("TextLabel"); vmHdr.Size = UDim2.new(1, -86, 0, 16); vmHdr.Position = UDim2.fromOffset(12, 8); vmHdr.BackgroundTransparency = 1; vmHdr.TextXAlignment = Enum.TextXAlignment.Left; vmHdr.TextColor3 = UI.Muted; vmHdr.Text = isRU and "ПОЛОЖЕНИЕ РУК (1-Е ЛИЦО)" or "VIEWMODEL POSITION (1ST PERSON)"; U.regFont(vmHdr, 9, true); vmHdr.Parent = vmCard
-
-		local vmResetBtn = Instance.new("TextButton"); vmResetBtn.Size = UDim2.fromOffset(58, 18); vmResetBtn.Position = UDim2.new(1, -70, 0, 6); vmResetBtn.BackgroundColor3 = UI.SubCardBg; vmResetBtn.TextColor3 = DELTA_PURPLE; vmResetBtn.Text = isRU and "Сброс" or "Reset"; vmResetBtn.AutoButtonColor = false; vmResetBtn.BorderSizePixel = 0; U.regFont(vmResetBtn, 9, true); vmResetBtn.Parent = vmCard; addCorner(vmResetBtn, 6); addStroke(vmResetBtn, 0.7); addBounce(vmResetBtn)
-		vmResetBtn.MouseButton1Click:Connect(function()
-			state.vmOffsetX = 0.0; state.vmOffsetY = 0.0; state.vmOffsetZ = 0.0; state.vmScale = 1.0
-			if U.refreshUI then U.refreshUI() end
-			notifyToast(isRU and "Сброс рук 1P" or "ViewModel Reset", true)
-		end)
-
-		local function addVmRow(yOff, txt, minV, maxV, getFn, fmtFn, setFn)
-			local t = Instance.new("TextLabel"); t.Size = UDim2.new(0.65, 0, 0, 16); t.Position = UDim2.fromOffset(12, yOff); t.BackgroundTransparency = 1; t.TextXAlignment = Enum.TextXAlignment.Left; t.TextColor3 = UI.Text; t.Text = txt; U.regFont(t, 10, true); t.Parent = vmCard
-			local vl = Instance.new("TextLabel"); vl.Size = UDim2.fromOffset(52, 16); vl.Position = UDim2.new(1, -64, 0, yOff); vl.BackgroundColor3 = UI.SubCardBg; vl.TextColor3 = DELTA_PURPLE; vl.Font = Enum.Font.Code; vl.TextSize = 10; vl.BorderSizePixel = 0; vl.Parent = vmCard; addCorner(vl, 7)
-			U.attachSlider(vmCard, yOff + 22, minV, maxV, getFn, fmtFn, setFn, vl)
-		end
-
-		addVmRow(30,  isRU and "Смещение X (Право/Лево)" or "Offset X", -1.0, 1.0, function() return state.vmOffsetX end, function(v) return string.format("%+.2f", v) end, function(v) state.vmOffsetX = v end)
-		addVmRow(72,  isRU and "Смещение Y (Вверх/Вниз)" or "Offset Y", -1.0, 1.0, function() return state.vmOffsetY end, function(v) return string.format("%+.2f", v) end, function(v) state.vmOffsetY = v end)
-		addVmRow(114, isRU and "Смещение Z (Дальность)"  or "Offset Z", -1.0, 1.0, function() return state.vmOffsetZ end, function(v) return string.format("%+.2f", v) end, function(v) state.vmOffsetZ = v end)
-		addVmRow(156, isRU and "Масштаб рук и ножа"      or "VM Scale",  0.6, 1.6, function() return state.vmScale end,   function(v) return string.format("%.2fx", v) end, function(v) state.vmScale = v end)
-	end
-
-	-- F. Вкладка Misc: Hot-keys HUD + Тосты + Полная Сводка и редактор биндов (Клавиши + Мышь)
+	-- F. Вкладка Misc: Hot-keys HUD + Тосты + Динамическая Сводка биндов (СКМ по карточке / клик)
 	local refreshBindLabels
 	do
-		addSimpleToggle(U.ColMisc, 20, isRU and "Виджет активных биндов" or "Active Keybinds HUD", isRU and "Панель включённых функций с клавишами слева" or "Left HUD with active keybinds", function() return state.hudHotkeys end, function(v) state.hudHotkeys = v end)
-		addSimpleToggle(U.ColMisc, 21, isRU and "Тост-уведомления" or "Toast Notifications", isRU and "Всплывающие плашки при переключении функций" or "Slide-in status popups", function() return state.toastEnabled end, function(v) state.toastEnabled = v end)
+		Binds.Register({
+			Id = "menu",
+			NameRu = "Меню (Открыть / Скрыть)",
+			NameEn = "Toggle Menu",
+			StateKey = "bindMenuKey",
+			IsOnFn = function() return U.IsMenuOpen and U.IsMenuOpen() or false end,
+			ToggleFn = function()
+				if U.SetMenuOpen then U.SetMenuOpen(not U.IsMenuOpen()) end
+			end,
+		})
+		Binds.Register({
+			Id = "macro",
+			NameRu = "Триггер макроса",
+			NameEn = "Macro Trigger",
+			StateKey = "macroTriggerKey",
+			IsOnFn = function() return state.macroEnabled end,
+			ToggleFn = nil,
+		})
 
-		local BIND_DEFS = {
-			{ Id = "menu",     RU = "Меню (Открыть / Скрыть)",   EN = "Toggle Menu",         StateKey = "bindMenuKey" },
-			{ Id = "fp",       RU = "1-е лицо CS Ножи",           EN = "1st Person CS",       StateKey = "bindFpKey" },
-			{ Id = "inspect",  RU = "Осмотр ножа CS",             EN = "Inspect Knife",       StateKey = "bindInspectKey" },
-			{ Id = "esp",      RU = "Вкл / Выкл ESP",             EN = "Toggle ESP",          StateKey = "bindEspKey" },
-			{ Id = "pointers", RU = "Стрелки-радар (Pointers)",   EN = "ESP Pointers",        StateKey = "bindPointersKey" },
-			{ Id = "aspect",   RU = "Растяг экрана (16:9 / 4:3)", EN = "Aspect Ratio (4:3)",  StateKey = "bindAspectKey" },
-			{ Id = "fb",       RU = "Full Bright (Яркость мира)", EN = "Full Bright",         StateKey = "bindFullBrightKey" },
-			{ Id = "macro",    RU = "Триггер макроса",            EN = "Macro Trigger",       StateKey = "macroTriggerKey" },
-		}
+		addSimpleToggle(U.ColMisc, 20, isRU and "Виджет активных биндов" or "Active Keybinds HUD", isRU and "Панель включённых функций с клавишами слева" or "Left HUD with active keybinds", function() return state.hudHotkeys end, function(v) state.hudHotkeys = v; syncHotkeysHud() end, "hudHotkeys", nil, "Виджет биндов", "Hot-keys HUD")
+		addSimpleToggle(U.ColMisc, 21, isRU and "Тост-уведомления" or "Toast Notifications", isRU and "Всплывающие плашки при переключении функций" or "Slide-in status popups", function() return state.toastEnabled end, function(v) state.toastEnabled = v end, "toastEnabled", nil, "Тост-уведомления", "Toasts")
 
-		local kbCard = U.makeCard(U.ColMisc, 40 + #BIND_DEFS * 32, 22)
-		local kbHdr = Instance.new("TextLabel"); kbHdr.Size = UDim2.new(1, -24, 0, 16); kbHdr.Position = UDim2.fromOffset(12, 8); kbHdr.BackgroundTransparency = 1; kbHdr.TextXAlignment = Enum.TextXAlignment.Left; kbHdr.TextColor3 = UI.Muted; kbHdr.Text = isRU and "СВОДКА БИНДОВ (КЛАВИШИ И МЫШЬ • ESC ОТМЕНА)" or "KEYBINDS SUMMARY (KEYS & MOUSE • ESC CANCEL)"; U.regFont(kbHdr, 9, true); kbHdr.Parent = kbCard
+		local CORE_ORDER = { menu = 1, esp = 2, pointers = 3, aspect = 4, fb = 5, macro = 6 }
 
-		local kbList = Instance.new("Frame"); kbList.Size = UDim2.new(1, -24, 0, #BIND_DEFS * 32); kbList.Position = UDim2.fromOffset(12, 28); kbList.BackgroundTransparency = 1; kbList.Parent = kbCard
+		local kbCard = U.makeCard(U.ColMisc, 0, 22)
+		kbCard.AutomaticSize = Enum.AutomaticSize.Y
+		local kbPad = Instance.new("UIPadding"); kbPad.PaddingBottom = UDim.new(0, 10); kbPad.Parent = kbCard
+		local kbHdr = Instance.new("TextLabel"); kbHdr.Size = UDim2.new(1, -24, 0, 16); kbHdr.Position = UDim2.fromOffset(12, 8); kbHdr.BackgroundTransparency = 1; kbHdr.TextXAlignment = Enum.TextXAlignment.Left; kbHdr.TextColor3 = UI.Muted; kbHdr.Text = isRU and "СВОДКА БИНДОВ (СКМ ПО ФУНКЦИИ / КЛИК • ESC ОТМЕНА)" or "KEYBINDS SUMMARY (MMB ON ANY CARD • ESC CANCEL)"; U.regFont(kbHdr, 9, true); kbHdr.Parent = kbCard
+
+		local kbList = Instance.new("Frame"); kbList.Size = UDim2.new(1, -24, 0, 0); kbList.AutomaticSize = Enum.AutomaticSize.Y; kbList.Position = UDim2.fromOffset(12, 28); kbList.BackgroundTransparency = 1; kbList.Parent = kbCard
 		local kbLayout = Instance.new("UIListLayout"); kbLayout.Padding = UDim.new(0, 4); kbLayout.SortOrder = Enum.SortOrder.LayoutOrder; kbLayout.Parent = kbList
 
 		local bindRows = {}
-		refreshBindLabels = function()
-			for _, def in ipairs(BIND_DEFS) do
-				local r = bindRows[def.Id]
-				if r then
-					local capturing = (Binds.CaptureId == def.Id)
-					r.Btn.Text = capturing and L("bindWait") or Binds.Format(state[def.StateKey])
-					r.Btn.BackgroundColor3 = capturing and Color3.fromRGB(48, 26, 76) or UI.CardBg
-					r.Btn.TextColor3 = capturing and DELTA_PURPLE or (state[def.StateKey] and UI.Text or UI.Muted)
-					r.Stroke.Color = capturing and DELTA_PURPLE or UI.Border
-					r.Stroke.Transparency = capturing and 0.15 or 0.88
-				end
-			end
-			if U.HintKey then
-				U.HintKey.Text = Binds.Format(state.bindMenuKey)
-			end
-			syncHotkeysHud()
-		end
-
-		for idx, item in ipairs(BIND_DEFS) do
+		local function ensureBindRow(def, orderIdx)
+			if bindRows[def.Id] then return bindRows[def.Id] end
 			local row = Instance.new("Frame")
 			row.Size = UDim2.new(1, 0, 0, 28)
 			row.BackgroundColor3 = UI.SubCardBg
 			row.BorderSizePixel = 0
-			row.LayoutOrder = idx
+			row.LayoutOrder = orderIdx
 			row.Parent = kbList
 			addCorner(row, 8)
 			addStroke(row, 0.92)
@@ -5995,7 +6081,7 @@ do
 			nm.TextXAlignment = Enum.TextXAlignment.Left
 			nm.TextColor3 = UI.Text
 			nm.TextTruncate = Enum.TextTruncate.AtEnd
-			nm.Text = isRU and item.RU or item.EN
+			nm.Text = isRU and (def.NameRu or def.Id) or (def.NameEn or def.Id)
 			U.regFont(nm, 10, true)
 			nm.Parent = row
 
@@ -6028,19 +6114,45 @@ do
 			addBounce(clrBtn)
 
 			bindBtn.MouseButton1Click:Connect(function()
-				Binds.CaptureId = item.Id
-				Binds.ArmedAt = os.clock() + 0.16
-				refreshBindLabels()
+				Binds.StartCapture(def.Id)
 			end)
 			clrBtn.MouseButton1Click:Connect(function()
-				if Binds.CaptureId == item.Id then Binds.CaptureId = nil end
-				state[item.StateKey] = false
-				refreshBindLabels()
+				if Binds.CaptureId == def.Id then Binds.CaptureId = nil end
+				Binds.Set(def.Id, false)
 				if U.refreshUI then U.refreshUI() end
 			end)
 
-			bindRows[item.Id] = { Btn = bindBtn, Stroke = bst, Def = item }
+			bindRows[def.Id] = { Row = row, NameLbl = nm, Btn = bindBtn, Stroke = bst, Def = def }
+			return bindRows[def.Id]
 		end
+
+		refreshBindLabels = function()
+			local extraIdx = 0
+			for _, def in ipairs(Binds.Features) do
+				local cur = Binds.Get(def.Id)
+				local capturing = (Binds.CaptureId == def.Id)
+				local visible = CORE_ORDER[def.Id] ~= nil or (cur ~= false and cur ~= nil) or capturing
+				local rowInfo = bindRows[def.Id]
+				if visible then
+					extraIdx += 1
+					rowInfo = ensureBindRow(def, CORE_ORDER[def.Id] or (100 + extraIdx))
+					rowInfo.Row.Visible = true
+					rowInfo.NameLbl.Text = (state.lang == "EN") and (def.NameEn or def.Id) or (def.NameRu or def.Id)
+					rowInfo.Btn.Text = capturing and L("bindWait") or Binds.Format(cur)
+					rowInfo.Btn.BackgroundColor3 = capturing and Color3.fromRGB(48, 26, 76) or UI.CardBg
+					rowInfo.Btn.TextColor3 = capturing and DELTA_PURPLE or (cur and UI.Text or UI.Muted)
+					rowInfo.Stroke.Color = capturing and DELTA_PURPLE or UI.Border
+					rowInfo.Stroke.Transparency = capturing and 0.15 or 0.88
+				elseif rowInfo then
+					rowInfo.Row.Visible = false
+				end
+			end
+			if U.HintKey then
+				U.HintKey.Text = Binds.Format(Binds.Get("menu"))
+			end
+			syncHotkeysHud()
+		end
+		table.insert(Binds.OnChanged, refreshBindLabels)
 		refreshBindLabels()
 
 		UserInputService.InputBegan:Connect(function(input, gp)
@@ -6048,46 +6160,39 @@ do
 				if os.clock() < Binds.ArmedAt then return end
 				if input.KeyCode == Enum.KeyCode.Escape then
 					Binds.CaptureId = nil
-					refreshBindLabels()
+					Binds.Notify()
+					return
+				end
+				if input.KeyCode == Enum.KeyCode.Backspace or input.KeyCode == Enum.KeyCode.Delete then
+					local capId = Binds.CaptureId
+					Binds.CaptureId = nil
+					Binds.Set(capId, false)
+					if U.refreshUI then U.refreshUI() end
 					return
 				end
 				local captured = Binds.FromInput(input)
 				if captured then
-					local rowInfo = bindRows[Binds.CaptureId]
-					if rowInfo then
-						state[rowInfo.Def.StateKey] = captured
-					end
+					local capId = Binds.CaptureId
 					Binds.CaptureId = nil
-					refreshBindLabels()
+					Binds.Set(capId, captured)
 					if U.refreshUI then U.refreshUI() end
 					return
 				end
+				return
 			end
 			if NV.Macro.BindingTarget then return end
-			if gp then return end
+			if UserInputService:GetFocusedTextBox() then return end
 
-			if Binds.Matches(input, state.bindFpKey) then
-				if C.setFirstPerson then C.setFirstPerson(not state.fpViewmodel) end
-				if U.refreshUI then U.refreshUI() end
-				notifyToast(isRU and "1-е лицо CS" or "1st Person CS", state.fpViewmodel)
-			elseif Binds.Matches(input, state.bindEspKey) then
-				state.espEnabled = not state.espEnabled
-				FX.applyAllVisuals()
-				if U.refreshUI then U.refreshUI() end
-				notifyToast("ESP", state.espEnabled)
-			elseif Binds.Matches(input, state.bindPointersKey) then
-				state.espPointers = not state.espPointers
-				if U.refreshUI then U.refreshUI() end
-				notifyToast("Pointers", state.espPointers)
-			elseif Binds.Matches(input, state.bindAspectKey) then
-				state.aspectRatio = (state.aspectRatio == "16:9") and "4:3" or "16:9"
-				refreshAr()
-				notifyToast("Aspect Ratio (" .. state.aspectRatio .. ")", state.aspectRatio ~= "16:9")
-			elseif Binds.Matches(input, state.bindFullBrightKey) then
-				state.fullBright = not state.fullBright
-				applyFullBright(state.fullBright)
-				if U.refreshUI then U.refreshUI() end
-				notifyToast("Full Bright", state.fullBright)
+			for _, def in ipairs(Binds.Features) do
+				if def.ToggleFn then
+					if not (gp and def.Id ~= "menu") and Binds.Matches(input, Binds.Get(def.Id)) then
+						def.ToggleFn()
+						if def.Id ~= "menu" then
+							local lbl = (state.lang == "EN") and (def.NameEn or def.Id) or (def.NameRu or def.Id)
+							notifyToast(lbl, def.IsOnFn and def.IsOnFn() or true)
+						end
+					end
+				end
 			end
 		end)
 	end
@@ -6112,14 +6217,8 @@ do
 
 	nvExtra.resetDelta = function()
 		Binds.CaptureId = nil
-		handShaderHl.Enabled = false
-		armShaderHl.Enabled = false
-		local hSlot = C.Slots and C.Slots.Hand
-		if hSlot and hSlot.Highlight then hSlot.Highlight.Enabled = true end
-		if C.setFirstPerson then C.setFirstPerson(false) end
 		applyFullBright(false)
 		if refreshAr then refreshAr() end
-		if refreshGloves then refreshGloves() end
 		if refreshBindLabels then refreshBindLabels() end
 		if nvExtra.syncPreview then nvExtra.syncPreview() end
 		if nvExtra.refreshCatalogGrid then nvExtra.refreshCatalogGrid() end
@@ -6130,74 +6229,6 @@ do
 	nvExtra.StepDelta = function(safeDt, _elapsed, cam, _rig)
 		local now = os.clock()
 
-		-- Масштаб ViewModel от 1-го лица для реальных 3D моделей (авто-нормализация * vmScale)
-		local hSlot = C.Slots and C.Slots.Hand
-		if hSlot and hSlot.InFirstPerson and hSlot.Primary and hSlot.Primary.Parent then
-			local targetVmScale = (state.vmScale or 1.0) * (hSlot.VmNormScale or 1.0)
-			if math.abs((hSlot.AppliedVmScale or 1.0) - targetVmScale) > 0.005 then
-				local ratio = targetVmScale / (hSlot.AppliedVmScale or 1.0)
-				hSlot.AppliedVmScale = targetVmScale
-				local originCF = hSlot.Primary.CFrame
-				for _, p in ipairs(hSlot.Model:GetChildren()) do
-					if p:IsA("BasePart") then
-						local rel = originCF:ToObjectSpace(p.CFrame)
-						p.Size *= ratio
-						p.CFrame = originCF * CFrame.new(rel.Position * ratio) * (rel - rel.Position)
-						for _, sm in ipairs(p:GetChildren()) do
-							if sm:IsA("SpecialMesh") then sm.Scale *= ratio end
-						end
-					end
-				end
-			end
-		elseif hSlot and not hSlot.InFirstPerson and math.abs((hSlot.AppliedVmScale or 1.0) - 1.0) > 0.005 and hSlot.Primary and hSlot.Primary.Parent then
-			local ratio = 1.0 / hSlot.AppliedVmScale
-			hSlot.AppliedVmScale = 1.0
-			local originCF = hSlot.Primary.CFrame
-			for _, p in ipairs(hSlot.Model:GetChildren()) do
-				if p:IsA("BasePart") then
-					local rel = originCF:ToObjectSpace(p.CFrame)
-					p.Size *= ratio
-					p.CFrame = originCF * CFrame.new(rel.Position * ratio) * (rel - rel.Position)
-					for _, sm in ipairs(p:GetChildren()) do
-						if sm:IsA("SpecialMesh") then sm.Scale *= ratio end
-					end
-				end
-			end
-		end
-
-		-- Shader Hands (СТРОГО только от 1-го лица!)
-		local inFpVm = (hSlot and hSlot.InFirstPerson == true) or (state.fpViewmodel == true)
-		if state.shaderHands and inFpVm then
-			local hue = (now * 0.28) % 1
-			local c1 = Color3.fromHSV(hue, 0.85, 1)
-			local c2 = Color3.fromHSV((hue + 0.15) % 1, 0.9, 1)
-			if hSlot and hSlot.InFirstPerson and hSlot.Model and hSlot.Model.Parent then
-				handShaderHl.FillColor = c1
-				handShaderHl.OutlineColor = c2
-				handShaderHl.Adornee = hSlot.Model
-				handShaderHl.Enabled = true
-				if hSlot.Highlight and hSlot.Highlight.Enabled then
-					hSlot.Highlight.Enabled = false
-				end
-			else
-				handShaderHl.Enabled = false
-			end
-			if C.VmArm and C.VmArm.Model and (hSlot and hSlot.InFirstPerson) then
-				armShaderHl.FillColor = c1
-				armShaderHl.OutlineColor = c2
-				armShaderHl.Adornee = C.VmArm.Model
-				armShaderHl.Enabled = true
-			else
-				armShaderHl.Enabled = false
-			end
-		else
-			if handShaderHl.Enabled then handShaderHl.Enabled = false end
-			if armShaderHl.Enabled then armShaderHl.Enabled = false end
-			if hSlot and hSlot.Highlight and not hSlot.InFirstPerson and not hSlot.Highlight.Enabled then
-				hSlot.Highlight.Enabled = true
-			end
-		end
-
 		-- Removals
 		if state.removals then
 			if localRig.Hum and localRig.Hum.Parent then
@@ -6205,7 +6236,7 @@ do
 			end
 			Lighting.FogEnd = 100000
 			for _, eff in ipairs(Lighting:GetChildren()) do
-				if eff.Name ~= "NullVisuals_ColorCorrection" and eff.Name ~= "NullVisuals_MotionBlur" then
+				if not eff.Name:match("^NullVisuals_") then
 					if eff:IsA("ColorCorrectionEffect") or eff:IsA("BlurEffect") then
 						eff.Enabled = false
 					end
@@ -6248,17 +6279,11 @@ do
 			pointerPool[i].Holder.Visible = false
 		end
 
-		-- Синхронизация Hotkeys HUD, Zoom 1-го лица, FullBright
+		-- Синхронизация Hotkeys HUD и FullBright
 		slowDeltaTimer += safeDt
 		if slowDeltaTimer >= 0.25 then
 			slowDeltaTimer = 0
 			syncHotkeysHud()
-			if state.fpViewmodel and player.CameraMaxZoomDistance ~= 0.5 then
-				pcall(function()
-					player.CameraMinZoomDistance = 0.5
-					player.CameraMaxZoomDistance = 0.5
-				end)
-			end
 			if state.fullBright then
 				Lighting.ClockTime = 14
 				Lighting.Ambient = Color3.fromRGB(255, 255, 255)
