@@ -149,6 +149,7 @@ local DEFAULT_CONFIG = {
 	bindAspectKey = Enum.KeyCode.Z,
 	bindFullBrightKey = Enum.KeyCode.B,
 	fpViewmodel = false,
+	csGloves = "pandora",
 	espPointers = false,
 	shaderHands = false,
 	vmOffsetX = 0.0,
@@ -1012,16 +1013,32 @@ do
 		}
 	end
 
-	-- 1st-Person CS ViewModel Right Arm (рендерится в FX.visualFolder, не скрывается Roblox)
+	-- ==========================================
+	-- CS2 1ST-PERSON VIEWMODEL (ДУАЛ-ПЕРЧАТКИ + КЕРАМБИТ / БАБОЧКА / M9)
+	-- ==========================================
+	local CS_GLOVE_PRESETS = {
+		pandora        = { Sleeve = Color3.fromRGB(26, 24, 38), Primary = Color3.fromRGB(118, 56, 214), Accent = Color3.fromRGB(168, 85, 247), Palm = Color3.fromRGB(22, 22, 30), Knuckle = Color3.fromRGB(46, 34, 82), Strap = Color3.fromRGB(82, 40, 152) },
+		vice           = { Sleeve = Color3.fromRGB(26, 28, 38), Primary = Color3.fromRGB(238, 70, 166), Accent = Color3.fromRGB(45, 212, 224), Palm = Color3.fromRGB(24, 26, 34), Knuckle = Color3.fromRGB(45, 212, 224), Strap = Color3.fromRGB(238, 70, 166) },
+		crimson        = { Sleeve = Color3.fromRGB(22, 22, 26), Primary = Color3.fromRGB(198, 28, 38), Accent = Color3.fromRGB(238, 58, 68), Palm = Color3.fromRGB(20, 20, 24), Knuckle = Color3.fromRGB(48, 48, 56), Strap = Color3.fromRGB(145, 22, 30) },
+		superconductor = { Sleeve = Color3.fromRGB(28, 32, 42), Primary = Color3.fromRGB(104, 118, 140), Accent = Color3.fromRGB(56, 189, 248), Palm = Color3.fromRGB(24, 28, 36), Knuckle = Color3.fromRGB(56, 189, 248), Strap = Color3.fromRGB(70, 86, 110) },
+		fade           = { Sleeve = Color3.fromRGB(26, 24, 34), Primary = Color3.fromRGB(236, 72, 153), Accent = Color3.fromRGB(251, 191, 36), Palm = Color3.fromRGB(22, 22, 28), Knuckle = Color3.fromRGB(139, 92, 246), Strap = Color3.fromRGB(168, 85, 247) },
+		nocts          = { Sleeve = Color3.fromRGB(20, 20, 24), Primary = Color3.fromRGB(28, 28, 34), Accent = Color3.fromRGB(74, 78, 90), Palm = Color3.fromRGB(16, 16, 20), Knuckle = Color3.fromRGB(46, 48, 58), Strap = Color3.fromRGB(34, 36, 44) },
+	}
+
 	local vmArmMdl = Instance.new("Model")
 	vmArmMdl.Name = "NullVisuals_VmArm"
 	vmArmMdl.Parent = NV.FX.visualFolder
 
-	local function makeVmPart(pName, col)
+	local csKnifeMdl = Instance.new("Model")
+	csKnifeMdl.Name = "NullVisuals_CSKnife"
+	csKnifeMdl.Parent = NV.FX.visualFolder
+
+	local function makeVmPart(parent, pName, sz, mat, ref)
 		local p = Instance.new("Part")
 		p.Name = pName
-		p.Material = Enum.Material.SmoothPlastic
-		p.Color = col
+		p.Size = sz
+		p.Material = mat or Enum.Material.SmoothPlastic
+		p.Reflectance = ref or 0
 		p.Anchored = true
 		p.CanCollide = false
 		p.CanQuery = false
@@ -1029,65 +1046,317 @@ do
 		p.CastShadow = false
 		p.Transparency = 1
 		p.CFrame = CFrame.new(0, -10000, 0)
-		p.Parent = vmArmMdl
+		p.Parent = parent
 		return p
 	end
 
-	local vmHand = makeVmPart("VmHand", Color3.fromRGB(40, 36, 52))
-	local vmCuff = makeVmPart("VmCuff", BRAND_PURPLE)
-	local vmSleeve = makeVmPart("VmSleeve", Color3.fromRGB(22, 20, 32))
-	local vmArmVisible = false
+	local function buildCSArm(sideSign)
+		local prefix = (sideSign == 1) and "R_" or "L_"
+		local items = {}
+		local function addItem(name, sz, cf, role, mat, ref, fixedCol)
+			local p = makeVmPart(vmArmMdl, prefix .. name, sz, mat, ref)
+			table.insert(items, { Part = p, BaseSize = sz, LocalCF = cf, Role = role, Mat = mat or Enum.Material.SmoothPlastic, FixedCol = fixedCol })
+			return p
+		end
 
+		-- Рукав + манжета + ремешок перчатки + основа ладони + спинка с рисунком
+		addItem("Sleeve",       Vector3.new(0.34, 0.30, 1.15), CFrame.new(0.08 * sideSign, -0.09, 1.04) * CFrame.Angles(math.rad(-6), math.rad(6 * sideSign), 0), "Sleeve", Enum.Material.Fabric)
+		addItem("SleeveCuff",   Vector3.new(0.32, 0.27, 0.14), CFrame.new(0.02 * sideSign, -0.03, 0.46), "Sleeve", Enum.Material.Fabric)
+		addItem("Wrist",        Vector3.new(0.25, 0.17, 0.12), CFrame.new(0, -0.01, 0.34), "Palm", Enum.Material.SmoothPlastic)
+		addItem("Strap",        Vector3.new(0.29, 0.18, 0.085), CFrame.new(0, 0.005, 0.25), "Strap", Enum.Material.Fabric)
+		addItem("Buckle",       Vector3.new(0.065, 0.024, 0.055), CFrame.new(0.06 * sideSign, 0.096, 0.25), "Fixed", Enum.Material.Metal, 0.35, Color3.fromRGB(48, 52, 62))
+		addItem("Palm",         Vector3.new(0.28, 0.155, 0.33), CFrame.new(0, 0, 0.04), "Palm", Enum.Material.Fabric)
+		addItem("BackPlate",    Vector3.new(0.27, 0.042, 0.30), CFrame.new(0, 0.084, 0.04), "Primary", Enum.Material.Fabric)
+		addItem("AccentStripe", Vector3.new(0.17, 0.022, 0.23), CFrame.new(0.015 * sideSign, 0.098, 0.04) * CFrame.Angles(0, math.rad(-14 * sideSign), 0), "Accent", Enum.Material.SmoothPlastic)
+
+		-- 4 формованных костяшки на тыльной стороне перчатки
+		for i = 1, 4 do
+			local kx = (-0.092 + (i - 1) * 0.061) * sideSign
+			addItem("Knuckle" .. i, Vector3.new(0.052, 0.048, 0.080), CFrame.new(kx, 0.092, -0.095), "Knuckle", Enum.Material.SmoothPlastic, 0.1)
+		end
+
+		-- 4 пальца (правая рука в хвате ножа, левая чуть расслаблена)
+		local fCurl1 = (sideSign == 1) and -44 or -24
+		local fCurl2 = (sideSign == 1) and -92 or -54
+		for i = 1, 4 do
+			local fx = (-0.092 + (i - 1) * 0.061) * sideSign
+			local len1 = (i == 4) and 0.115 or 0.135
+			addItem("F" .. i .. "A", Vector3.new(0.054, 0.054, len1), CFrame.new(fx, 0.032, -0.17) * CFrame.Angles(math.rad(fCurl1), 0, 0), "Primary", Enum.Material.Fabric)
+			addItem("F" .. i .. "B", Vector3.new(0.048, 0.048, len1 * 0.85), CFrame.new(fx, (sideSign == 1) and -0.048 or -0.022, -0.22) * CFrame.Angles(math.rad(fCurl2), 0, 0), "Palm", Enum.Material.SmoothPlastic)
+		end
+
+		-- Большой палец (2 фаланги)
+		addItem("ThumbA", Vector3.new(0.064, 0.062, 0.14), CFrame.new(-0.145 * sideSign, 0.015, -0.045) * CFrame.Angles(math.rad(-16), math.rad(26 * sideSign), math.rad(-20 * sideSign)), "Primary", Enum.Material.Fabric)
+		addItem("ThumbB", Vector3.new(0.056, 0.054, 0.11), CFrame.new(-0.185 * sideSign, -0.015, -0.135) * CFrame.Angles(math.rad(-24), math.rad(14 * sideSign), 0), "Palm", Enum.Material.SmoothPlastic)
+
+		-- Тактические часы на левом запястье
+		if sideSign == -1 then
+			addItem("WatchCase", Vector3.new(0.095, 0.028, 0.095), CFrame.new(0, 0.096, 0.33), "Fixed", Enum.Material.Metal, 0.45, Color3.fromRGB(36, 40, 48))
+			addItem("WatchDial", Vector3.new(0.072, 0.012, 0.072), CFrame.new(0, 0.108, 0.33), "Accent", Enum.Material.Glass, 0.25)
+		end
+
+		return { Items = items }
+	end
+
+	local armL = buildCSArm(-1)
+	local armR = buildCSArm(1)
+
+	-- Скульптурные CS2 ножи (Karambit, Butterfly с 2 подвижными рукоятями, M9 с зубцами и долом)
+	local csKnives = {}
+	local function addKPart(list, name, sz, cf, role, mat, ref, fixedCol)
+		local p = makeVmPart(csKnifeMdl, name, sz, mat, ref)
+		table.insert(list, { Part = p, BaseSize = sz, LocalCF = cf, Role = role, Mat = mat or Enum.Material.Metal, FixedCol = fixedCol })
+		return p
+	end
+
+	-- 1) KARAMBIT (pivot at index finger ring)
+	do
+		local items = {}
+		local ringSegs = 6
+		for s = 1, ringSegs do
+			local a = ((s - 1) / ringSegs) * math.pi * 2
+			local rPos = Vector3.new(0, math.sin(a) * 0.046, math.cos(a) * 0.046)
+			addKPart(items, "KRing" .. s, Vector3.new(0.026, 0.050, 0.024), CFrame.new(rPos) * CFrame.Angles(-a, 0, 0), "Steel", Enum.Material.Metal, 0.5)
+		end
+		addKPart(items, "KGrip1", Vector3.new(0.036, 0.095, 0.052), CFrame.new(0, -0.075, -0.010) * CFrame.Angles(math.rad(-14), 0, 0), "Grip", Enum.Material.SmoothPlastic, 0.05, Color3.fromRGB(24, 24, 30))
+		addKPart(items, "KGrip2", Vector3.new(0.038, 0.105, 0.056), CFrame.new(0, -0.165, -0.042) * CFrame.Angles(math.rad(-26), 0, 0), "Grip", Enum.Material.SmoothPlastic, 0.05, Color3.fromRGB(24, 24, 30))
+		addKPart(items, "KGrip3", Vector3.new(0.034, 0.070, 0.052), CFrame.new(0, -0.225, -0.092) * CFrame.Angles(math.rad(-44), 0, 0), "Steel", Enum.Material.Metal, 0.4)
+		addKPart(items, "KBlade1", Vector3.new(0.018, 0.078, 0.125), CFrame.new(0, -0.238, -0.185) * CFrame.Angles(math.rad(16), 0, 0), "Blade", Enum.Material.Metal, 0.45)
+		addKPart(items, "KBlade2", Vector3.new(0.016, 0.068, 0.120), CFrame.new(0, -0.195, -0.290) * CFrame.Angles(math.rad(34), 0, 0), "Blade", Enum.Material.Metal, 0.45)
+		addKPart(items, "KBlade3", Vector3.new(0.014, 0.052, 0.115), CFrame.new(0, -0.118, -0.378) * CFrame.Angles(math.rad(52), 0, 0), "Blade", Enum.Material.Metal, 0.45)
+		addKPart(items, "KBlade4", Vector3.new(0.010, 0.032, 0.095), CFrame.new(0, -0.025, -0.440) * CFrame.Angles(math.rad(68), 0, 0), "Bevel", Enum.Material.Metal, 0.65)
+		local trP0 = addKPart(items, "KTrail0", Vector3.new(0.02, 0.02, 0.02), CFrame.new(0, 0.01, -0.46), "Hidden")
+		local trP1 = addKPart(items, "KTrail1", Vector3.new(0.02, 0.02, 0.02), CFrame.new(0, -0.20, -0.24), "Hidden")
+		csKnives.karambit = {
+			Items = items,
+			GripOffset = CFrame.new(-0.07, 0.02, -0.175) * CFrame.Angles(math.rad(10), math.rad(-14), math.rad(-10)),
+			TrailP0 = trP0,
+			TrailP1 = trP1,
+		}
+	end
+
+	-- 2) BUTTERFLY KNIFE (central blade + independently articulating SafeHandle & BiteHandle)
+	do
+		local items = {}
+		local safeItems, biteItems = {}, {}
+		addKPart(items, "BBlade1", Vector3.new(0.016, 0.072, 0.25), CFrame.new(0, 0, -0.155) * CFrame.Angles(math.rad(4), 0, 0), "Blade", Enum.Material.Metal, 0.48)
+		addKPart(items, "BBlade2", Vector3.new(0.014, 0.058, 0.18), CFrame.new(0, 0.022, -0.345) * CFrame.Angles(math.rad(14), 0, 0), "Blade", Enum.Material.Metal, 0.48)
+		addKPart(items, "BBlade3", Vector3.new(0.010, 0.032, 0.11), CFrame.new(0, 0.056, -0.455) * CFrame.Angles(math.rad(24), 0, 0), "Bevel", Enum.Material.Metal, 0.65)
+		addKPart(items, "BEdge1",  Vector3.new(0.010, 0.018, 0.24), CFrame.new(0, -0.036, -0.160) * CFrame.Angles(math.rad(4), 0, 0), "Bevel", Enum.Material.Metal, 0.65)
+		addKPart(items, "BPivot",  Vector3.new(0.060, 0.055, 0.055), CFrame.new(0, 0, -0.025), "Steel", Enum.Material.Metal, 0.5)
+
+		addKPart(safeItems, "BSafeTop",  Vector3.new(0.018, 0.026, 0.34), CFrame.new(0, 0.020, -0.185), "Grip", Enum.Material.Metal, 0.28, Color3.fromRGB(30, 32, 40))
+		addKPart(safeItems, "BSafeBot",  Vector3.new(0.018, 0.024, 0.34), CFrame.new(0, -0.020, -0.185), "Grip", Enum.Material.Metal, 0.28, Color3.fromRGB(30, 32, 40))
+		addKPart(safeItems, "BSafeInl",  Vector3.new(0.020, 0.016, 0.24), CFrame.new(0, 0, -0.185), "Blade", Enum.Material.Metal, 0.45)
+		addKPart(safeItems, "BSafeEnd",  Vector3.new(0.022, 0.056, 0.038), CFrame.new(0, 0, -0.355), "Steel", Enum.Material.Metal, 0.5)
+
+		addKPart(biteItems, "BBiteTop",  Vector3.new(0.018, 0.026, 0.34), CFrame.new(0, 0.020, -0.185), "Grip", Enum.Material.Metal, 0.28, Color3.fromRGB(30, 32, 40))
+		addKPart(biteItems, "BBiteBot",  Vector3.new(0.018, 0.024, 0.34), CFrame.new(0, -0.020, -0.185), "Grip", Enum.Material.Metal, 0.28, Color3.fromRGB(30, 32, 40))
+		addKPart(biteItems, "BBiteInl",  Vector3.new(0.020, 0.016, 0.24), CFrame.new(0, 0, -0.185), "Blade", Enum.Material.Metal, 0.45)
+		addKPart(biteItems, "BBiteLatch", Vector3.new(0.024, 0.056, 0.052), CFrame.new(0, 0, -0.360), "Bevel", Enum.Material.Metal, 0.6)
+
+		local trP0 = addKPart(items, "BTrail0", Vector3.new(0.02, 0.02, 0.02), CFrame.new(0, 0.06, -0.49), "Hidden")
+		local trP1 = addKPart(items, "BTrail1", Vector3.new(0.02, 0.02, 0.02), CFrame.new(0, 0, -0.18), "Hidden")
+		csKnives.butterfly = {
+			Items = items,
+			SafeItems = safeItems,
+			BiteItems = biteItems,
+			SafePivotCF = CFrame.new(-0.020, 0, -0.02),
+			BitePivotCF = CFrame.new(0.020, 0, -0.02),
+			GripOffset = CFrame.new(-0.02, 0.015, -0.29) * CFrame.Angles(math.rad(-22), math.rad(14), math.rad(-14)),
+			TrailP0 = trP0,
+			TrailP1 = trP1,
+		}
+	end
+
+	-- 3) M9 BAYONET (heavy bowie blade, fuller, sawback spine, guard + muzzle ring)
+	do
+		local items = {}
+		addKPart(items, "MPommel",  Vector3.new(0.068, 0.078, 0.048), CFrame.new(0, 0, 0.165), "Steel", Enum.Material.Metal, 0.45)
+		addKPart(items, "MGrip",    Vector3.new(0.062, 0.076, 0.245), CFrame.new(0, 0, 0.025), "Grip", Enum.Material.SmoothPlastic, 0.06, Color3.fromRGB(22, 24, 28))
+		addKPart(items, "MGuard",   Vector3.new(0.072, 0.155, 0.032), CFrame.new(0, 0.012, -0.105), "Steel", Enum.Material.Metal, 0.45)
+		addKPart(items, "MRing",    Vector3.new(0.048, 0.048, 0.034), CFrame.new(0, 0.095, -0.105), "Steel", Enum.Material.Metal, 0.5)
+		addKPart(items, "MBlade",   Vector3.new(0.026, 0.105, 0.420), CFrame.new(0, 0.010, -0.325), "Blade", Enum.Material.Metal, 0.48)
+		addKPart(items, "MTip",     Vector3.new(0.020, 0.072, 0.145), CFrame.new(0, -0.004, -0.565) * CFrame.Angles(math.rad(-14), 0, 0), "Blade", Enum.Material.Metal, 0.52)
+		addKPart(items, "MFuller",  Vector3.new(0.030, 0.024, 0.300), CFrame.new(0, 0.016, -0.295), "Grip", Enum.Material.Metal, 0.2, Color3.fromRGB(18, 20, 26))
+		addKPart(items, "MBevel",   Vector3.new(0.014, 0.022, 0.440), CFrame.new(0, -0.048, -0.335), "Bevel", Enum.Material.Metal, 0.7)
+		for t = 1, 5 do
+			addKPart(items, "MTooth" .. t, Vector3.new(0.022, 0.024, 0.026), CFrame.new(0, 0.068, -0.175 - (t - 1) * 0.056) * CFrame.Angles(math.rad(-25), 0, 0), "Steel", Enum.Material.Metal, 0.5)
+		end
+		local trP0 = addKPart(items, "MTrail0", Vector3.new(0.02, 0.02, 0.02), CFrame.new(0, 0.01, -0.60), "Hidden")
+		local trP1 = addKPart(items, "MTrail1", Vector3.new(0.02, 0.02, 0.02), CFrame.new(0, -0.02, -0.24), "Hidden")
+		csKnives.m9 = {
+			Items = items,
+			GripOffset = CFrame.new(-0.02, -0.01, -0.17) * CFrame.Angles(math.rad(-20), math.rad(14), math.rad(-10)),
+			TrailP0 = trP0,
+			TrailP1 = trP1,
+		}
+	end
+
+	-- Один чистый Trail для активного CS2 ножа
+	local csTrailAtt0 = Instance.new("Attachment"); csTrailAtt0.Name = "CS_T0"
+	local csTrailAtt1 = Instance.new("Attachment"); csTrailAtt1.Name = "CS_T1"
+	local csBladeTrail = Instance.new("Trail")
+	csBladeTrail.Attachment0 = csTrailAtt0
+	csBladeTrail.Attachment1 = csTrailAtt1
+	csBladeTrail.FaceCamera = true
+	csBladeTrail.LightEmission = 0.72
+	csBladeTrail.Lifetime = 0.14
+	csBladeTrail.MinLength = 0.03
+	csBladeTrail.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.65), NumberSequenceKeypoint.new(1, 0) })
+	csBladeTrail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.32), NumberSequenceKeypoint.new(1, 1) })
+	csBladeTrail.Enabled = false
+	csBladeTrail.Parent = csKnifeMdl
+
+	local vmArmVisible = false
+	Cosm.ActiveCSKnife = nil
+	Cosm.CSKnifeModel = csKnifeMdl
 	Cosm.VmArm = {
 		Model = vmArmMdl,
-		Hand = vmHand,
-		Cuff = vmCuff,
-		Sleeve = vmSleeve,
 	}
 
-	function Cosm.updateVmArm(visible, anchorCF, sc, accent)
-		if not visible or not anchorCF then
-			if vmArmVisible then
-				vmArmVisible = false
-				vmHand.Transparency = 1; vmCuff.Transparency = 1; vmSleeve.Transparency = 1
-				vmHand.CFrame = CFrame.new(0, -10000, 0)
-				vmCuff.CFrame = CFrame.new(0, -10000, 0)
-				vmSleeve.CFrame = CFrame.new(0, -10000, 0)
-			end
-			return
+	local function hidePartList(list)
+		for _, item in ipairs(list) do
+			item.Part.Transparency = 1
+			item.Part.CFrame = CFrame.new(0, -10000, 0)
 		end
+	end
+
+	local function hideAllCSKnives()
+		for _, k in pairs(csKnives) do
+			hidePartList(k.Items)
+			if k.SafeItems then hidePartList(k.SafeItems) end
+			if k.BiteItems then hidePartList(k.BiteItems) end
+		end
+		csBladeTrail.Enabled = false
+		Cosm.ActiveCSKnife = nil
+	end
+
+	local function applyArmList(armData, armOriginCF, s, glove, accent)
+		local shaderOn = state.shaderHands
+		for _, item in ipairs(armData.Items) do
+			local p = item.Part
+			p.Size = item.BaseSize * s
+			local pos = item.LocalCF.Position * s
+			p.CFrame = armOriginCF * CFrame.new(pos) * (item.LocalCF - item.LocalCF.Position)
+			if shaderOn then
+				p.Material = Enum.Material.ForceField
+				p.Color = accent
+				p.Transparency = (item.Role == "Palm" or item.Role == "Knuckle") and 0.25 or 0.15
+			else
+				p.Material = item.Mat
+				p.Transparency = 0
+				if item.Role == "Fixed" then
+					p.Color = item.FixedCol
+				else
+					p.Color = glove[item.Role] or glove.Palm
+				end
+			end
+		end
+	end
+
+	local function applyKnifeList(list, worldCF, s, accent)
+		local bladeCol = accent
+		local bevelCol = accent:Lerp(Color3.new(1, 1, 1), 0.58)
+		local steelCol = Color3.fromRGB(162, 170, 184)
+		for _, item in ipairs(list) do
+			local p = item.Part
+			p.Size = item.BaseSize * s
+			local pos = item.LocalCF.Position * s
+			p.CFrame = worldCF * CFrame.new(pos) * (item.LocalCF - item.LocalCF.Position)
+			if item.Role == "Hidden" then
+				p.Transparency = 1
+			elseif state.shaderHands then
+				p.Material = Enum.Material.ForceField
+				p.Color = accent
+				p.Transparency = 0.14
+			else
+				p.Material = item.Mat
+				p.Transparency = 0
+				if item.Role == "Blade" then
+					p.Color = bladeCol
+				elseif item.Role == "Bevel" then
+					p.Color = bevelCol
+				elseif item.Role == "Steel" then
+					p.Color = steelCol
+				elseif item.Role == "Grip" then
+					p.Color = item.FixedCol or Color3.fromRGB(24, 24, 30)
+				end
+			end
+		end
+	end
+
+	function Cosm.updateCSViewmodel(visible, camCF, kStyle, animData, sc, accent)
+		if not visible or not camCF then
+			if vmArmVisible or Cosm.ActiveCSKnife then
+				vmArmVisible = false
+				hidePartList(armL.Items)
+				hidePartList(armR.Items)
+				hideAllCSKnives()
+			end
+			return false
+		end
+
 		vmArmVisible = true
 		local s = sc or 1.0
 		local col = accent or BRAND_PURPLE
-		vmHand.Size = Vector3.new(0.36, 0.34, 0.50) * s
-		vmCuff.Size = Vector3.new(0.42, 0.40, 0.08) * s
-		vmSleeve.Size = Vector3.new(0.40, 0.38, 1.32) * s
+		local glove = CS_GLOVE_PRESETS[state.csGloves] or CS_GLOVE_PRESETS.pandora
+		local offX, offY, offZ = (state.vmOffsetX or 0), (state.vmOffsetY or 0), (state.vmOffsetZ or 0)
+		local swayCF = (animData and animData.SwayCF) or CFrame.new()
+		local bobCF = (animData and animData.BobCF) or CFrame.new()
+		local rightAnim = (animData and animData.RightArmCF) or CFrame.new()
+		local leftAnim = (animData and animData.LeftArmCF) or CFrame.new()
 
-		local handCF = anchorCF * CFrame.new(0.08 * s, -0.14 * s, 0.24 * s) * CFrame.Angles(math.rad(-10), math.rad(14), math.rad(-10))
-		vmHand.CFrame = handCF
-		vmCuff.CFrame = handCF * CFrame.new(0, 0, 0.28 * s)
-		vmSleeve.CFrame = handCF * CFrame.new(0.06 * s, -0.06 * s, 0.96 * s) * CFrame.Angles(math.rad(-6), math.rad(8), 0)
+		local leftArmCF = camCF
+			* CFrame.new(-0.72 - offX * 0.25, -0.58 + offY * 0.35, -1.32 + offZ * 0.35)
+			* CFrame.Angles(math.rad(-10), math.rad(-18), math.rad(-14))
+			* swayCF * bobCF * leftAnim
+		local rightArmCF = camCF
+			* CFrame.new(0.56 + offX, -0.52 + offY, -1.42 + offZ)
+			* CFrame.Angles(math.rad(-8), math.rad(14), math.rad(12))
+			* swayCF * bobCF * rightAnim
 
-		if state.shaderHands then
-			vmHand.Material = Enum.Material.ForceField
-			vmSleeve.Material = Enum.Material.ForceField
-			vmCuff.Material = Enum.Material.Neon
-			vmHand.Color = col
-			vmSleeve.Color = col
-			vmCuff.Color = Color3.new(1, 1, 1)
-			vmHand.Transparency = 0.15
-			vmCuff.Transparency = 0.05
-			vmSleeve.Transparency = 0.18
-		else
-			vmHand.Material = Enum.Material.SmoothPlastic
-			vmSleeve.Material = Enum.Material.SmoothPlastic
-			vmCuff.Material = Enum.Material.Neon
-			vmHand.Color = Color3.fromRGB(40, 36, 52)
-			vmSleeve.Color = Color3.fromRGB(22, 20, 32)
-			vmCuff.Color = col
-			vmHand.Transparency = 0
-			vmCuff.Transparency = 0
-			vmSleeve.Transparency = 0
+		applyArmList(armL, leftArmCF, s, glove, col)
+		applyArmList(armR, rightArmCF, s, glove, col)
+
+		local kDef = kStyle and csKnives[kStyle] or nil
+		if not kDef then
+			hideAllCSKnives()
+			return false
+		end
+
+		if Cosm.ActiveCSKnife ~= kStyle then
+			hideAllCSKnives()
+			Cosm.ActiveCSKnife = kStyle
+		end
+
+		local gripScaled = CFrame.new(kDef.GripOffset.Position * s) * (kDef.GripOffset - kDef.GripOffset.Position)
+		local knifeWorldCF = rightArmCF * gripScaled * ((animData and animData.KnifeCF) or CFrame.new())
+		applyKnifeList(kDef.Items, knifeWorldCF, s, col)
+
+		if kStyle == "butterfly" and kDef.SafeItems and kDef.BiteItems then
+			local safeA = (animData and animData.SafeAngle) or math.pi
+			local biteA = (animData and animData.BiteAngle) or -math.pi
+			local spCF = CFrame.new(kDef.SafePivotCF.Position * s) * (kDef.SafePivotCF - kDef.SafePivotCF.Position)
+			local bpCF = CFrame.new(kDef.BitePivotCF.Position * s) * (kDef.BitePivotCF - kDef.BitePivotCF.Position)
+			applyKnifeList(kDef.SafeItems, knifeWorldCF * spCF * CFrame.Angles(0, safeA, 0), s, col)
+			applyKnifeList(kDef.BiteItems, knifeWorldCF * bpCF * CFrame.Angles(0, biteA, 0), s, col)
+		end
+
+		if kDef.TrailP0 and kDef.TrailP1 then
+			csTrailAtt0.Parent = kDef.TrailP0
+			csTrailAtt1.Parent = kDef.TrailP1
+			csBladeTrail.Parent = kDef.TrailP0
+			csBladeTrail.Color = ColorSequence.new(col:Lerp(Color3.new(1, 1, 1), 0.5), col)
+			csBladeTrail.Enabled = (animData and animData.TrailOn == true) or false
+		end
+
+		return true
+	end
+
+	function Cosm.updateVmArm(visible)
+		if not visible then
+			Cosm.updateCSViewmodel(false)
 		end
 	end
 
@@ -1102,7 +1371,7 @@ do
 				state.cosmHand = "karambit"
 				Cosm.rebuild()
 			elseif Cosm.Slots.Hand then
-				Cosm.DrawTimer = 0.55
+				Cosm.DrawTimer = 0.72
 			end
 		else
 			pcall(function()
@@ -1112,7 +1381,7 @@ do
 					player.CameraMode = NV.Orig.Camera.CameraMode
 				end
 			end)
-			Cosm.updateVmArm(false)
+			Cosm.updateCSViewmodel(false)
 		end
 	end
 
@@ -1249,7 +1518,7 @@ do
 				if slot then
 					slot.Config = cfg
 					Cosm.Slots[slotKey] = slot
-					if cfg.IsCSKnife or cfg.Balisong then Cosm.DrawTimer = 0.55 end
+					if cfg.IsCSKnife or cfg.Balisong then Cosm.DrawTimer = 0.72 end
 					if isBlackHole and model.PrimaryPart then
 						local pe = Instance.new("ParticleEmitter")
 						pe.Rate = 16; pe.Lifetime = NumberRange.new(0.8, 1.5); pe.Speed = NumberRange.new(0.3, 1.0)
@@ -2245,14 +2514,14 @@ uiRefs.cosmHandButtons = makeCosmSelectorCard(5, "cHandTitle", {
 	{ Key = "katana", Loc = "cKatana" },
 }, 4, function(v) state.cosmHand = v end)
 
-local cosmActCard = makeCard(colCosm, 48, 7)
+local cosmActCard = makeCard(colCosm, 48, 8)
 local caHolder = Instance.new("Frame"); caHolder.Size = UDim2.new(1, -24, 0, 30); caHolder.Position = UDim2.fromOffset(12, 9); caHolder.BackgroundTransparency = 1; caHolder.Parent = cosmActCard
 local caGrid = Instance.new("UIGridLayout"); caGrid.CellSize = UDim2.new(0.5, -4, 1, 0); caGrid.CellPadding = UDim2.fromOffset(8, 0); caGrid.Parent = caHolder
 
 local cInspectBtn = Instance.new("TextButton"); cInspectBtn.BackgroundColor3 = BRAND_PURPLE_DARK; cInspectBtn.TextColor3 = BRAND_PURPLE; cInspectBtn.AutoButtonColor = false; cInspectBtn.BorderSizePixel = 0; regFont(cInspectBtn, 10, true); regLoc(cInspectBtn, "cInspectBtn"); cInspectBtn.Parent = caHolder; addCorner(cInspectBtn, 9); addStroke(cInspectBtn, 0.4, BRAND_PURPLE, 1); addBounce(cInspectBtn)
 cInspectBtn.MouseButton1Click:Connect(function()
 	if state.cosmHand ~= "none" then
-		NV.Cosm.InspectTimer = 1.40
+		NV.Cosm.InspectTimer = 1.85
 		NV.Cosm.SwingTimer = 0
 		NV.Cosm.HeavySwingTimer = 0
 	end
@@ -2267,13 +2536,13 @@ cClearBtn.MouseButton1Click:Connect(function()
 	rebuildCosmetics(); applyAllVisuals(); refreshUI()
 end)
 
-makeToggleRowCard(colCosm, 8, "cAutoSpinTitle", "cAutoSpinSub", function() return state.cosmAutoSpin end, function(v) state.cosmAutoSpin = v end)
-makeToggleRowCard(colCosm, 9, "cWingGlowTitle", "cWingGlowSub", function() return state.cosmWingGlow end, function(v)
+makeToggleRowCard(colCosm, 9, "cAutoSpinTitle", "cAutoSpinSub", function() return state.cosmAutoSpin end, function(v) state.cosmAutoSpin = v end)
+makeToggleRowCard(colCosm, 10, "cWingGlowTitle", "cWingGlowSub", function() return state.cosmWingGlow end, function(v)
 	state.cosmWingGlow = v
 	if NV.Cosm.applyWingGlow then NV.Cosm.applyWingGlow() end
 end)
 
-local cosmStyleCard = makeCard(colCosm, 174, 10)
+local cosmStyleCard = makeCard(colCosm, 174, 11)
 local ccHdr = Instance.new("TextLabel"); ccHdr.Size = UDim2.new(1, -24, 0, 16); ccHdr.Position = UDim2.fromOffset(12, 8); ccHdr.BackgroundTransparency = 1; ccHdr.TextXAlignment = Enum.TextXAlignment.Left; ccHdr.TextColor3 = UI.Muted; regFont(ccHdr, 9, true); regLoc(ccHdr, "cColorTitle"); ccHdr.Parent = cosmStyleCard
 
 local ccHolder = Instance.new("Frame"); ccHolder.Size = UDim2.new(1, -24, 0, 44); ccHolder.Position = UDim2.fromOffset(12, 28); ccHolder.BackgroundTransparency = 1; ccHolder.Parent = cosmStyleCard
@@ -2296,12 +2565,12 @@ attachSlider(cosmStyleCard, 108, 0.6, 1.6, function() return state.cosmScale end
 local cspTitle = Instance.new("TextLabel"); cspTitle.Size = UDim2.new(0.65, 0, 0, 18); cspTitle.Position = UDim2.fromOffset(12, 126); cspTitle.BackgroundTransparency = 1; cspTitle.TextXAlignment = Enum.TextXAlignment.Left; cspTitle.TextColor3 = UI.Text; regFont(cspTitle, 11, true); regLoc(cspTitle, "cSpinSpeedTitle"); cspTitle.Parent = cosmStyleCard
 local cspVal = Instance.new("TextLabel"); cspVal.Size = UDim2.fromOffset(52, 18); cspVal.Position = UDim2.new(1, -64, 0, 126); cspVal.BackgroundColor3 = UI.SubCardBg; cspVal.TextColor3 = WEATHER_META[state.weather].Accent; cspVal.Font = Enum.Font.Code; cspVal.TextSize = 10; cspVal.BorderSizePixel = 0; cspVal.Parent = cosmStyleCard; addCorner(cspVal, 8); table.insert(accentElements, { Obj = cspVal, Prop = "TextColor3" })
 attachSlider(cosmStyleCard, 152, 0.4, 3.0, function() return state.cosmSpinSpeed end, function(v) return string.format("%.1fx", v) end, function(v) state.cosmSpinSpeed = v end, cspVal)
-makeToggleRowCard(colCosm, 11, "miniCharTitle", "miniCharSub", function() return state.miniChar end, function(v)
+makeToggleRowCard(colCosm, 12, "miniCharTitle", "miniCharSub", function() return state.miniChar end, function(v)
 	state.miniChar = v
 	if nvExtra.applyMiniChar then nvExtra.applyMiniChar(v) end
 	rebuildCosmetics()
 end)
-makeToggleRowCard(colCosm, 12, "petDogTitle", "petDogSub", function() return state.petDog end, function(v)
+makeToggleRowCard(colCosm, 13, "petDogTitle", "petDogSub", function() return state.petDog end, function(v)
 	state.petDog = v
 	if nvExtra.rebuildPetDog then nvExtra.rebuildPetDog(v) end
 end)
@@ -2841,24 +3110,21 @@ do
 		if gp then return end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 and state.cosmHand ~= "none" then
 			C.SwingSide = -(C.SwingSide or 1)
-			C.SwingTimer = 0.30
+			C.SwingTimer = 0.36
 			C.HeavySwingTimer = 0
 			C.InspectTimer = 0
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton2 and state.cosmHand ~= "none" then
-			local hCfg = CosmeticAssets.Hand[state.cosmHand]
-			if hCfg and hCfg.IsCSKnife then
-				C.HeavySwingTimer = 0.38
-				C.SwingTimer = 0
-				C.InspectTimer = 0
-			end
+			C.HeavySwingTimer = 0.48
+			C.SwingTimer = 0
+			C.InspectTimer = 0
 		end
 		if input.KeyCode == Enum.KeyCode.M then
 			setMenuOpen(not menuOpen)
 			return
 		end
 		if input.KeyCode == (state.bindInspectKey or Enum.KeyCode.F) and state.cosmHand ~= "none" then
-			C.InspectTimer = 1.40
+			C.InspectTimer = 1.85
 			C.SwingTimer = 0
 			C.HeavySwingTimer = 0
 		end
@@ -3129,44 +3395,91 @@ do
 				local kStyle = cfg and cfg.KnifeStyle
 				local armPose = nil
 				local animCF = CFrame.new()
+				local rightGoalCF = CFrame.new()
+				local leftGoalCF = CFrame.new()
+				local safeA, biteA = math.pi, -math.pi
+				local trailOn = false
 
 				if C.InspectTimer > 0 then
-					local t = 1.40 - C.InspectTimer
-					local p = math.clamp(t / 1.40, 0, 1)
-					local env = (p < 0.16) and (1 - (1 - p / 0.16) ^ 2)
-						or ((p > 0.80) and (1 - ((p - 0.80) / 0.20) ^ 2) or 1)
+					local t = 1.85 - C.InspectTimer
+					local p = math.clamp(t / 1.85, 0, 1)
+					local env = (p < 0.14) and (1 - (1 - p / 0.14) ^ 2)
+						or ((p > 0.82) and (1 - ((p - 0.82) / 0.18) ^ 2) or 1)
+					trailOn = (p < 0.78)
 
 					if kStyle == "karambit" then
-						local ringTurns = p * math.pi * 2 * math.max(1, math.floor(state.cosmSpinSpeed + 0.5))
-						animCF = CFrame.new(0, 0.10 * env, -0.10 * env) * CFrame.Angles(math.rad(-14 * env), math.rad(14 * env), ringTurns)
+						-- Быстрое кручение вокруг указательного пальца + показ лезвия + обратный прокрут
+						local ringPitch = 0
+						if p < 0.42 then
+							local sp = p / 0.42
+							ringPitch = (1 - (1 - sp) ^ 2) * math.pi * 4
+						elseif p < 0.74 then
+							ringPitch = math.pi * 4
+						else
+							local sp = (p - 0.74) / 0.26
+							ringPitch = math.pi * 4 - (sp * sp) * math.pi * 2
+						end
+						animCF = CFrame.Angles(ringPitch, math.rad(16 * env), math.rad(-18 * env))
+						rightGoalCF = CFrame.new(-0.14 * env, 0.14 * env, -0.06 * env) * CFrame.Angles(math.rad(14 * env), math.rad(18 * env), math.rad(-12 * env))
+						leftGoalCF = CFrame.new(0, -0.08 * env, 0.04 * env) * CFrame.Angles(math.rad(-8 * env), 0, 0)
 						armPose = {
 							RS = CFrame.Angles(math.rad(16 * env), math.rad(-10 * env), math.rad(6 * env)),
 							RE = CFrame.Angles(math.rad(28 * env), 0, 0),
 							RW = CFrame.Angles(math.rad(-8 * env), math.rad(18 * env), math.rad(-12 * env)),
 						}
 					elseif kStyle == "butterfly" then
-						local tossArc = math.sin(math.clamp((p - 0.08) / 0.76, 0, 1) * math.pi)
-						local xSpin = p * math.pi * 3 * state.cosmSpinSpeed
-						local flipY = (p < 0.5) and (p * 2 * math.pi) or math.pi * (1 - (p - 0.5) * 2)
-						animCF = CFrame.new(0, tossArc * 0.28, -0.08 * env) * CFrame.Angles(xSpin, flipY, math.rad(20 * env))
+						-- Многофазный CS2 флип: перехват + раскрытие/схлопывание двух рукоятей + фиксация
+						local spinPitch, rollZ, yawY = 0, 0, 0
+						if p < 0.28 then
+							local sp = p / 0.28
+							safeA = math.pi * (1 - sp)
+							biteA = -math.pi * (1 - sp * 0.4)
+							spinPitch = sp * math.pi * 2
+							rollZ = math.sin(sp * math.pi) * math.rad(26)
+						elseif p < 0.62 then
+							local sp = (p - 0.28) / 0.34
+							safeA = math.sin(sp * math.pi * 2) * math.pi * 0.85
+							biteA = -math.pi * 0.6 + math.cos(sp * math.pi * 2) * math.pi * 0.65
+							spinPitch = math.pi * 2 + sp * math.pi * 2
+							yawY = math.sin(sp * math.pi) * math.rad(34)
+							rollZ = math.sin(sp * math.pi * 2) * math.rad(22)
+						elseif p < 0.84 then
+							local sp = (p - 0.62) / 0.22
+							local e = 1 - (1 - sp) ^ 3
+							safeA = math.pi * e
+							biteA = -math.pi * e
+							spinPitch = math.pi * 4
+							yawY = math.rad(20 * (1 - e))
+						else
+							safeA, biteA = math.pi, -math.pi
+							spinPitch = math.pi * 4
+						end
+						animCF = CFrame.new(0, math.sin(math.clamp(p / 0.85, 0, 1) * math.pi) * 0.08, 0) * CFrame.Angles(spinPitch, yawY, rollZ)
+						rightGoalCF = CFrame.new(-0.16 * env, 0.14 * env, -0.08 * env) * CFrame.Angles(math.rad(12 * env), math.rad(14 * env), math.rad(-10 * env))
+						leftGoalCF = CFrame.new(0.04 * env, -0.06 * env, 0.04 * env) * CFrame.Angles(math.rad(-8 * env), 0, 0)
 						armPose = {
 							RS = CFrame.Angles(math.rad(12 * env), math.rad(-8 * env), 0),
 							RE = CFrame.Angles(math.rad(22 * env), 0, 0),
 						}
 					elseif kStyle == "m9" then
+						-- CS2 осмотр M9: показ лицевой стороны -> разворот запястья к зубцам -> подброс-спин
 						local wristRoll, flipLift, flipSpin = 0, 0, 0
-						if p < 0.45 then
-							wristRoll = (p / 0.45) * math.rad(125)
-						elseif p < 0.72 then
-							local sp = (p - 0.45) / 0.27
-							wristRoll = math.rad(125) - sp * math.rad(230)
-							flipLift = math.sin(sp * math.pi) * 0.22
-							flipSpin = sp * math.pi * 2
+						if p < 0.35 then
+							local sp = p / 0.35
+							wristRoll = math.sin(sp * math.pi * 0.5) * math.rad(-35)
+						elseif p < 0.68 then
+							local sp = (p - 0.35) / 0.33
+							wristRoll = math.rad(-35) + sp * math.rad(180)
 						else
-							local sp = (p - 0.72) / 0.28
-							wristRoll = math.rad(-105) * (1 - sp)
+							local sp = (p - 0.68) / 0.32
+							local e = 1 - (1 - sp) ^ 2
+							wristRoll = math.rad(145) * (1 - e)
+							flipLift = math.sin(sp * math.pi) * 0.10
+							flipSpin = e * math.pi * 2
 						end
-						animCF = CFrame.new(0, flipLift, -0.08 * env) * CFrame.Angles(math.rad(-14 * env) + flipSpin, math.rad(18 * env), wristRoll)
+						animCF = CFrame.new(0, flipLift, 0) * CFrame.Angles(flipSpin, math.rad(24 * env), wristRoll)
+						rightGoalCF = CFrame.new(-0.18 * env, 0.14 * env, -0.08 * env) * CFrame.Angles(math.rad(12 * env), math.rad(18 * env), math.rad(-12 * env))
+						leftGoalCF = CFrame.new(0, -0.08 * env, 0.04 * env) * CFrame.Angles(math.rad(-10 * env), 0, 0)
 						armPose = {
 							RS = CFrame.Angles(math.rad(14 * env), math.rad(-12 * env), 0),
 							RE = CFrame.Angles(math.rad(24 * env), 0, 0),
@@ -3175,70 +3488,110 @@ do
 					else
 						local tossArc = math.sin(p * math.pi)
 						local rollZ = p * math.pi * 2 * state.cosmSpinSpeed
-						animCF = CFrame.new(0, tossArc * 0.28, -0.10 * env) * CFrame.Angles(math.rad(-22 * tossArc), math.rad(38 * math.sin(p * math.pi * 2)), rollZ)
+						animCF = CFrame.new(0, tossArc * 0.24, -0.08 * env) * CFrame.Angles(math.rad(-20 * tossArc), math.rad(34 * math.sin(p * math.pi * 2)), rollZ)
+						rightGoalCF = CFrame.new(-0.12 * env, 0.10 * env, -0.04 * env) * CFrame.Angles(math.rad(10 * env), math.rad(14 * env), 0)
 					end
 				elseif C.DrawTimer > 0 then
-					local p = 1 - (C.DrawTimer / 0.55)
+					local p = 1 - (C.DrawTimer / 0.72)
 					local e = 1 - (1 - p) ^ 3
+					trailOn = (p > 0.15 and p < 0.90)
 					if kStyle == "karambit" then
-						animCF = CFrame.Angles(0, 0, (1 - e) * math.pi * 2)
+						-- Доставание Karambit: подъем снизу + резкий прокрут кольца на пальце
+						animCF = CFrame.Angles((1 - e) * math.pi * 2, 0, math.rad(-22 * (1 - e)))
+						rightGoalCF = CFrame.new(0.10 * (1 - e), -0.34 * (1 - e), 0.20 * (1 - e)) * CFrame.Angles(math.rad(-24 * (1 - e)), 0, 0)
+						leftGoalCF = CFrame.new(0, -0.22 * (1 - e), 0.12 * (1 - e))
 					elseif kStyle == "butterfly" then
-						if p < 0.55 then
-							local fp = p / 0.55
-							animCF = CFrame.new(0, math.sin(fp * math.pi) * 0.12, 0) * CFrame.Angles(fp * math.pi * 2, math.sin(fp * math.pi) * 0.9, 0)
+						-- Доставание Бабочки: раскрытие из закрытого положения по очереди двумя рукоятями
+						if p < 0.38 then
+							local sp = p / 0.38
+							safeA = 0
+							biteA = -math.pi * sp
+							animCF = CFrame.Angles(sp * math.rad(35), sp * math.rad(24), math.rad(-18 * sp))
+						elseif p < 0.74 then
+							local sp = (p - 0.38) / 0.36
+							safeA = math.pi * sp
+							biteA = -math.pi
+							animCF = CFrame.Angles(math.rad(35) - sp * math.rad(50), math.rad(24 * (1 - sp)), math.rad(-18 + sp * 28))
 						else
-							local sp = (p - 0.55) / 0.45
-							local k = 1 - sp
-							animCF = CFrame.Angles(k * math.rad(28), k * math.pi, k * math.rad(-20))
+							local sp = (p - 0.74) / 0.26
+							safeA, biteA = math.pi, -math.pi
+							animCF = CFrame.Angles(math.rad(-15 * (1 - sp)), 0, math.rad(10 * (1 - sp)))
 						end
+						rightGoalCF = CFrame.new(0, -0.26 * (1 - e), 0.16 * (1 - e)) * CFrame.Angles(math.rad(-18 * (1 - e)), 0, 0)
+						leftGoalCF = CFrame.new(0, -0.20 * (1 - e), 0.10 * (1 - e))
 					elseif kStyle == "m9" then
-						animCF = CFrame.new(0, math.sin(p * math.pi) * 0.14, 0) * CFrame.Angles((1 - e) * math.pi * 2, 0, math.rad(16 * (1 - e)))
+						-- Доставание M9: классический перехват-флип вперед
+						animCF = CFrame.Angles((1 - e) * math.pi * 2, 0, math.rad(18 * (1 - e)))
+						rightGoalCF = CFrame.new(0, -0.32 * (1 - e), 0.18 * (1 - e)) * CFrame.Angles(math.rad(-26 * (1 - e)), 0, 0)
+						leftGoalCF = CFrame.new(0, -0.22 * (1 - e), 0.12 * (1 - e))
 					else
 						local k = 1 - p
 						animCF = CFrame.Angles(math.sin(p * math.pi) * 0.85, k * math.pi * 2, k * 1.1)
+						rightGoalCF = CFrame.new(0, -0.28 * (1 - e), 0.16 * (1 - e))
+						leftGoalCF = CFrame.new(0, -0.20 * (1 - e), 0.10 * (1 - e))
 					end
 				elseif C.HeavySwingTimer > 0 then
-					local p = 1 - (C.HeavySwingTimer / 0.38)
-					local wind = (p < 0.24) and (p / 0.24) or 0
-					local thrust = (p >= 0.24) and ((p < 0.56) and ((p - 0.24) / 0.32) or (1 - ((p - 0.56) / 0.44) ^ 3)) or 0
+					-- ПКМ: Тяжёлый удар / бэкстаб в стиле CS2
+					local p = 1 - (C.HeavySwingTimer / 0.48)
+					local wind = (p < 0.24) and (p / 0.24) or math.max(0, 1 - (p - 0.24) / 0.18)
+					local hit = (p >= 0.20 and p < 0.48) and ((p - 0.20) / 0.28) or ((p >= 0.48) and (1 - ((p - 0.48) / 0.52) ^ 2) or 0)
+					local easeHit = math.sin(math.clamp(hit, 0, 1) * math.pi * 0.5)
+					trailOn = (p >= 0.18 and p <= 0.62)
 					if kStyle == "karambit" then
-						animCF = CFrame.new(0, 0.05 * wind - 0.10 * thrust, -0.22 * thrust) * CFrame.Angles(math.rad(18 * wind - 44 * thrust), 0, 0)
+						-- Резкий рубящий выпад сверху-вниз когтем керамбита
+						rightGoalCF = CFrame.new(0.10 * wind - 0.34 * easeHit, 0.16 * wind - 0.18 * easeHit, 0.16 * wind - 0.42 * easeHit)
+							* CFrame.Angles(math.rad(22 * wind - 48 * easeHit), math.rad(18 * easeHit), math.rad(18 * easeHit))
+						leftGoalCF = CFrame.new(-0.08 * easeHit, -0.06 * easeHit, 0.12 * easeHit) * CFrame.Angles(math.rad(-10 * easeHit), 0, 0)
+						animCF = CFrame.Angles(math.rad(14 * wind - 24 * easeHit), 0, math.rad(14 * easeHit))
 					else
-						animCF = CFrame.new(0, 0, -0.22 * thrust) * CFrame.Angles(math.rad(-20 * thrust), 0, math.rad(82 * thrust))
+						-- Мощный колющий выпад в центр экрана
+						rightGoalCF = CFrame.new(0.12 * wind - 0.28 * easeHit, 0.12 * wind - 0.08 * easeHit, 0.18 * wind - 0.48 * easeHit)
+							* CFrame.Angles(math.rad(18 * wind - 28 * easeHit), math.rad(22 * easeHit), math.rad(-26 * easeHit))
+						leftGoalCF = CFrame.new(-0.08 * easeHit, -0.08 * easeHit, 0.14 * easeHit) * CFrame.Angles(math.rad(-12 * easeHit), 0, 0)
+						animCF = CFrame.Angles(math.rad(-20 * easeHit), 0, math.rad(46 * easeHit))
 					end
 				elseif C.SwingTimer > 0 then
-					local p = 1 - (C.SwingTimer / 0.30)
-					local arc = (p < 0.32) and (p / 0.32) or (1 - ((p - 0.32) / 0.68) ^ 3)
+					-- ЛКМ: Быстрые диагональные слэши (Чередование Slash 1 / Slash 2)
+					local p = 1 - (C.SwingTimer / 0.36)
 					local side = C.SwingSide or 1
+					local strike = (p < 0.36) and (p / 0.36) or (1 - ((p - 0.36) / 0.64) ^ 2)
+					local sweep = math.sin(math.clamp(p < 0.38 and (p / 0.38) or (1 - (p - 0.38) / 0.62), 0, 1) * math.pi * 0.5)
+					trailOn = (p >= 0.05 and p <= 0.56)
 					if isCS then
-						animCF = CFrame.new(0, 0, -0.09 * arc) * CFrame.Angles(math.rad(-32 * arc), math.rad(side * 22 * arc), math.rad(side * 34 * arc))
+						if side == 1 then
+							-- Слэш 1: справа-сверху по диагонали влево-вниз через прицел
+							rightGoalCF = CFrame.new(-0.62 * sweep, -0.14 * strike + 0.06 * (1 - sweep), -0.32 * strike)
+								* CFrame.Angles(math.rad(-26 * strike), math.rad(38 * sweep), math.rad(42 * sweep))
+							leftGoalCF = CFrame.new(-0.06 * strike, -0.05 * strike, 0.08 * strike)
+							animCF = CFrame.Angles(math.rad(-24 * strike), math.rad(22 * sweep), math.rad(28 * strike))
+						else
+							-- Слэш 2: обратный слэш слева-снизу вправо
+							rightGoalCF = CFrame.new(-0.32 + 0.44 * sweep, -0.10 * strike, -0.26 * strike)
+								* CFrame.Angles(math.rad(-20 * strike), math.rad(-32 * sweep), math.rad(-36 * sweep))
+							leftGoalCF = CFrame.new(-0.04 * strike, -0.04 * strike, 0.06 * strike)
+							animCF = CFrame.Angles(math.rad(-18 * strike), math.rad(-24 * sweep), math.rad(-24 * strike))
+						end
 					else
-						animCF = CFrame.Angles(math.rad(-68 * arc), 0, math.rad(-28 * arc))
+						animCF = CFrame.Angles(math.rad(-68 * strike), 0, math.rad(-28 * strike))
+						rightGoalCF = CFrame.new(-0.36 * sweep, -0.12 * strike, -0.24 * strike) * CFrame.Angles(math.rad(-32 * strike), math.rad(22 * side * sweep), 0)
 					end
 				elseif spinOn then
+					trailOn = true
 					if kStyle == "karambit" then
-						animCF = CFrame.Angles(0, 0, C.SpinAngle)
+						animCF = CFrame.Angles(C.SpinAngle, 0, 0)
 					elseif kStyle == "butterfly" then
-						animCF = CFrame.Angles(C.SpinAngle, math.sin(C.SpinAngle * 2) * 0.7, C.SpinAngle * 0.6)
+						safeA = math.pi * 0.5 + math.sin(C.SpinAngle * 2) * math.pi * 0.5
+						biteA = -math.pi * 0.5 - math.cos(C.SpinAngle * 2) * math.pi * 0.5
+						animCF = CFrame.Angles(C.SpinAngle, math.sin(C.SpinAngle * 2) * 0.65, C.SpinAngle * 0.45)
 					else
 						animCF = CFrame.Angles(C.SpinAngle, 0, math.sin(C.SpinAngle) * 0.35)
 					end
 				end
 
-				local armSmooth = 1 - math.exp(-18 * safeDt)
+				local armSmooth = 1 - math.exp(-20 * safeDt)
 				C.CurHandCF = (C.CurHandCF or CFrame.new()):Lerp(animCF, armSmooth)
-
-				local armVmGoal = CFrame.new()
-				if C.HeavySwingTimer > 0 then
-					armVmGoal = CFrame.new(0, -0.02, -0.14) * CFrame.Angles(math.rad(-10), 0, math.rad(12))
-				elseif C.SwingTimer > 0 then
-					armVmGoal = CFrame.new(-0.04, 0, -0.10) * CFrame.Angles(math.rad(-12), math.rad(8), math.rad(10))
-				elseif C.InspectTimer > 0 then
-					armVmGoal = CFrame.new(0, 0.04, -0.04) * CFrame.Angles(math.rad(6), math.rad(6), math.rad(-5))
-				elseif C.DrawTimer > 0 then
-					armVmGoal = CFrame.new(0, -0.04, 0.06) * CFrame.Angles(math.rad(8), 0, math.rad(-6))
-				end
-				C.CurArmVM = (C.CurArmVM or CFrame.new()):Lerp(armVmGoal, armSmooth)
+				C.CurRightArmCF = (C.CurRightArmCF or CFrame.new()):Lerp(rightGoalCF, armSmooth)
+				C.CurLeftArmCF = (C.CurLeftArmCF or CFrame.new()):Lerp(leftGoalCF, armSmooth)
 
 				local head = localRig.Head
 				local camCF = CFrame.lookAt(camera.CFrame.Position, camera.CFrame.Position + camera.CFrame.LookVector)
@@ -3260,17 +3613,51 @@ do
 					local isMoving = hum and hum.MoveDirection.Magnitude > 0.1 and hum.FloorMaterial ~= Enum.Material.Air
 					C.VmBobAmp = (C.VmBobAmp or 0) + ((isMoving and 1 or 0) - (C.VmBobAmp or 0)) * (1 - math.exp(-8 * safeDt))
 					C.VmBobPhase = (C.VmBobPhase or 0) + safeDt * (isMoving and 8.5 or 2.0)
-					local bobX = math.cos(C.VmBobPhase * 0.5) * 0.032 * C.VmBobAmp
-					local bobY = math.abs(math.sin(C.VmBobPhase * 0.5)) * -0.028 * C.VmBobAmp + math.sin(elapsed * 2.1) * 0.008
-					local bobCF = CFrame.new(bobX, bobY, 0) * CFrame.Angles(0, 0, math.cos(C.VmBobPhase * 0.5) * math.rad(1.8) * C.VmBobAmp)
+					local bobX = math.cos(C.VmBobPhase * 0.5) * 0.030 * C.VmBobAmp
+					local bobY = math.abs(math.sin(C.VmBobPhase * 0.5)) * -0.026 * C.VmBobAmp + math.sin(elapsed * 2.0) * 0.007
+					local bobCF = CFrame.new(bobX, bobY, 0) * CFrame.Angles(0, 0, math.cos(C.VmBobPhase * 0.5) * math.rad(1.6) * C.VmBobAmp)
 
-					local vmBase = (cfg and cfg.VmAngles) or CFrame.Angles(math.rad(-12), math.rad(-160), math.rad(10))
-					local anchorCF = camCF * CFrame.new(0.56 + (state.vmOffsetX or 0), -0.50 + (state.vmOffsetY or 0), -1.55 + (state.vmOffsetZ or 0)) * swayCF * bobCF
-					handSlot.Primary.CFrame = anchorCF * vmBase * C.CurHandCF
-					C.updateVmArm(true, anchorCF * C.CurArmVM, state.vmScale or 1.0, C.LastAccent or BRAND_PURPLE)
+					local vmData = {
+						SwayCF = swayCF,
+						BobCF = bobCF,
+						RightArmCF = C.CurRightArmCF,
+						LeftArmCF = C.CurLeftArmCF,
+						KnifeCF = C.CurHandCF,
+						SafeAngle = safeA,
+						BiteAngle = biteA,
+						TrailOn = trailOn,
+					}
+					local usedCSKnife = C.updateCSViewmodel(true, camCF, isCS and kStyle or nil, vmData, state.vmScale or 1.0, C.LastAccent or BRAND_PURPLE)
+					if usedCSKnife then
+						if not handSlot.HiddenByCS then
+							handSlot.HiddenByCS = true
+							for _, p in ipairs(handSlot.Model:GetChildren()) do
+								if p:IsA("BasePart") then p.LocalTransparencyModifier = 1 end
+							end
+							if handSlot.Highlight then handSlot.Highlight.Enabled = false end
+						end
+						handSlot.Primary.CFrame = CFrame.new(0, -10000, 0)
+					else
+						if handSlot.HiddenByCS then
+							handSlot.HiddenByCS = false
+							for _, p in ipairs(handSlot.Model:GetChildren()) do
+								if p:IsA("BasePart") then p.LocalTransparencyModifier = 0 end
+							end
+						end
+						local vmBase = (cfg and cfg.VmAngles) or CFrame.Angles(math.rad(-12), math.rad(-160), math.rad(10))
+						local anchorCF = camCF * CFrame.new(0.56 + (state.vmOffsetX or 0), -0.52 + (state.vmOffsetY or 0), -1.42 + (state.vmOffsetZ or 0)) * CFrame.Angles(math.rad(-8), math.rad(14), math.rad(12)) * swayCF * bobCF * C.CurRightArmCF
+						handSlot.Primary.CFrame = anchorCF * CFrame.new(0, 0, -0.22) * vmBase * C.CurHandCF
+					end
 					nvExtra.KnifeArmPose = nil
 				else
-					C.updateVmArm(false)
+					C.updateCSViewmodel(false)
+					if handSlot.HiddenByCS and handSlot.Model then
+						handSlot.HiddenByCS = false
+						for _, p in ipairs(handSlot.Model:GetChildren()) do
+							if p:IsA("BasePart") then p.LocalTransparencyModifier = 0 end
+						end
+						if handSlot.Highlight then handSlot.Highlight.Enabled = not state.shaderHands end
+					end
 					if handSlot.InFirstPerson and handSlot.Primary and handSlot.Primary.Parent then
 						handSlot.InFirstPerson = false
 						handSlot.Primary.Anchored = false
@@ -3283,15 +3670,15 @@ do
 					nvExtra.KnifeArmPose = armPose
 				end
 				if handSlot.Trail then
-					handSlot.Trail.Enabled = spinOn or (C.InspectTimer > 0) or (C.SwingTimer > 0) or (C.HeavySwingTimer > 0) or (C.DrawTimer > 0)
+					handSlot.Trail.Enabled = (not handSlot.HiddenByCS) and (spinOn or (C.InspectTimer > 0) or (C.SwingTimer > 0) or (C.HeavySwingTimer > 0) or (C.DrawTimer > 0))
 				end
 			else
-				C.updateVmArm(false)
+				C.updateCSViewmodel(false)
 				nvExtra.KnifeArmPose = nil
 				C.CurHandCF = CFrame.new()
 			end
 		else
-			C.updateVmArm(false)
+			C.updateCSViewmodel(false)
 			nvExtra.KnifeArmPose = nil
 		end
 
@@ -3486,7 +3873,7 @@ do
 		rbx3       = "rbxassetid://507777268",
 	}
 
-	local emoteCard = makeCard(colCosm, 214, 13)
+	local emoteCard = makeCard(colCosm, 214, 14)
 	local emTitle = Instance.new("TextLabel")
 	emTitle.Size = UDim2.new(1, -24, 0, 16); emTitle.Position = UDim2.fromOffset(12, 8)
 	emTitle.BackgroundTransparency = 1; emTitle.TextXAlignment = Enum.TextXAlignment.Left; emTitle.TextColor3 = UI.Text
@@ -4354,6 +4741,7 @@ do
 		bindAspectKey = Enum.KeyCode.Z,
 		bindFullBrightKey = Enum.KeyCode.B,
 		fpViewmodel = false,
+		csGloves = "pandora",
 		espPointers = false,
 		shaderHands = false,
 		vmOffsetX = 0.0,
@@ -4748,19 +5136,56 @@ do
 	-- Вкладка ESP: Pointers
 	addSimpleToggle(U.ColEsp, 25, isRU and "Pointers (Стрелки-радар)" or "Pointers", isRU and "Неоновые стрелки вокруг прицела к игрокам" or "Radar arrows around crosshair", function() return state.espPointers end, function(v) state.espPointers = v end)
 
-	-- Вкладка Косметика: Кнопка 1-го лица CS + Shader Hands + ViewModel X/Y/Z/Scale
+	-- Вкладка Косметика: Кнопка 1-го лица CS + Выбор CS2 Перчаток + Shader Hands + ViewModel X/Y/Z/Scale
+	local refreshGloves
 	do
 		addSimpleToggle(
 			U.ColCosm,
 			6,
 			isRU and "1-е лицо • CS Ножи [G]" or "1st Person • CS Knives [G]",
-			isRU and "Включает камеру от 1-го лица + руку с ножом (осмотр F)" or "Forces 1st-person CS viewmodel arm & knife (F to inspect)",
+			isRU and "Две руки в перчатках CS2 + нож, осмотр [F], ЛКМ/ПКМ удары" or "Dual CS2 gloved arms + knife, inspect [F], LMB/RMB strikes",
 			function() return state.fpViewmodel end,
 			function(v)
 				if C.setFirstPerson then C.setFirstPerson(v) end
 				if U.refreshUI then U.refreshUI() end
 			end
 		)
+
+		local glCard = U.makeCard(U.ColCosm, 96, 7)
+		local glTitle = Instance.new("TextLabel"); glTitle.Size = UDim2.new(1, -24, 0, 16); glTitle.Position = UDim2.fromOffset(12, 8); glTitle.BackgroundTransparency = 1; glTitle.TextXAlignment = Enum.TextXAlignment.Left; glTitle.TextColor3 = UI.Text; glTitle.Text = isRU and "CS2 Перчатки (1-е лицо)" or "CS2 Gloves (1st Person)"; U.regFont(glTitle, 11, true); glTitle.Parent = glCard
+		local glHolder = Instance.new("Frame"); glHolder.Size = UDim2.new(1, -24, 0, 62); glHolder.Position = UDim2.fromOffset(12, 26); glHolder.BackgroundTransparency = 1; glHolder.Parent = glCard
+		local glGrid = Instance.new("UIGridLayout"); glGrid.CellSize = UDim2.new(0.333, -5, 0, 28); glGrid.CellPadding = UDim2.fromOffset(6, 6); glGrid.Parent = glHolder
+
+		local glBtns = {}
+		refreshGloves = function()
+			for k, inf in pairs(glBtns) do
+				local act = (k == state.csGloves)
+				inf.Btn.BackgroundColor3 = act and Color3.fromRGB(48, 26, 76) or UI.SubCardBg
+				inf.Btn.TextColor3 = act and DELTA_PURPLE or UI.Text
+				inf.St.Color = act and DELTA_PURPLE or UI.Border
+				inf.St.Transparency = act and 0.15 or 0.88
+			end
+		end
+
+		for _, g in ipairs({
+			{ Key = "pandora",        Name = "Pandora", Col = Color3.fromRGB(168, 85, 247) },
+			{ Key = "vice",           Name = "Vice",    Col = Color3.fromRGB(244, 72, 168) },
+			{ Key = "crimson",        Name = "Kimono",  Col = Color3.fromRGB(220, 38, 38) },
+			{ Key = "superconductor", Name = "Superc.", Col = Color3.fromRGB(56, 189, 248) },
+			{ Key = "fade",           Name = "Fade",    Col = Color3.fromRGB(251, 191, 36) },
+			{ Key = "nocts",          Name = "Nocts",   Col = Color3.fromRGB(148, 163, 184) },
+		}) do
+			local b = Instance.new("TextButton"); b.BackgroundColor3 = UI.SubCardBg; b.Text = "   " .. g.Name; b.TextColor3 = UI.Text; b.AutoButtonColor = false; b.BorderSizePixel = 0; U.regFont(b, 10, true); b.Parent = glHolder
+			addCorner(b, 8); local st = addStroke(b, 0.88); addBounce(b)
+			local dot = Instance.new("Frame"); dot.Size = UDim2.fromOffset(8, 8); dot.Position = UDim2.fromOffset(8, 10); dot.BackgroundColor3 = g.Col; dot.BorderSizePixel = 0; dot.Parent = b; addCorner(dot, 99)
+			b.MouseButton1Click:Connect(function()
+				state.csGloves = g.Key
+				refreshGloves()
+				notifyToast((isRU and "Перчатки: " or "Gloves: ") .. g.Name, true)
+			end)
+			glBtns[g.Key] = { Btn = b, St = st }
+		end
+		refreshGloves()
 
 		addSimpleToggle(U.ColCosm, 20, isRU and "Shader Hands (Шейдер рук)" or "Shader Hands", isRU and "Переливающийся неоновый шейдер на оружии/руках" or "Neon glass shader on weapon & arms", function() return state.shaderHands end, function(v)
 			state.shaderHands = v
@@ -4884,6 +5309,7 @@ do
 		end
 		table.clear(activePredictions)
 		if refreshAr then refreshAr() end
+		if refreshGloves then refreshGloves() end
 		if refreshBindLabels then refreshBindLabels() end
 		syncHotkeysHud()
 	end
@@ -4892,9 +5318,9 @@ do
 	nvExtra.StepDelta = function(safeDt, _elapsed, cam, _rig)
 		local now = os.clock()
 
-		-- Масштаб ViewModel от 1-го лица (смещения X/Y/Z применяются в Section 4 RenderStepped)
+		-- Масштаб ViewModel от 1-го лица для UGC оружия (CS2 ножи масштабируются в updateCSViewmodel)
 		local hSlot = C.Slots and C.Slots.Hand
-		if hSlot and hSlot.InFirstPerson and hSlot.Primary and hSlot.Primary.Parent then
+		if hSlot and hSlot.InFirstPerson and not C.ActiveCSKnife and hSlot.Primary and hSlot.Primary.Parent then
 			local targetVmScale = state.vmScale or 1.0
 			if (hSlot.AppliedVmScale or 1.0) ~= targetVmScale then
 				local ratio = targetVmScale / (hSlot.AppliedVmScale or 1.0)
@@ -4938,7 +5364,9 @@ do
 			if hSlot and hSlot.Highlight and hSlot.Highlight.Enabled then
 				hSlot.Highlight.Enabled = false
 			end
-			if hSlot and hSlot.Model and hSlot.Model.Parent then
+			if hSlot and hSlot.InFirstPerson and C.ActiveCSKnife and C.CSKnifeModel then
+				handShaderHl.Adornee = C.CSKnifeModel
+			elseif hSlot and hSlot.Model and hSlot.Model.Parent then
 				handShaderHl.Adornee = hSlot.Model
 			elseif localRig.RHand and localRig.RHand.Parent then
 				handShaderHl.Adornee = localRig.RHand
