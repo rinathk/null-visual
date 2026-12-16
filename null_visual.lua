@@ -159,7 +159,7 @@ local DEFAULT_CONFIG = {
 	bindFullBrightKey = Enum.KeyCode.B,
 	fpViewmodel = false,
 	csGloves = "default",
-	csArmsModel = "cb_ct",
+	csArmsModel = "sport_gloves",
 	espPointers = false,
 	shaderHands = false,
 	vmOffsetX = 0.0,
@@ -487,7 +487,8 @@ local LOC = {
 		ffCustomTitle = "Свой FastFlag (setfflag)", ffApply = "Применить",
 		ffStatusOk = "Применено: %d", ffStatusNo = "setfflag недоступен",
 		cHandTitle = "Нож CS в руке (1-е лицо / Осмотр [F])",
-		csLockTitle = "CS 1-е лицо • Ножи и Перчатки", csLockSub = "Временно заморожено до загрузки новых 3D-ассетов",
+		csKarambitTitle = "Керамбит Case Hardened (CS2)", csKarambitSub = "Модель из твоей Studio в 1-м лице + осмотр [F] и ЛКМ/ПКМ",
+		csFpTitle = "1-е лицо CS2 + Перчатки Sport [G]", csFpSub = "Фиксирует 1-е лицо и показывает Sport Gloves Frosty",
 		cColorTitle = "ЦВЕТ ПОДСВЕТКИ (7 РЕЖИМОВ)", cScaleTitle = "Размер косметики", cSpinSpeedTitle = "Скорость кручения",
 		cAutoSpinTitle = "Постоянное кручение ножа", cAutoSpinSub = "Непрерывный спин ножа в руке со шлейфом",
 		cWingGlowTitle = "Мягкое свечение крыльев", cWingGlowSub = "Прозрачная аура, лёгкие частицы и шлейф в цвет темы",
@@ -580,7 +581,8 @@ local LOC = {
 		ffCustomTitle = "Custom FastFlag (setfflag)", ffApply = "Apply",
 		ffStatusOk = "Applied: %d", ffStatusNo = "setfflag unavailable",
 		cHandTitle = "CS Knife in Hand (1st Person / Inspect [F])",
-		csLockTitle = "CS 1st Person • Knives & Gloves", csLockSub = "Temporarily frozen until custom 3D assets arrive",
+		csKarambitTitle = "Karambit Case Hardened (CS2)", csKarambitSub = "Your Studio mesh in 1st-person + inspect [F] & LMB/RMB",
+		csFpTitle = "CS2 1st-Person + Sport Gloves [G]", csFpSub = "Locks 1st-person camera and shows Sport Gloves Frosty",
 		cColorTitle = "OUTLINE COLOR (7 MODES)", cScaleTitle = "Cosmetic Scale", cSpinSpeedTitle = "Spin Speed",
 		cAutoSpinTitle = "Auto-Spin Knife", cAutoSpinSub = "Continuous CS-style spin with glowing trail",
 		cWingGlowTitle = "Soft Wing Glow & Aura", cWingGlowSub = "Transparent highlight, subtle particles & wing-tip trails",
@@ -1330,6 +1332,12 @@ do
 	-- ==========================================
 	-- REAL 3D 1ST-PERSON VIEWMODEL ARMS (COUNTER BLOX CT / CS:GO) + KNIFE ANCHOR
 	-- ==========================================
+	local CS_CUSTOM_ASSETS = {
+		KarambitMesh    = "rbxassetid://128414457643526",
+		KarambitTex     = "rbxassetid://106843914176057",
+		SportGlovesMesh = "rbxassetid://71557054546837",
+	}
+
 	local CS_ARMS_IDS = {
 		cb_ct = 8797201933,
 		csgo  = 14351919300,
@@ -1628,12 +1636,83 @@ do
 		}
 	end
 
+	function Cosm.ensureCSKarambit()
+		if Cosm.CSKnifeModel and Cosm.CSKnifeModel.Parent then
+			local p = Cosm.CSKnifeModel:FindFirstChild("BladePart")
+			local sm = p and p:FindFirstChildOfClass("SpecialMesh")
+			if p and sm then return p, sm end
+		end
+		if Cosm.CSKnifeModel then Cosm.CSKnifeModel:Destroy() end
+		local mdl = Instance.new("Model")
+		mdl.Name = "NullVisuals_CSKarambit"
+		mdl.Parent = NV.FX.visualFolder
+		local p = Instance.new("Part")
+		p.Name = "BladePart"
+		p.Size = Vector3.new(1.2, 0.9, 0.15)
+		p.Anchored = true; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false
+		p.Material = Enum.Material.Metal
+		p.Reflectance = 0.22
+		p.Color = Color3.fromRGB(220, 232, 248)
+		p.CFrame = CFrame.new(0, -10000, 0)
+		p.Parent = mdl
+		local sm = Instance.new("SpecialMesh")
+		sm.MeshType = Enum.MeshType.FileMesh
+		sm.MeshId = CS_CUSTOM_ASSETS.KarambitMesh
+		sm.TextureId = CS_CUSTOM_ASSETS.KarambitTex
+		sm.Scale = Vector3.new(0.62, 0.62, 0.62)
+		sm.Parent = p
+		Cosm.CSKnifeModel = mdl
+		return p, sm
+	end
+
+	function Cosm.hideCSKarambit()
+		if Cosm.CSKnifeModel then
+			local p = Cosm.CSKnifeModel:FindFirstChild("BladePart")
+			if p then p.CFrame = CFrame.new(0, -10000, 0) end
+		end
+	end
+
 	function Cosm.loadRealArms(styleKey)
-		local key = styleKey or state.csArmsModel or "cb_ct"
+		local key = styleKey or state.csArmsModel or "sport_gloves"
 		armsLoadingKey = key
 		armsGen += 1
 		local myGen = armsGen
 		clearRealArms()
+
+		if key == "sport_gloves" then
+			local p = Instance.new("Part")
+			p.Name = "SportGlovesFrosty"
+			p.Size = Vector3.new(1.85, 0.36, 0.22)
+			p.Anchored = true; p.CanCollide = false; p.CanQuery = false; p.CanTouch = false; p.CastShadow = false
+			p.Material = Enum.Material.SmoothPlastic
+			p.Color = Color3.fromRGB(165, 205, 235)
+			p.Transparency = 0
+			p.CFrame = CFrame.new(0, -10000, 0)
+			p.Parent = vmArmMdl
+			local sm = Instance.new("SpecialMesh")
+			sm.MeshType = Enum.MeshType.FileMesh
+			sm.MeshId = CS_CUSTOM_ASSETS.SportGlovesMesh
+			sm.Scale = Vector3.new(0.095, 0.095, 0.095)
+			sm.Parent = p
+			realArmsData = {
+				LeftItems = {},
+				RightItems = { {
+					Part = p,
+					RelCF = CFrame.Angles(0, math.rad(180), 0),
+					BaseSize = p.Size,
+					SM = sm,
+					BaseMeshScale = sm.Scale,
+					OrigMat = p.Material,
+					OrigColor = p.Color,
+					OrigTrans = 0,
+				} },
+				LeftCenter = Vector3.new(-0.55, 0, 0),
+				RightCenter = Vector3.new(0.0, 0.02, -0.05),
+				RightGripLocal = Vector3.new(0.46, 0.14, -0.22),
+				UseNativeCam = false,
+			}
+			return
+		end
 
 		task.spawn(function()
 			local primaryId = CS_ARMS_IDS[key] or CS_ARMS_IDS.cb_ct
@@ -1741,16 +1820,22 @@ do
 		end
 	end
 
-	function Cosm.setFirstPerson(_enable)
-		state.fpViewmodel = false
+	function Cosm.setFirstPerson(enable)
+		state.fpViewmodel = (enable == true)
 		pcall(function()
-			if NV.Orig.Camera then
+			if state.fpViewmodel then
+				player.CameraMode = Enum.CameraMode.LockFirstPerson
+				player.CameraMinZoomDistance = 0.5
+				player.CameraMaxZoomDistance = 0.5
+			elseif NV.Orig.Camera then
 				player.CameraMinZoomDistance = NV.Orig.Camera.MinZoom
 				player.CameraMaxZoomDistance = NV.Orig.Camera.MaxZoom
 				player.CameraMode = NV.Orig.Camera.CameraMode
 			end
 		end)
-		Cosm.updateCSViewmodel(false)
+		if not state.fpViewmodel then
+			Cosm.updateCSViewmodel(false)
+		end
 	end
 
 	local function clearCosmSlot(slotName)
@@ -3094,10 +3179,20 @@ makeToggleRowCard(colCosm, 4.7, "verityPetTitle", "verityPetSub", function() ret
 	if nvExtra.setVerityPet then nvExtra.setVerityPet(v) end
 end, "verityPet")
 
-local csLockedCard = makeCard(colCosm, 52, 5)
-local csLockTitle = Instance.new("TextLabel"); csLockTitle.Size = UDim2.new(1, -124, 0, 18); csLockTitle.Position = UDim2.fromOffset(12, 8); csLockTitle.BackgroundTransparency = 1; csLockTitle.TextXAlignment = Enum.TextXAlignment.Left; csLockTitle.TextColor3 = UI.Muted; regFont(csLockTitle, 12, true); regLoc(csLockTitle, "csLockTitle"); csLockTitle.Parent = csLockedCard
-local csLockSub = Instance.new("TextLabel"); csLockSub.Size = UDim2.new(1, -124, 0, 14); csLockSub.Position = UDim2.fromOffset(12, 28); csLockSub.BackgroundTransparency = 1; csLockSub.TextXAlignment = Enum.TextXAlignment.Left; csLockSub.TextColor3 = UI.Dim; regFont(csLockSub, 10, false); regLoc(csLockSub, "csLockSub"); csLockSub.Parent = csLockedCard
-local csLockBadge = Instance.new("TextLabel"); csLockBadge.Size = UDim2.fromOffset(96, 22); csLockBadge.Position = UDim2.new(1, -108, 0.5, -11); csLockBadge.BackgroundColor3 = Color3.fromRGB(58, 22, 34); csLockBadge.TextColor3 = Color3.fromRGB(251, 113, 133); csLockBadge.Text = "UNAVAILABLE"; csLockBadge.Font = Enum.Font.Code; csLockBadge.TextSize = 10; csLockBadge.BorderSizePixel = 0; csLockBadge.Parent = csLockedCard; addCorner(csLockBadge, 7); addStroke(csLockBadge, 0.45, Color3.fromRGB(244, 63, 94), 1)
+makeToggleRowCard(colCosm, 5, "csKarambitTitle", "csKarambitSub", function() return state.cosmHand == "karambit" end, function(v)
+	state.cosmHand = v and "karambit" or "none"
+	if v then
+		NV.Cosm.DrawTimer = 0.35
+		NV.Cosm.ensureCSKarambit()
+	else
+		NV.Cosm.hideCSKarambit()
+		NV.Cosm.updateCSViewmodel(false)
+	end
+end, "csKarambit")
+
+makeToggleRowCard(colCosm, 5.2, "csFpTitle", "csFpSub", function() return state.fpViewmodel end, function(v)
+	if NV.Cosm.setFirstPerson then NV.Cosm.setFirstPerson(v) end
+end, "fpViewmodel")
 
 local cosmActCard = makeCard(colCosm, 48, 8)
 local cClearBtn = Instance.new("TextButton"); cClearBtn.Size = UDim2.new(1, -24, 0, 30); cClearBtn.Position = UDim2.fromOffset(12, 9); cClearBtn.BackgroundColor3 = UI.SubCardBg; cClearBtn.TextColor3 = UI.Text; cClearBtn.AutoButtonColor = false; cClearBtn.BorderSizePixel = 0; regFont(cClearBtn, 10, true); regLoc(cClearBtn, "cClearBtn"); cClearBtn.Parent = cosmActCard; addCorner(cClearBtn, 9); addStroke(cClearBtn, 0.88); addBounce(cClearBtn)
@@ -3682,6 +3777,18 @@ do
 			M.Timer = state.macroInterval
 			uiRefs.updateMacroStatus()
 		end
+		if NV.Binds.Matches(input, state.bindFpKey) then
+			C.setFirstPerson(not state.fpViewmodel)
+			refreshUI()
+		elseif state.cosmHand == "karambit" and NV.Binds.Matches(input, state.bindInspectKey) then
+			C.InspectTimer = 1.35
+		elseif state.cosmHand == "karambit" and (state.fpViewmodel or (camera and localRig.Head and localRig.Head.Parent and (camera.CFrame.Position - localRig.Head.Position).Magnitude < 1.8)) then
+			if input.UserInputType == Enum.UserInputType.MouseButton1 then
+				C.SwingTimer = 0.26
+			elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+				C.HeavySwingTimer = 0.40
+			end
+		end
 	end)
 
 	UserInputService.InputEnded:Connect(function(input)
@@ -3931,6 +4038,64 @@ do
 			nvExtra.KnifeArmPose = nil
 		else
 			nvExtra.KnifeArmPose = nil
+		end
+
+		if (state.cosmHand == "karambit" or state.fpViewmodel) and inFpNow and camera then
+			local vScale = state.vmScale or 1.0
+			local cCol = C.resolveColor(elapsed)
+			local lookDelta = camera.CFrame.LookVector - lastLook
+			C.VmSwayX = (C.VmSwayX or 0) + (math.clamp(-lookDelta.X * 1.4, -0.09, 0.09) - (C.VmSwayX or 0)) * (1 - math.exp(-14 * safeDt))
+			C.VmSwayY = (C.VmSwayY or 0) + (math.clamp(-lookDelta.Y * 1.4, -0.07, 0.07) - (C.VmSwayY or 0)) * (1 - math.exp(-14 * safeDt))
+			local moveMag = (hum and hum.MoveDirection.Magnitude) or 0
+			C.VmBobPhase = (C.VmBobPhase or 0) + safeDt * (moveMag > 0.1 and 10.5 or 1.8)
+			C.VmBobAmp = (C.VmBobAmp or 0) + ((moveMag > 0.1 and 0.028 or 0.004) - (C.VmBobAmp or 0)) * (1 - math.exp(-10 * safeDt))
+
+			local swayCF = CFrame.new(C.VmSwayX, C.VmSwayY, 0) * CFrame.Angles(C.VmSwayY * 0.9, -C.VmSwayX * 1.1, 0)
+			local bobCF = CFrame.new(math.cos(C.VmBobPhase) * C.VmBobAmp, math.abs(math.sin(C.VmBobPhase)) * C.VmBobAmp, 0)
+
+			local drawCF, inspectCF, swingCF = CFrame.new(), CFrame.new(), CFrame.new()
+			if (C.DrawTimer or 0) > 0 then
+				C.DrawTimer = math.max(0, C.DrawTimer - safeDt)
+				local p = C.DrawTimer / 0.35
+				drawCF = CFrame.new(0, -0.35 * p, 0.25 * p) * CFrame.Angles(math.rad(-45 * p), 0, math.rad(140 * p))
+			end
+			if (C.InspectTimer or 0) > 0 then
+				C.InspectTimer = math.max(0, C.InspectTimer - safeDt)
+				local p = 1 - (C.InspectTimer / 1.35)
+				local ease = math.sin(p * math.pi)
+				inspectCF = CFrame.new(-0.08 * ease, 0.06 * ease, 0.05 * ease) * CFrame.Angles(math.rad(18 * ease), math.rad(-28 * ease), math.rad(360 * p * (state.cosmSpinSpeed or 1)))
+			end
+			if (C.SwingTimer or 0) > 0 then
+				C.SwingTimer = math.max(0, C.SwingTimer - safeDt)
+				local s = math.sin((C.SwingTimer / 0.26) * math.pi)
+				swingCF = CFrame.new(-0.22 * s, -0.08 * s, -0.24 * s) * CFrame.Angles(math.rad(-42 * s), math.rad(35 * s), math.rad(-25 * s))
+			elseif (C.HeavySwingTimer or 0) > 0 then
+				C.HeavySwingTimer = math.max(0, C.HeavySwingTimer - safeDt)
+				local s = math.sin((C.HeavySwingTimer / 0.40) * math.pi)
+				swingCF = CFrame.new(-0.12 * s, 0.06 * s, -0.34 * s) * CFrame.Angles(math.rad(-60 * s), math.rad(15 * s), math.rad(-15 * s))
+			end
+
+			local gripCF = C.updateCSViewmodel(true, camera.CFrame, {
+				SwayCF = swayCF,
+				BobCF = bobCF,
+				RightArmCF = drawCF * (swingCF * 0.5),
+				LeftArmCF = bobCF * 0.4,
+			}, vScale, cCol)
+
+			if state.cosmHand == "karambit" then
+				local kPart, kMesh = C.ensureCSKarambit()
+				if kPart and kMesh then
+					kMesh.Scale = Vector3.new(0.62, 0.62, 0.62) * vScale
+					local offX, offY, offZ = (state.vmOffsetX or 0), (state.vmOffsetY or 0), (state.vmOffsetZ or 0)
+					local anchor = gripCF or (camera.CFrame * CFrame.new(0.46 + offX, -0.44 + offY, -1.12 + offZ) * swayCF * bobCF)
+					kPart.CFrame = anchor * CFrame.Angles(0, math.rad(-90), math.rad(14)) * drawCF * inspectCF * swingCF
+				end
+			else
+				C.hideCSKarambit()
+			end
+		else
+			C.updateCSViewmodel(false)
+			C.hideCSKarambit()
 		end
 
 		if state.aurora then
@@ -6426,7 +6591,7 @@ do
 		bindFullBrightKey = Enum.KeyCode.B,
 		fpViewmodel = false,
 		csGloves = "default",
-		csArmsModel = "cb_ct",
+		csArmsModel = "sport_gloves",
 		espPointers = false,
 		shaderHands = false,
 		vmOffsetX = 0.0,
