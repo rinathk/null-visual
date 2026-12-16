@@ -145,6 +145,7 @@ local DEFAULT_CONFIG = {
 	hitSoundPreset = "bell",  -- "bell", "bullet", "wood", "moan", "crystal", "metal"
 	streamMode = false,
 	miniChar = false,
+	verityPet = false,
 	hudKeys = false,
 	smoothTab = false,
 	hudHotkeys = true,
@@ -367,6 +368,18 @@ local CosmeticAssets = {
 			{ Id = 107262568151789, Key = "dh_white_y2k",    Name = "DH Pink Star + KBX",     Shirt = 107262568151789, Pants = 72386959338031,  Hair = 109774816476642, Face = 113328152087042, Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(240, 222, 210) },
 			{ Id = 77499648408901,  Key = "dh_street_kbx",   Name = "Da Hood Street + KBX",   Shirt = 77499648408901,  Pants = 128366438416309, Hair = 98380554005674,  Face = 131094711492331, Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(228, 212, 198) },
 			{ Id = 112919231961365, Key = "emo_boy_kbx",     Name = "Vintage Emo + KBX",      Shirt = 112919231961365, Pants = 109006028550737, Hair = 94442207743638,  Face = 14784222833,     Korblox = true,  Headless = false, SkinColor = Color3.fromRGB(234, 220, 212) },
+			{ Id = 101070714343532, Key = "vamp_matching",   Name = "Vamp Stylish + KBX",     Shirt = 101070714343532, Pants = 122631552212593, Hair = 134774983966860, Face = 12357839400,     Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(238, 222, 220) },
+			{ Id = 114960185466675, Key = "vkei_grunge",     Name = "Vkei Grunge Emo",        Shirt = 114960185466675, Pants = 90105420752090,  Hair = 97218589347665,  Face = 136457733167605, Korblox = true,  Headless = false, SkinColor = Color3.fromRGB(240, 226, 220) },
+			{ Id = 87496061600850,  Key = "cyber_racer",     Name = "Cyber White Racer",      Shirt = 87496061600850,  Pants = 136395141986903, Hair = 135792017129336, Face = 113328152087042, Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(244, 228, 218) },
+			{ Id = 72807653534282,  Key = "white_vamp",      Name = "White Vamp + Headless",  Shirt = 72807653534282,  Pants = 121492790585181, Hair = 109774816476642, Face = 73764714382181,  Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(242, 224, 216) },
+			{ Id = 136129704595106, Key = "grunge_cross",    Name = "Grunge Cross V2",        Shirt = 136129704595106, Pants = 135677140901849, Hair = 114362042661913, Face = 131094711492331, Korblox = true,  Headless = false, SkinColor = Color3.fromRGB(234, 216, 206) },
+			{ Id = 121536153146118, Key = "plaid_grunge",    Name = "Plaid Skirt Altushka",   Shirt = 121536153146118, Pants = 127915424567334, Hair = 107054024774918, Face = 86314641248471,  Korblox = true,  Headless = false, SkinColor = Color3.fromRGB(246, 226, 216) },
+			{ Id = 73142787092994,  Key = "stone_angel",     Name = "Stone Angel + KBX",      Shirt = 73142787092994,  Pants = 92056504547877,  Hair = 103306768884843, Face = 12599820721,     Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(232, 230, 236) },
+			{ Id = 78948021774572,  Key = "angel_cheer",     Name = "Angel Coquette",         Shirt = 78948021774572,  Pants = 98828256927810,  Hair = 115061344972599, Face = 70671047184136,  Korblox = false, Headless = false, SkinColor = Color3.fromRGB(246, 228, 220) },
+			{ Id = 89345009680338,  Key = "anime_larp",      Name = "Anime Street + KBX",     Shirt = 89345009680338,  Pants = 123604138977044, Hair = 79027020386066,  Face = 86314641248471,  Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(240, 222, 210) },
+			{ Id = 70644509991540,  Key = "anime_ghost",     Name = "Moe Ghost Dark",         Shirt = 70644509991540,  Pants = 78427520161171,  Hair = 88122783307722,  Face = 14784222833,     Korblox = true,  Headless = false, SkinColor = Color3.fromRGB(238, 224, 220) },
+			{ Id = 72375938235328,  Key = "brown_cyber",     Name = "Brown Envy Y2K",         Shirt = 72375938235328,  Pants = 97494342570982,  Hair = 114362042661913, Face = 376526673,       Korblox = true,  Headless = false, SkinColor = Color3.fromRGB(236, 214, 196) },
+			{ Id = 133170734606024, Key = "pink_bape_alt",   Name = "Pink Camo Altushka",     Shirt = 133170734606024, Pants = 75469331670278,  Hair = 139905858555944, Face = 15139628603,     Korblox = true,  Headless = true,  SkinColor = Color3.fromRGB(245, 224, 216) },
 		},
 		Emotes = {
 			{ Id = 122545191641458, Name = "Hypno Dance" },
@@ -480,6 +493,7 @@ local LOC = {
 		cWingGlowTitle = "Мягкое свечение крыльев", cWingGlowSub = "Прозрачная аура, лёгкие частицы и шлейф в цвет темы",
 		cInspectBtn = "Крутануть / Осмотр [F]", cClearBtn = "Снять всю косметику",
 		miniCharTitle = "Мини-персонаж (0.5x)", miniCharSub = "Уменьшение R6 & R15 персонажа + аксессуаров",
+		verityPetTitle = "Питомец Верити (Verity)", verityPetSub = "Парящий жёлтый смайлик-компаньон с глитч-фазой",
 		cNone = "Нет", cKarambit = "Керамбит", cButterfly = "Бабочка", cM9 = "M9 Штык",
 	},
 	EN = {
@@ -572,6 +586,7 @@ local LOC = {
 		cWingGlowTitle = "Soft Wing Glow & Aura", cWingGlowSub = "Transparent highlight, subtle particles & wing-tip trails",
 		cInspectBtn = "Spin / Inspect [F]", cClearBtn = "Unequip All Cosmetics",
 		miniCharTitle = "Mini Character (0.5x)", miniCharSub = "Shrink R6 & R15 character body + accessories",
+		verityPetTitle = "Verity Pet (Floating Companion)", verityPetSub = "Floating smiling Verity orb with eerie glitch phase",
 		cNone = "None", cKarambit = "Karambit", cButterfly = "Butterfly", cM9 = "M9 Bayonet",
 	},
 }
@@ -1877,10 +1892,36 @@ do
 		end)
 	end
 
+	local origNativeHairTr = setmetatable({}, { __mode = "k" })
+	function Cosm.syncNativeHairVisibility(ch)
+		if not ch or not ch.Parent then return end
+		local hideNative = ((tonumber(state.catalogHairId) or 0) > 0)
+		for _, acc in ipairs(ch:GetChildren()) do
+			if acc:IsA("Accessory") and not acc.Name:match("^NullCosm_") then
+				local isHair = (acc.AccessoryType == Enum.AccessoryType.Hair) or (acc:FindFirstChild("HairAttachment", true) ~= nil)
+				if isHair then
+					for _, p in ipairs(acc:GetDescendants()) do
+						if p:IsA("BasePart") then
+							if hideNative then
+								if origNativeHairTr[p] == nil then origNativeHairTr[p] = p.Transparency end
+								p.Transparency = 1
+							elseif origNativeHairTr[p] ~= nil then
+								p.Transparency = origNativeHairTr[p]
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
 	function Cosm.rebuildSlot(slotKey)
 		local sKey = SLOT_STATE_MAP[slotKey]
 		if not sKey then return end
 		Cosm.LastAccent = nil
+		if slotKey == "Hair" and localRig.Char then
+			Cosm.syncNativeHairVisibility(localRig.Char)
+		end
 		local assetId = tonumber(state[sKey]) or 0
 		if assetId <= 0 then
 			slotBuildGen[slotKey] = (slotBuildGen[slotKey] or 0) + 1
@@ -1894,6 +1935,7 @@ do
 	function Cosm.rebuild()
 		cosmBuildGen += 1
 		Cosm.LastAccent = nil
+		if localRig.Char then Cosm.syncNativeHairVisibility(localRig.Char) end
 		for _, slotKey in ipairs({ "Wings", "Hats", "Hair", "Face", "Weapons", "Shoulder", "Back" }) do
 			Cosm.rebuildSlot(slotKey)
 		end
@@ -2315,6 +2357,55 @@ do
 
 		NV.FPS.applyOptimizations()
 	end
+
+	function FX.enforceLockedLighting()
+		if state.fullBright then return end
+		local ol = NV.Orig.Lighting
+		if state.timeMode ~= "keep" then
+			local tp = NV.Presets.Time[state.timeMode]
+			if tp and tp.ClockTime then
+				if math.abs(Lighting.ClockTime - tp.ClockTime) > 0.05 then
+					Lighting.ClockTime = tp.ClockTime
+				end
+				Lighting.Brightness = tp.Brightness * (state.ultraMode and 1.15 or 1.0)
+				Lighting.Ambient = tp.Ambient
+				Lighting.OutdoorAmbient = tp.Outdoor
+			end
+		end
+		if state.weather == "Fog" then
+			local fogDens = math.clamp(0.56 + state.density * 0.22, 0.48, 0.92)
+			local fogHaze = math.clamp(4.5 + state.density * 3.5, 3.0, 10.0)
+			local fogCol = state.purpleAmbience and Color3.fromRGB(165, 115, 225) or Color3.fromRGB(184, 198, 220)
+			local fogDec = state.purpleAmbience and Color3.fromRGB(82, 32, 128) or Color3.fromRGB(104, 120, 144)
+			applyAtmoValues(true, fogDens, fogHaze, 0.0, fogCol, fogDec, 0)
+			Lighting.FogColor = fogCol
+			Lighting.FogStart = 4
+			Lighting.FogEnd = math.clamp(140 / math.max(state.density, 0.4), 45, 220)
+		elseif state.skyMode ~= "clear" then
+			local sky = NV.Presets.Sky[state.skyMode]
+			FX.clouds.Enabled = true
+			FX.clouds.Cover = sky.Cover
+			FX.clouds.Density = sky.Density
+			FX.clouds.Color = sky.Color
+			applyAtmoValues(true, sky.AtmoDens, sky.AtmoHaze, 0.25, sky.Color, Color3.fromRGB(106, 112, 125), state.ultraMode and 0.45 or 0.08)
+		end
+		if state.purpleAmbience then
+			Lighting.FogColor = Color3.fromRGB(92, 34, 138)
+			Lighting.FogEnd = math.min(Lighting.FogEnd, 280)
+		end
+		if math.abs(state.gamma) > 0.005 or state.ultraMode then
+			Lighting.ExposureCompensation = (state.ultraMode and 0.16 or ol.ExposureCompensation) + (state.gamma * 2.4)
+		end
+	end
+
+	Lighting:GetPropertyChangedSignal("ClockTime"):Connect(function()
+		if state.timeMode ~= "keep" and not state.fullBright then
+			local tp = NV.Presets.Time[state.timeMode]
+			if tp and tp.ClockTime and math.abs(Lighting.ClockTime - tp.ClockTime) > 0.05 then
+				Lighting.ClockTime = tp.ClockTime
+			end
+		end
+	end)
 end
 
 -- ==========================================
@@ -2998,6 +3089,11 @@ makeToggleRowCard(colCosm, 4.5, "miniCharTitle", "miniCharSub", function() retur
 	rebuildCosmetics()
 end)
 
+makeToggleRowCard(colCosm, 4.7, "verityPetTitle", "verityPetSub", function() return state.verityPet end, function(v)
+	state.verityPet = v
+	if nvExtra.setVerityPet then nvExtra.setVerityPet(v) end
+end, "verityPet")
+
 local csLockedCard = makeCard(colCosm, 52, 5)
 local csLockTitle = Instance.new("TextLabel"); csLockTitle.Size = UDim2.new(1, -124, 0, 18); csLockTitle.Position = UDim2.fromOffset(12, 8); csLockTitle.BackgroundTransparency = 1; csLockTitle.TextXAlignment = Enum.TextXAlignment.Left; csLockTitle.TextColor3 = UI.Muted; regFont(csLockTitle, 12, true); regLoc(csLockTitle, "csLockTitle"); csLockTitle.Parent = csLockedCard
 local csLockSub = Instance.new("TextLabel"); csLockSub.Size = UDim2.new(1, -124, 0, 14); csLockSub.Position = UDim2.fromOffset(12, 28); csLockSub.BackgroundTransparency = 1; csLockSub.TextXAlignment = Enum.TextXAlignment.Left; csLockSub.TextColor3 = UI.Dim; regFont(csLockSub, 10, false); regLoc(csLockSub, "csLockSub"); csLockSub.Parent = csLockedCard
@@ -3007,9 +3103,10 @@ local cosmActCard = makeCard(colCosm, 48, 8)
 local cClearBtn = Instance.new("TextButton"); cClearBtn.Size = UDim2.new(1, -24, 0, 30); cClearBtn.Position = UDim2.fromOffset(12, 9); cClearBtn.BackgroundColor3 = UI.SubCardBg; cClearBtn.TextColor3 = UI.Text; cClearBtn.AutoButtonColor = false; cClearBtn.BorderSizePixel = 0; regFont(cClearBtn, 10, true); regLoc(cClearBtn, "cClearBtn"); cClearBtn.Parent = cosmActCard; addCorner(cClearBtn, 9); addStroke(cClearBtn, 0.88); addBounce(cClearBtn)
 cClearBtn.MouseButton1Click:Connect(function()
 	state.catalogWingsId = 0; state.catalogHatId = 0; state.catalogHairId = 0; state.catalogFaceId = 0; state.catalogWeaponId = 0; state.catalogBackId = 0; state.catalogShoulderId = 0
-	state.catalogSkinKey = "none"; state.skinKorblox = false; state.skinHeadless = false; state.cosmHand = "none"; state.cosmAutoSpin = false
+	state.catalogSkinKey = "none"; state.skinKorblox = false; state.skinHeadless = false; state.verityPet = false; state.cosmHand = "none"; state.cosmAutoSpin = false
 	NV.Cosm.InspectTimer = 0; NV.Cosm.SwingTimer = 0; NV.Cosm.HeavySwingTimer = 0; NV.Cosm.DrawTimer = 0
 	nvExtra.KnifeArmPose = nil
+	if nvExtra.setVerityPet then nvExtra.setVerityPet(false) end
 	if nvExtra.resetSkin then nvExtra.resetSkin() end
 	if NV.Cosm.setFirstPerson then NV.Cosm.setFirstPerson(false) end
 	rebuildCosmetics(); applyAllVisuals(); refreshUI()
@@ -3700,6 +3797,7 @@ do
 			local fps = math.floor((fpsFrames / fpsDt) + 0.5)
 			fpsFrames = 0
 			fpsLastTick = nowFpsTick
+			if FX.enforceLockedLighting then FX.enforceLockedLighting() end
 			local ping = getPingMs()
 			if not menuOpen then
 				topHudText.Text = string.format(
@@ -4226,6 +4324,9 @@ do
 		end
 		if not prevChar or not prevChar.Parent then return end
 		local idNum = tonumber(state[stateKey]) or 0
+		if cat == "Hair" and prevChar then
+			C.syncNativeHairVisibility(prevChar)
+		end
 		if idNum <= 0 then return end
 
 		local myGen = prevSyncGen
@@ -4328,20 +4429,31 @@ do
 	local function applyClothingToRig(ch, shirtId, pantsId, skinColorOrTable)
 		if not ch or not ch.Parent then return end
 		local function resolveTpl(assetId, className, propName)
-			local raw = C.AssetLoader.Load(assetId)
+			local numId = tonumber(assetId) or 0
+			if numId <= 0 then return nil end
+			local raw = C.AssetLoader.Load(numId)
 			if raw then
-				local inst = raw:IsA(className) and raw or raw:FindFirstChildOfClass(className)
+				local inst = raw:IsA(className) and raw or raw:FindFirstChildWhichIsA(className, true)
 				local tpl = inst and inst[propName] or nil
 				raw:Destroy()
-				if tpl and tpl ~= "" then return tpl end
+				if type(tpl) == "string" and tpl ~= "" then return tpl end
 			end
-			return "rbxassetid://" .. tostring(assetId)
+			local okIns, loaded = pcall(function()
+				return game:GetService("InsertService"):LoadAsset(numId)
+			end)
+			if okIns and loaded then
+				local inst = loaded:IsA(className) and loaded or loaded:FindFirstChildWhichIsA(className, true)
+				local tpl = inst and inst[propName] or nil
+				loaded:Destroy()
+				if type(tpl) == "string" and tpl ~= "" then return tpl end
+			end
+			return nil
 		end
 
 		if shirtId and shirtId > 0 then
 			task.spawn(function()
 				local tpl = resolveTpl(shirtId, "Shirt", "ShirtTemplate")
-				if not ch or not ch.Parent then return end
+				if not tpl or not ch or not ch.Parent then return end
 				local sh = ch:FindFirstChildOfClass("Shirt")
 				if not sh then sh = Instance.new("Shirt"); sh.Name = "NullVisuals_Shirt"; sh.Parent = ch end
 				sh.ShirtTemplate = tpl
@@ -4350,7 +4462,7 @@ do
 		if pantsId and pantsId > 0 then
 			task.spawn(function()
 				local tpl = resolveTpl(pantsId, "Pants", "PantsTemplate")
-				if not ch or not ch.Parent then return end
+				if not tpl or not ch or not ch.Parent then return end
 				local pa = ch:FindFirstChildOfClass("Pants")
 				if not pa then pa = Instance.new("Pants"); pa.Name = "NullVisuals_Pants"; pa.Parent = ch end
 				pa.PantsTemplate = tpl
@@ -4444,8 +4556,19 @@ do
 	end
 
 	nvExtra.applySkinExtras = function(ch)
+		if not ch or not ch.Parent then return end
+		if state.catalogSkinKey and state.catalogSkinKey ~= "none" and not state.catalogSkinKey:match("^user:") then
+			for _, sk in ipairs(CosmeticAssets.Catalog.Skins) do
+				if (sk.Key or tostring(sk.Id)) == state.catalogSkinKey then
+					captureOrigSkin(ch)
+					applyClothingToRig(ch, sk.Shirt, sk.Pants, sk.SkinColor)
+					break
+				end
+			end
+		end
 		if state.skinKorblox then applyKorblox(ch, true) end
 		if state.skinHeadless then applyHeadless(ch, true) end
+		C.syncNativeHairVisibility(ch)
 	end
 
 	local function resetSkin()
@@ -4535,6 +4658,7 @@ do
 			end
 			prevFocusY = 0.45
 			syncPreviewAccessories()
+			C.syncNativeHairVisibility(prevChar)
 			applyKorblox(prevChar, state.skinKorblox)
 			applyHeadless(prevChar, state.skinHeadless)
 		end
@@ -4564,7 +4688,63 @@ do
 		end)
 	end
 
-	-- Плеер эмоций (Работает на реальном скине + R15 превью)
+	-- Плеер эмоций (Работает на R15 + живой R15 -> R6 ретаргет для R6 игр вроде TSB)
+	local emoteDriverVp = Instance.new("ViewportFrame")
+	emoteDriverVp.Name = "NullVisuals_EmoteDriver"
+	emoteDriverVp.Size = UDim2.fromOffset(2, 2)
+	emoteDriverVp.Position = UDim2.fromOffset(0, 0)
+	emoteDriverVp.BackgroundTransparency = 1
+	emoteDriverVp.ImageTransparency = 0.99
+	emoteDriverVp.BorderSizePixel = 0
+	emoteDriverVp.Visible = true
+	emoteDriverVp.Parent = U.ScreenGui
+
+	local emoteDriverWorld = Instance.new("WorldModel")
+	emoteDriverWorld.Parent = emoteDriverVp
+	local r15DriverChar, r15DriverHum, r15DriverTrack = nil, nil, nil
+	local r15DriverMotors = {}
+
+	local function ensureR15Driver()
+		if r15DriverChar and r15DriverChar.Parent and r15DriverHum then
+			return r15DriverHum
+		end
+		if r15DriverChar then r15DriverChar:Destroy(); r15DriverChar = nil end
+		table.clear(r15DriverMotors)
+		local okM, mdl = pcall(function()
+			return Players:CreateHumanoidModelFromUserId(player.UserId)
+		end)
+		if not okM or not mdl then return nil end
+		for _, d in ipairs(mdl:GetDescendants()) do
+			if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Sound") then d:Destroy() end
+		end
+		local r = mdl:FindFirstChild("HumanoidRootPart")
+		local h = mdl:FindFirstChildOfClass("Humanoid")
+		if not r or not h or h.RigType ~= Enum.HumanoidRigType.R15 then
+			mdl:Destroy()
+			return nil
+		end
+		r.Anchored = true
+		mdl.PrimaryPart = r
+		mdl:PivotTo(CFrame.new(0, 0, 0))
+		mdl.Parent = emoteDriverWorld
+		h.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		for _, m in ipairs(mdl:GetDescendants()) do
+			if m:IsA("Motor6D") then r15DriverMotors[m.Name] = m end
+		end
+		r15DriverChar = mdl
+		r15DriverHum = h
+		return h
+	end
+
+	local function resetR6EmotePose()
+		if localRig.IsR6 and localRig.Motors then
+			for _, jName in ipairs({ "RootJoint", "Neck", "Right Shoulder", "Left Shoulder", "Right Hip", "Left Hip" }) do
+				local m = localRig.Motors[jName]
+				if m and m.Parent then m.Transform = CFrame.new() end
+			end
+		end
+	end
+
 	local function stopAllEmotes()
 		if customTrack then
 			pcall(function() customTrack:Stop(0.20) end)
@@ -4574,7 +4754,12 @@ do
 			pcall(function() previewTrack:Stop(0.20) end)
 			previewTrack = nil
 		end
+		if r15DriverTrack then
+			pcall(function() r15DriverTrack:Stop(0.15) end)
+			r15DriverTrack = nil
+		end
 		activeEmoteId = 0
+		resetR6EmotePose()
 	end
 	nvExtra.stopEmotes = stopAllEmotes
 
@@ -4622,6 +4807,36 @@ do
 		return nil
 	end
 
+	local function applyR15ToR6(r6Name, r15CF)
+		local m = localRig.Motors[r6Name]
+		if not m or not m.Parent or not r15CF then return end
+		local R = m.C0 - m.C0.Position
+		m.Transform = R:Inverse() * r15CF * R
+	end
+
+	RunService.Stepped:Connect(function()
+		if activeEmoteId == 0 or not localRig.IsR6 or not r15DriverTrack then return end
+		if not localRig.Char or not localRig.Motors or next(r15DriverMotors) == nil then return end
+		local rRoot = r15DriverMotors.Root and r15DriverMotors.Root.Transform or CFrame.new()
+		local rWaist = r15DriverMotors.Waist and r15DriverMotors.Waist.Transform or CFrame.new()
+		local rNeck = r15DriverMotors.Neck and r15DriverMotors.Neck.Transform or CFrame.new()
+		local rRS = r15DriverMotors.RightShoulder and r15DriverMotors.RightShoulder.Transform or CFrame.new()
+		local rRE = r15DriverMotors.RightElbow and r15DriverMotors.RightElbow.Transform or CFrame.new()
+		local rLS = r15DriverMotors.LeftShoulder and r15DriverMotors.LeftShoulder.Transform or CFrame.new()
+		local rLE = r15DriverMotors.LeftElbow and r15DriverMotors.LeftElbow.Transform or CFrame.new()
+		local rRH = r15DriverMotors.RightHip and r15DriverMotors.RightHip.Transform or CFrame.new()
+		local rRK = r15DriverMotors.RightKnee and r15DriverMotors.RightKnee.Transform or CFrame.new()
+		local rLH = r15DriverMotors.LeftHip and r15DriverMotors.LeftHip.Transform or CFrame.new()
+		local rLK = r15DriverMotors.LeftKnee and r15DriverMotors.LeftKnee.Transform or CFrame.new()
+
+		applyR15ToR6("RootJoint", rRoot * rWaist)
+		applyR15ToR6("Neck", rNeck)
+		applyR15ToR6("Right Shoulder", rRS * rRE)
+		applyR15ToR6("Left Shoulder", rLS * rLE)
+		applyR15ToR6("Right Hip", rRH * rRK)
+		applyR15ToR6("Left Hip", rLH * rLK)
+	end)
+
 	local function playCatalogEmote(idNum, displayName)
 		stopAllEmotes()
 		activeEmoteId = idNum
@@ -4629,7 +4844,13 @@ do
 		task.spawn(function()
 			local animId = resolveEmoteAnimId(idNum)
 			if activeEmoteId ~= idNum then return end
-			if localRig.Hum then
+			if localRig.IsR6 then
+				local drvHum = ensureR15Driver()
+				if activeEmoteId ~= idNum then return end
+				if drvHum then
+					r15DriverTrack = loadAndPlayOnHum(drvHum, animId)
+				end
+			elseif localRig.Hum then
 				customTrack = loadAndPlayOnHum(localRig.Hum, animId)
 			end
 			if prevChar and prevChar.Parent then
@@ -4638,12 +4859,8 @@ do
 					previewTrack = loadAndPlayOnHum(ph, animId)
 				end
 			end
-			if localRig.IsR6 then
-				vpStatusLbl.Text = (displayName or tostring(idNum)) .. (isRU and " (R6 превью)" or " (R6 preview)")
-			else
-				vpStatusLbl.Text = "▶ " .. (displayName or tostring(idNum))
-			end
-			if nvExtra.refreshCatalogGrid then nvExtra.refreshCatalogGrid() end
+			vpStatusLbl.Text = "▶ " .. (displayName or tostring(idNum))
+			updateCatalogCardStates()
 		end)
 	end
 
@@ -5460,10 +5677,15 @@ do
 		local gPos = hit and hit.Position or (pos - Vector3.new(0, 2.75, 0))
 		local gNorm = (hit and hit.Normal.Magnitude > 0.1) and hit.Normal.Unit or Vector3.yAxis
 
-		local ref = (math.abs(gNorm.Y) < 0.92) and Vector3.yAxis or Vector3.zAxis
-		local right = ref:Cross(gNorm).Unit
-		local back = gNorm:Cross(right).Unit
-		local groundCF = CFrame.fromMatrix(gPos + gNorm * 0.04, right, gNorm, back)
+		local groundCF
+		if gNorm.Y > 0.95 then
+			groundCF = CFrame.new(gPos + Vector3.new(0, 0.08, 0))
+		else
+			local ref = (math.abs(gNorm.Y) < 0.92) and Vector3.yAxis or Vector3.zAxis
+			local right = gNorm:Cross(ref).Unit
+			local back = right:Cross(gNorm).Unit
+			groundCF = CFrame.fromMatrix(gPos + gNorm * 0.08, right, gNorm, back)
+		end
 
 		local col = FX.resolveAuraColor(os.clock())
 		local ring = Instance.new("Part")
@@ -5511,6 +5733,146 @@ do
 			if ring and ring.Parent then ring:Destroy() end
 		end)
 	end
+
+	-- 7.5 Питомец Верити (Парящий жёлтый смайлик-компаньон с глитч-фазой)
+	local verityOrb, verityEyeL, verityEyeR, veritySmileOuter, veritySmileMask, verityLight, veritySpark, verityTagLbl
+	local verityPos = nil
+	local verityNextGlitch = os.clock() + math.random(16, 24)
+	local verityGlitchUntil = 0
+
+	local function buildVerityPet()
+		if verityOrb and verityOrb.Parent then return end
+		local orb = Instance.new("Part")
+		orb.Name = "NullVisuals_VerityPet"
+		orb.Shape = Enum.PartType.Ball
+		orb.Size = Vector3.new(1.55, 1.55, 1.55)
+		orb.Material = Enum.Material.SmoothPlastic
+		orb.Color = Color3.fromRGB(255, 224, 52)
+		orb.Reflectance = 0
+		orb.Anchored = true
+		orb.CanCollide = false
+		orb.CanQuery = false
+		orb.CanTouch = false
+		orb.CastShadow = false
+		orb.Parent = extraFolder
+
+		local pl = Instance.new("PointLight")
+		pl.Color = Color3.fromRGB(255, 225, 95)
+		pl.Brightness = 1.5
+		pl.Range = 10
+		pl.Parent = orb
+
+		local pe = Instance.new("ParticleEmitter")
+		pe.Rate = 12
+		pe.Lifetime = NumberRange.new(0.8, 1.5)
+		pe.Speed = NumberRange.new(0.4, 1.4)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.LightEmission = 0.85
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.14), NumberSequenceKeypoint.new(1, 0) })
+		pe.Color = ColorSequence.new(Color3.fromRGB(255, 242, 130), Color3.fromRGB(250, 204, 21))
+		pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		pe.Parent = orb
+
+		local sGui = Instance.new("SurfaceGui")
+		sGui.Face = Enum.NormalId.Front
+		sGui.LightInfluence = 0
+		sGui.Brightness = 1.25
+		sGui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+		sGui.CanvasSize = Vector2.new(256, 256)
+		sGui.Parent = orb
+
+		local faceHold = Instance.new("Frame")
+		faceHold.Size = UDim2.fromScale(1, 1)
+		faceHold.BackgroundTransparency = 1
+		faceHold.ClipsDescendants = true
+		faceHold.Parent = sGui
+
+		local eyeL = Instance.new("Frame")
+		eyeL.Size = UDim2.fromOffset(26, 46)
+		eyeL.Position = UDim2.fromOffset(72, 64)
+		eyeL.BackgroundColor3 = Color3.fromRGB(12, 12, 14)
+		eyeL.BorderSizePixel = 0
+		eyeL.ZIndex = 3
+		eyeL.Parent = faceHold
+		addCorner(eyeL, 99)
+
+		local eyeR = Instance.new("Frame")
+		eyeR.Size = UDim2.fromOffset(26, 46)
+		eyeR.Position = UDim2.fromOffset(158, 64)
+		eyeR.BackgroundColor3 = Color3.fromRGB(12, 12, 14)
+		eyeR.BorderSizePixel = 0
+		eyeR.ZIndex = 3
+		eyeR.Parent = faceHold
+		addCorner(eyeR, 99)
+
+		local smileWrap = Instance.new("Frame")
+		smileWrap.Size = UDim2.fromOffset(150, 88)
+		smileWrap.Position = UDim2.fromOffset(53, 118)
+		smileWrap.BackgroundTransparency = 1
+		smileWrap.ClipsDescendants = true
+		smileWrap.Parent = faceHold
+
+		local sOuter = Instance.new("Frame")
+		sOuter.Size = UDim2.fromOffset(136, 112)
+		sOuter.Position = UDim2.fromOffset(7, -34)
+		sOuter.BackgroundColor3 = Color3.fromRGB(12, 12, 14)
+		sOuter.BorderSizePixel = 0
+		sOuter.ZIndex = 2
+		sOuter.Parent = smileWrap
+		addCorner(sOuter, 99)
+
+		local sMask = Instance.new("Frame")
+		sMask.Size = UDim2.fromOffset(134, 108)
+		sMask.Position = UDim2.fromOffset(8, -48)
+		sMask.BackgroundColor3 = Color3.fromRGB(255, 224, 52)
+		sMask.BorderSizePixel = 0
+		sMask.ZIndex = 3
+		sMask.Parent = smileWrap
+		addCorner(sMask, 99)
+
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(100, 22)
+		bb.StudsOffset = Vector3.new(0, 1.25, 0)
+		bb.AlwaysOnTop = false
+		bb.Parent = orb
+
+		local tagLbl = Instance.new("TextLabel")
+		tagLbl.Size = UDim2.fromScale(1, 1)
+		tagLbl.BackgroundTransparency = 1
+		tagLbl.Font = Enum.Font.GothamBold
+		tagLbl.TextSize = 12
+		tagLbl.TextColor3 = Color3.fromRGB(255, 232, 110)
+		tagLbl.TextStrokeTransparency = 0.25
+		tagLbl.TextStrokeColor3 = Color3.new(0, 0, 0)
+		tagLbl.Text = "Verity"
+		tagLbl.Parent = bb
+
+		verityOrb = orb
+		verityEyeL = eyeL
+		verityEyeR = eyeR
+		veritySmileOuter = sOuter
+		veritySmileMask = sMask
+		verityLight = pl
+		veritySpark = pe
+		verityTagLbl = tagLbl
+		verityPos = nil
+	end
+
+	local function destroyVerityPet()
+		if verityOrb then verityOrb:Destroy(); verityOrb = nil end
+		verityEyeL, verityEyeR, veritySmileOuter, veritySmileMask = nil, nil, nil, nil
+		verityLight, veritySpark, verityTagLbl = nil, nil, nil
+		verityPos = nil
+	end
+
+	nvExtra.setVerityPet = function(enable)
+		if enable then
+			buildVerityPet()
+		else
+			destroyVerityPet()
+		end
+	end
+	if state.verityPet then buildVerityPet() end
 
 	-- 8. DamageNumbers + HitParticles + KillBurst + HitSound + HitFlash + StreamMode
 	local activeHitParticles = {}
@@ -5782,17 +6144,42 @@ do
 	end)
 
 	-- Local player hooks
+	local lastJumpFxTick = 0
 	local function bindLocalExtra(char)
 		local hum = char:WaitForChild("Humanoid", 5)
 		if not hum then return end
-		hum.Jumping:Connect(function(active)
-			if not active then return end
+		local function onLocalJump()
+			local now = os.clock()
+			if now - lastJumpFxTick < 0.22 then return end
+			lastJumpFxTick = now
 			local root = localRig.Root or char:FindFirstChild("HumanoidRootPart")
 			if state.jumpGhosts then spawnJumpGhost(char) end
 			if state.jumpCircle and root then spawnJumpCircle(root.Position) end
+		end
+		hum.Jumping:Connect(function(active)
+			if active then onLocalJump() end
+		end)
+		hum.StateChanged:Connect(function(_, newState)
+			if newState == Enum.HumanoidStateType.Jumping then onLocalJump() end
+		end)
+		char.ChildAdded:Connect(function(ch)
+			if (tonumber(state.catalogHairId) or 0) > 0 and ch:IsA("Accessory") and not ch.Name:match("^NullCosm_") then
+				task.defer(NV.Cosm.syncNativeHairVisibility, char)
+			end
 		end)
 		if state.miniChar then task.defer(function() nvExtra.applyMiniChar(true); rebuildCosmetics() end) end
-		if nvExtra.applySkinExtras then task.defer(nvExtra.applySkinExtras, char) end
+		if nvExtra.applySkinExtras then
+			task.defer(nvExtra.applySkinExtras, char)
+			task.delay(0.45, function()
+				if char and char.Parent and nvExtra.applySkinExtras then
+					nvExtra.applySkinExtras(char)
+				end
+			end)
+		end
+		task.delay(0.25, function()
+			applyAllVisuals()
+			if FX.enforceLockedLighting then FX.enforceLockedLighting() end
+		end)
 	end
 	if player.Character then task.spawn(bindLocalExtra, player.Character) end
 	nvExtra.onCharAdded = bindLocalExtra
@@ -5867,11 +6254,12 @@ do
 		nvExtra.applyWorldShaders(false)
 		nvExtra.applyPurpleAmbience(false)
 		nvExtra.applyStreamMode(false)
+		destroyVerityPet()
 		if nvExtra.stopEmotes then nvExtra.stopEmotes() end
 	end
 
 	-- 12. Шаг обновления (вызывается из единого RenderStepped)
-	nvExtra.Step = function(safeDt, tNow, _cam, rig)
+	nvExtra.Step = function(safeDt, tNow, cam, rig)
 		local wantTab = state.smoothTab or tabKeyHeld
 		if wantTab ~= tabShown then
 			if wantTab then refreshTabListRows() end
@@ -5886,6 +6274,48 @@ do
 		end
 
 		local myRoot = (rig.Root and rig.Root.Parent) and rig.Root or nil
+		if state.verityPet then
+			if not verityOrb or not verityOrb.Parent then buildVerityPet() end
+			if verityOrb and myRoot then
+				local bob = math.sin(tNow * 2.6) * 0.35
+				local targetPos = (myRoot.CFrame * CFrame.new(2.3, 1.85 + bob, 0.35)).Position
+				if not verityPos then verityPos = targetPos end
+				verityPos = verityPos:Lerp(targetPos, 1 - math.exp(-7 * safeDt))
+
+				local nowClk = os.clock()
+				if nowClk >= verityNextGlitch then
+					verityGlitchUntil = nowClk + 1.45
+					verityNextGlitch = nowClk + math.random(17, 25)
+				end
+				local inGlitch = (nowClk < verityGlitchUntil)
+				local drawPos = verityPos
+				if inGlitch then
+					drawPos += Vector3.new((math.random() - 0.5) * 0.14, (math.random() - 0.5) * 0.14, (math.random() - 0.5) * 0.14)
+					if verityEyeL then verityEyeL.BackgroundColor3 = Color3.fromRGB(239, 68, 68) end
+					if verityEyeR then verityEyeR.BackgroundColor3 = Color3.fromRGB(239, 68, 68) end
+					if veritySmileOuter then veritySmileOuter.BackgroundColor3 = Color3.fromRGB(185, 28, 28) end
+					if verityTagLbl then verityTagLbl.Text = "I see you..."; verityTagLbl.TextColor3 = Color3.fromRGB(248, 113, 113) end
+					if verityLight then verityLight.Color = Color3.fromRGB(239, 68, 68) end
+				else
+					if verityEyeL then verityEyeL.BackgroundColor3 = Color3.fromRGB(12, 12, 14) end
+					if verityEyeR then verityEyeR.BackgroundColor3 = Color3.fromRGB(12, 12, 14) end
+					if veritySmileOuter then veritySmileOuter.BackgroundColor3 = Color3.fromRGB(12, 12, 14) end
+					if verityTagLbl then verityTagLbl.Text = "Verity"; verityTagLbl.TextColor3 = Color3.fromRGB(255, 232, 110) end
+					if verityLight then verityLight.Color = Color3.fromRGB(255, 225, 95) end
+				end
+
+				local headPos = myRoot.Position + Vector3.new(0, 1.4, 0)
+				local lookAtTarget = (cam and headPos:Lerp(cam.CFrame.Position, 0.7)) or headPos
+				if (lookAtTarget - drawPos).Magnitude > 0.05 then
+					verityOrb.CFrame = CFrame.lookAt(drawPos, lookAtTarget) * CFrame.Angles(0, 0, math.sin(tNow * 1.8) * math.rad(4))
+				else
+					verityOrb.CFrame = CFrame.new(drawPos)
+				end
+			end
+		elseif verityOrb then
+			destroyVerityPet()
+		end
+
 		if state.targetRing and myRoot then
 			targetScanTimer += safeDt
 			if targetScanTimer >= 0.15 or (cachedTargetRoot and not cachedTargetRoot.Parent) then
